@@ -310,9 +310,16 @@ object-language program unfolds both branches.
 
 A finite observation of the pair constructors does not distinguish the two
 outputs. The separation proof instead uses the finiteness of an $\HH$
-derivation. Write $U\sim V$ when the two terms have the same finite
-constructor shape, allowing any unsolvable subterm to be replaced by another
-unsolvable term.
+derivation. Let $\sim$ be the least relation that relates each variable
+to itself and any two unsolvable terms to each other, and satisfies
+the following rules up to renaming bound variables.
+\[
+ \frac{A\sim B\qquad C\sim D}{A\,C\sim B\,D}
+ \qquad\qquad
+ \frac{A\sim B}{\lambda x.A\sim\lambda x.B}.
+\]
+Thus the constructor shapes must match until a pair of unsolvable
+subterms is reached.
 
 \begin{lemma}[Finite certificates]\label{lem:join}
 For all terms $A$ and $B$,
@@ -405,7 +412,8 @@ input. This completes the finite-cardinality part of
 
 The formal proof uses de Bruijn indices. The
 \href{https://github.com/mhenglein/TLCA-3-range-property-h/tree/fae6eb729c0eae3d7535ab221e3b9ebb0381075c}{pinned sources}
-contain the modular development and a standalone Lean file.
+identify the revision that established the modular verification and
+its standalone Lean file.
 \Cref{tab:declarations} lists the main steps. Each module name is
 relative to \texttt{RangeH/}.
 
