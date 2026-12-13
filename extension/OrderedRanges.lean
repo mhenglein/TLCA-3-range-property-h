@@ -1142,6 +1142,92 @@ theorem triples :
 
 end RangeH.Frontier
 
+/-! ## Lattices using exactly the sampled tuple, with no constant coordinate -/
+namespace RangeH.Frontier
+open Tm (ap)
+open Guard Code
+variable {α : Type}
+
+theorem tupleHOn {l : List α} {u v : α → Tm} (h : ∀ i ∈ l, H (u i) (v i)) :
+    H (tuple l u) (tuple l v) := by
+  induction l with
+  | nil => exact .refl _
+  | cons a l ih =>
+    exact boxCongr (h _ List.mem_cons_self)
+      (ih fun i k => h i (List.mem_cons_of_mem _ k))
+
+namespace Table
+variable (t : Table α)
+
+open Classical in
+noncomputable def positions := t.all.filter (fun r => decide (r ≠ t.zero))
+
+theorem memPositions (i : α) : i ∈ t.positions ↔ i ≠ t.zero := by
+  classical
+  simp [positions,t.full i]
+
+noncomputable def ideal (p : Trail) (a : α) :=
+  vector p t.positions (fun i => t.le i a)
+
+theorem idealOrder (p : Trail) (a b : α) : Below (t.ideal p a) (t.ideal p b) ↔ t.le a b := by
+  constructor
+  · intro h
+    by_cases z : a = t.zero
+    · rw [z]; exact t.least _
+    have k := tupleReflect (l := t.positions) (u := fun i => ap p.xi (bit (t.le i a)))
+      (v := fun i => ap p.xi (bit (t.le i b))) h ((t.memPositions a).mpr z)
+    exact (bitCompare p _ _).mp k (t.refl a)
+  · intro h
+    exact tupleBelow (fun i => (bitCompare p _ _).mpr (fun e => t.trans e h)) _
+
+/-- The actual result term beta-reduces to the tuple of Ξ(X Rᵢ) for
+    precisely the nonbottom positions. A singleton uses the empty tuple. -/
+theorem literal (p : Trail) (c : p.Complete) :
+    ∃ f, Realizes t f (t.ideal p) ∧
+      ∀ x, Red (ap f x) (sample p t.positions t.row x) := by
+  obtain ⟨f,hf,k⟩ := assemble (s := id) (v := fun x i => ap p.xi (ap x (t.row i)))
+    (fun i => (C.lit p.closedXi).app ((C.arg id).app (C.lit (t.rowClosed i)))) t.positions
+  refine ⟨f,⟨hf,?_,?_,?_,?_,t.idealOrder p⟩,k⟩
+  · intro a
+    exact tupleClosed (v := fun i => ap p.xi (bit (t.le i a)))
+      (fun i => ⟨p.closedXi,bitClosed _⟩) _
+  · intro x hx
+    obtain ⟨a,h⟩ := t.principal p c hx
+    refine ⟨a,(k x).eqH.trans (tupleHOn (l := t.positions)
+      (u := fun i => ap p.xi (ap x (t.row i)))
+      (v := fun i => ap p.xi (bit (t.le i a))) ?_)⟩
+    intro i hi
+    have e := h i
+    unfold Wins query at e
+    rw [if_neg ((t.memPositions i).mp hi)] at e
+    exact encode (x := ap x (t.row i)) c ⟨hx,t.rowClosed i⟩ _ e
+  · intro a
+    obtain ⟨x,hx,z⟩ := selector (t.full a)
+    exact ⟨x,hx,(k x).eqH.trans (tupleH
+      (u := fun i => ap p.xi (ap x (t.row i)))
+      (v := fun i => ap p.xi (bit (t.le i a)))
+      (fun i => .app (.refl _) (z (fun j => bit (t.le i j))).eqH) _)⟩
+  · intro a b
+    constructor
+    · intro h
+      exact t.anti ((t.idealOrder p a b).mp (.eq h)) ((t.idealOrder p b a).mp (.eq h.symm))
+    · intro h; subst b; exact .refl _
+
+end Table
+
+/-- One fixed two-valued classifier realizes every finite nonempty
+    lattice using only applications to fixed closed rows. -/
+theorem sampledLattices :
+    ∃ p : Trail, p.Complete ∧ Doubleton p.xi ∧ Worked p.xi ∧
+      ∀ (α : Type) (t : Table α), (∀ i, Closed (t.row i)) ∧
+        (∀ i, i ∈ t.positions ↔ i ≠ t.zero) ∧
+        ∃ f, Realizes t f (t.ideal p) ∧
+          ∀ x, Red (ap f x) (sample p t.positions t.row x) := by
+  obtain ⟨p,c,w⟩ := concreteTrail
+  exact ⟨p,c,p.doubleton c,w,fun _ t => ⟨t.rowClosed,t.memPositions,t.literal p c⟩⟩
+
+end RangeH.Frontier
+
 /-! ## Report -/
 open RangeH RangeH.Frontier
 
@@ -1186,3 +1272,4 @@ example : ∃ p : Trail, p.Complete ∧ Doubleton p.xi ∧ Worked p.xi ∧
 #print axioms RangeH.Frontier.coordinateImplication
 #print axioms RangeH.Frontier.beyondPairs
 #print axioms RangeH.Frontier.triples
+#print axioms RangeH.Frontier.sampledLattices

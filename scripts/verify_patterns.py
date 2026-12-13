@@ -44,7 +44,7 @@ def verify_patterns():
         require(digest(ROOT / file) == expected, "Base source changed: " + file)
     expected = {row[0]: sorted(row[1:]) for f in lists for line in f.read_text().splitlines()
                 if (row := line.split())}
-    require(len(expected) == 57 and all(set(s) <= {"propext", "Classical.choice", "Quot.sound"}
+    require(len(expected) == 58 and all(set(s) <= {"propext", "Classical.choice", "Quot.sound"}
                                        for s in expected.values()), "Unexpected audit list")
     body = proof.read_text()
     require(body.startswith("import RangeH\n"), "Expected the pinned RangeH import")

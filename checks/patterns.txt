@@ -18,6 +18,7 @@ RangeH.Frontier.finiteSample Classical.choice Quot.sound propext
 RangeH.Frontier.jointYes Classical.choice Quot.sound propext
 RangeH.Frontier.leastOutput propext
 RangeH.Frontier.necessary Classical.choice Quot.sound propext
+RangeH.Frontier.sampledLattices Classical.choice Quot.sound propext
 RangeH.Frontier.strict Classical.choice Quot.sound propext
 RangeH.Frontier.survives Classical.choice Quot.sound propext
 RangeH.Frontier.testOrder Classical.choice Quot.sound propext
