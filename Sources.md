@@ -28,3 +28,12 @@ Related results include [Lean-Metatheory's confluence development](https://githu
 - A failed search or a detected earlier wrong prediction erases the carried argument. Pair constructors remain visible. This lets a finite reduction argument establish distinction without any rule of equality for infinite trees.
 - Several copies of the same classifier are combined along a monotone chain. The explicit threshold proof implements the finite-size idea in Remark 63.
 - The results concern ℋ alone. No eta, omega-rule, general scope conjecture, or universal characterization of finite-range terms is used.
+
+## Working extension
+
+The [working paper](paper/FinitePatterns.pdf) asks which joint outcomes occur for a finite vector of tests of the form `Ξ (X Rᵢ)`. The same closed input is used at every position. This is a separate question from the cardinalities in Polonsky’s work.
+
+- The stability argument is a direct proof for head convergence on compatible rows. Gérard Berry established classical stability results. See [Barendregt, §14.4, Theorems 14.4.8 and 14.4.10](https://pages.jh.edu/rrynasi1/FoundationsOFMath/Literature/LambdaCalculus/Barendregt1984TheLambdaCalculus.ItsSyntax%2BSemantics.RevisedEdition.pdf#page=200). [Sieber’s work on logical relations](https://www.cambridge.org/core/books/abs/applications-of-categories-in-computer-science/reasoning-about-sequential-functions-via-logical-relations/30985C5B8FF520E2808B3C9474C6087F) provides related background for typed PCF.
+- The representation of finite lattices by closed sets is standard. See [Ganter, Rudolph and Stumme, *Explaining Data with Formal Concept Analysis*](https://iccl.inf.tu-dresden.de/w/images/4/49/IntroFCA-RW2019.pdf#page=28). The working result connects a particular family of lambda terms to these systems. It also proves strict comparison of the two output classes under a specified syntactic preorder.
+- [Polonsky’s thesis, §6.6](https://www.skolemmachines.org/related/a.pdf#page=115) studies a general structural question conditional on the Scope Lemma. The proof here does not assume that conjecture. It leaves the structure of arbitrary finite ranges unsettled.
+- A bounded search on Polonsky, ordered finite ranges, stability, solvability, test patterns and closure systems found no direct statement of this classification. That search does not establish priority. The full journal paper and the detailed treatment in [*A Lambda Calculus Satellite*, §10.1](https://www.irif.fr/~gmanzone/papers/toc.pdf#page=5) remain important comparisons before making a novelty claim.

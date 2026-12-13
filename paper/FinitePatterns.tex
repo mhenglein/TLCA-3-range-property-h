@@ -1,0 +1,217 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=27mm,bottom=26mm,headheight=15pt,headsep=11mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{154E65}
+\definecolor{muted}{HTML}{455A63}
+\hypersetup{colorlinks=true,allcolors=ink,pdfauthor={TLCA 3 verification project},
+  pdftitle={Finite patterns from Polonsky's two-valued term},pdfsubject={Untyped lambda calculus and Lean 4}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1em}
+\setlength{\abovedisplayskip}{8pt}
+\setlength{\belowdisplayskip}{8pt}
+\linespread{1.12}
+\raggedbottom
+\makeatletter
+\def\ps@project{\def\@oddhead{\normalfont\small\sffamily\color{muted}TLCA 3 \enspace / \enspace Finite patterns / Working paper\hfil\thepage}%
+\let\@evenhead\@oddhead\let\@oddfoot\@empty\let\@evenfoot\@empty}
+\makeatother
+\pagestyle{project}
+\newcommand{\kicker}[1]{{\sffamily\small\bfseries\color{ink}#1}\hfill
+  {\sffamily\small\color{muted}13 December 2026}\par\vspace{6pt}}
+\newcommand{\bigtitle}[1]{{\LARGE\bfseries #1\par}\vspace{5pt}
+  {\color{ink}\hrule height 1pt}\vspace{6pt}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\eqh}{=_{\mathcal H}}
+\newcommand{\neqh}{\ne_{\mathcal H}}
+\newcommand{\red}{\mathrel{\to_\beta^*}}
+\newcommand{\pr}[2]{\langle #1,#2\rangle}
+\newcommand{\file}[1]{\texttt{\small #1}}
+\newcommand{\leanline}[1]{\par\medskip{\small\color{muted}\textsf{Lean}\enspace #1}\par}
+\newcommand{\lead}[1]{\par\smallskip\textbf{#1}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\begin{document}
+\thispagestyle{plain}
+\kicker{TLCA PROBLEM 3 \enspace / \enspace WORKING PAPER}
+\bigtitle{Finite patterns from Polonsky's\\[3pt]two-valued term}
+
+\textbf{Status.} Andrew Polonsky solved TLCA Problem 3 and established every positive finite range size \cite{thesis,jsl}. We study simultaneous uses of a verified version of his term. The results below have Lean proofs. Their novelty remains unconfirmed. This working paper does not claim to classify arbitrary finite-range lambda terms.
+
+\section{Which answers can occur together?}
+Let $\HH$ be the least beta theory equating all unsolvable terms. Write $I=\lambda x.x$ and $\Omega=(\lambda x.xx)(\lambda x.xx)$. Fix the term $\Xi$ from the accompanying verification \cite{base}. It has two values on closed inputs. Write 1 for the $\HH$-class of $\Xi I$ and 0 for that of $\Xi\Omega$. These labels are mathematical notation. A program need not inspect them.
+
+Choose a finite index set $D$ and closed arguments $R_i$, called rows. The same closed term $X$ is used at every position. Form the nested tuple and the corresponding set of positive positions
+\[
+ F_R X=\big\langle\Xi(X R_i)\big\rangle_{i\in D},\qquad
+ S_R(X)=\{i\in D:\Xi(X R_i)\eqh\Xi I\}.
+\]
+Use any enumeration of $D$. A tuple consists of Church pairs $\pr{a}{b}=\lambda z.zab$ ending in $I$. For this notation $z$ is fresh. Projections recover the components. Set $\mathcal P_R=\{S_R(X):X\text{ closed}\}$.
+
+\begin{theorem}[Finite patterns]\label{thm:patterns}
+For one fixed $\Xi$ and every finite $D$, a family $\mathcal A\subseteq 2^D$ equals $\mathcal P_R$ for some closed rows precisely when
+\[
+  \varnothing,D\in\mathcal A,\qquad
+  A,B\in\mathcal A\ \Longrightarrow\ A\cap B\in\mathcal A.
+\]
+\end{theorem}
+
+\begin{theorem}[Ordered ranges]\label{thm:order}
+Let $\preceq$ be the least preorder containing $\HH$ and $\Omega\preceq T$ for every term $T$, compatible with application and abstraction. On the $\HH$-range of $F_R$ it coincides with inclusion of positive sets. Every finite nonempty lattice occurs as an entire ordered range of this form.
+\end{theorem}
+
+No identification of $\preceq$ with a semantic order is assumed. The order on the displayed range follows from a separation proof in Section~\ref{sec:order}.
+
+\lead{Why keep the labels?}
+Counting outputs loses information. The same collection of pairwise implications can support different sets of joint outcomes. The next example shows the difference with just three positions.
+
+\clearpage
+\section{Three tests, five answers or eight}
+Consider two lists of three rows. Inside each row, write 1 for $I$ and 0 for $\Omega$. For example $100$ is $\pr{I}{\pr{\Omega}{\pr{\Omega}{I}}}$. In the output column the digits stand for classes of $\Xi I$ and $\Xi\Omega$ as on page one.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Rows & Possible outputs & Size\\
+\midrule
+$100,\ 010,\ 001$ & $000,\ 100,\ 010,\ 001,\ 111$ & 5\\
+$011,\ 101,\ 110$ & All three-bit strings & 8\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Selecting a component of each row reads one column. Constant terms give $000$ and $111$. In the second example, columns give all two-element sets. For two projections $U,V$, the term $\lambda u.(Uu)(Vu)$ computes their conjunction on these rows. Indeed, $I$ returns its argument and $\Omega$ stays unsolvable under application. Intersecting the two-element sets gives all singletons.
+
+For the first example, any two distinct rows have the all-$\Omega$ row as their coordinatewise intersection. By the stability argument in Section~\ref{sec:rows}, success on both forces success there. Replacing $\Omega$ entries by $I$ preserves success. Thus the third row succeeds too. For instance, $110$ is impossible in the first example.
+
+\begin{center}
+\(\begin{array}{ccccc}
+ & &111& &\\[-2pt]
+ &\nearrow&\uparrow&\nwarrow&\\[-1pt]
+100& &010& &001\\[-1pt]
+ &\nwarrow&\uparrow&\nearrow&\\[-2pt]
+ & &000& &
+\end{array}\)
+
+{\small\color{muted}The five outputs form the nondistributive diamond $M_3$.}
+\end{center}
+
+The least available upper bound of $100$ and $010$ is $111$, since their bitwise union $110$ is absent. Each pair of positions in either example realizes all four pairs of digits. The joint patterns carry information beyond pairwise comparisons.
+
+\lead{Why the comparison matters.}
+The two value classes are represented by infinite unfoldings with the same visible pair constructors. One cannot justify the diagram by reading off their Böhm trees. The proof will compare the finite witnesses for inequalities in $\preceq$.
+
+\leanline{\file{M3.exactDiamond}, \file{M3.isMeet}, \file{M3.nondistributive} and \file{triples}. The small matrices above give a direct example. The machine proofs use general constructions.}
+
+\clearpage
+\section{Finite interpolation}
+The proof only needs a short specification of the chosen $\Xi$. It follows from its construction in the companion paper \cite{base}. Along a single path fixed independently of the input, let $P_n(Y)$ be the payload at stage $n$.
+\begin{enumerate}
+\item $P_0(Y)=Y$ and $P_{n+1}(Y)=a_n(P_n(Y))$ for a common action $a_n$. Each action preserves both $I$ and $\Omega$ modulo $\HH$.
+\item Every closed $Y$ reaches $I$ or $\Omega$ modulo $\HH$ after finitely many stages. If two payloads agree at a stage, the corresponding outputs of $\Xi$ agree.
+\item The outputs $\Xi I$ and $\Xi\Omega$ differ in $\HH$. Each finite composition $P_n$ has a closed term representative. Indeed the initial state is closed. Projection of a closed representative gives one for the next state and its chosen action.
+\end{enumerate}
+
+\begin{lemma}[Survival]\label{lem:survival}
+For closed $Y$, $\Xi Y\eqh\Xi I$ if and only if every $P_n(Y)$ is solvable.
+\end{lemma}
+\begin{proof}
+An unsolvable payload agrees with the payload of $\Omega$ at that stage. This forces output 0. Conversely, if every payload is solvable, eventual capture must give $I$, since $\HH$ preserves head convergence. The output is then 1.
+\end{proof}
+
+\begin{lemma}[Finite interpolation]\label{lem:sample}
+For fixed finite closed rows, $A\in\mathcal P_R$ if and only if there is a closed $T$ such that $T R_i\eqh I$ for $i\in A$ and $T R_i\eqh\Omega$ otherwise.
+\end{lemma}
+\begin{proof}
+Given a witness $X$, take the maximum of the capture stages for the finitely many $X R_i$, or zero for the empty list. The common prefix at that stage preserves all captured labels. Take $T=\lambda u.P_n(Xu)$ using a closed representative. Conversely, use $X=T$ and the two distinct values of $\Xi$.
+\end{proof}
+
+The selected stage may depend on $X$ and the rows. The proof gives existence of $T$ for that sample. It does not give a uniform decision procedure for solvability.
+
+\lead{Necessity in Theorem~\ref{thm:patterns}.}
+The constant tests returning $I$ and $\Omega$ realize $D$ and $\varnothing$. For tests $T,U$ supplied by Lemma~\ref{lem:sample}, $\lambda u.(Tu)(Uu)$ realizes intersection. This part works for arbitrary closed rows, including repeated rows.
+
+\leanline{\file{survives}, \file{prefixProgram}, \file{uniformAnswer}, \file{finiteSample} and \file{necessary}.}
+
+\clearpage
+\section{Realizing an entire family}\label{sec:rows}
+
+For sufficiency, choose a column for every $B\in\mathcal A$. In row $i$ put $I$ in column $B$ if $i\in B$, and $\Omega$ otherwise. These are finite, closed tuples. Projection of column $B$ realizes exactly $B$. The main issue is to exclude any unwanted answer on arbitrary closed $X$.
+
+\begin{lemma}[Stability on these rows]\label{lem:stable}
+Think of a row as the set of columns occupied by $I$. For any fixed closed $X$, if rows $U,V$ are positive, then every row $W$ containing $U\cap V$ is positive.
+\end{lemma}
+\begin{proof}
+Define a relation $J(A,B,C)$ inductively. It holds for three copies of a variable. It is closed under matching applications and abstractions. It also holds with arbitrary $C$ if either $A$ or $B$ is unsolvable. The relation is preserved by simultaneous substitution of related triples. For the erasure cases use the fact that substitution preserves unsolvability.
+
+If $J(A,B,C)$ and the first two terms converge at the head, so does the third. To prove this, give the three evaluators related argument stacks of equal length. Induct on the first successful evaluation and inspect the second. Neither evaluator can demand an unsolvable head, so at a demanded position the three constructors match. An application pushes related arguments. A lambda with pending arguments substitutes a related triple. With an empty stack all three evaluators descend under the binder. A variable ends the evaluation.
+
+For $U\cap V\subseteq W$, the three tuples are related. At a coordinate where both inputs are $I$, the third entry must be $I$. Everywhere else erasure applies. Applying the same $X$ and the same prefix actions preserves the relation. By Lemma~\ref{lem:survival}, the first two evaluations succeed at every depth. The third does too.
+\end{proof}
+
+This operational argument specializes the classical stability idea of Berry \cite{berry}. It needs only head convergence of the finite prefixes.
+
+\lead{Sufficiency in Theorem~\ref{thm:patterns}.}
+Suppose the success set $A$ is nonempty. Intersect the finitely many positive rows. Its $I$ entries are the columns $B$ containing $A$. The intersection row succeeds by Lemma~\ref{lem:stable}. If $i$ belongs to every such $B$, row $i$ contains that intersection, hence succeeds. Therefore
+\[
+     A=\bigcap\{ B\in\mathcal A : A\subseteq B\}\in\mathcal A .
+\]
+The empty case is already allowed. This proves exactness.
+
+\leanline{\file{Joint.run}, \file{jointYes}, \file{exactIntersection}, \file{classify} and \file{finitePatterns}.}
+
+\clearpage
+\section{Recovering the order from finite witnesses}\label{sec:order}
+
+The preorder $\preceq$ allows replacement of $\Omega$ by any term, including an open term, in any context. Write $A\sqsubseteq_0 B$ for structural agreement except that an unsolvable subterm on the left may correspond to any subterm on the right.
+
+\begin{lemma}[Directed certificates]
+$A\preceq B$ if and only if $A\red U$ and $B\red V$ for some $U\sqsubseteq_0 V$.
+\end{lemma}
+\begin{proof}
+Structural comparison preserves head convergence from left to right by the same demand argument as in Lemma~\ref{lem:stable}. It is transitive and respects simultaneous substitution. A parallel beta step on either side can be copied on the other side up to structural comparison. At an erased source one can keep the opposite side unchanged. If a target contraction occurs at an application whose source function was erased, the entire source application is unsolvable. Otherwise copy the contraction using substitution.
+
+Iterate for finite reductions. To compose two certificates, join the two reductions of the middle term by confluence. Copy each extension to the corresponding outer term. The resulting relation is compatible, contains $\HH$ by the two-sided certificate lemma of \cite{base}, and contains $\Omega\preceq T$. Conversely, each structural erasure is allowed since its source equals $\Omega$ in $\HH$. Beta reductions are allowed in both directions.
+\end{proof}
+
+\lead{Strictness.}
+We have $\Xi\Omega\preceq\Xi I$. Suppose $\Xi I\preceq\Xi\Omega$. Take a directed certificate. Each finite tree reduct retains its payload as the right argument or exposes a pair of child reducts \cite{base}. Neither root can be erased since both are solvable. Thus the cases match. In the retained case the comparison transfers solvability from the $I$ payload to the $\Omega$ payload, which is impossible. In the pair case the variable-headed spine cannot be erased. Descend to the common live child. Its two labels are still $I$ and $\Omega$. The left reduct has fewer constructors, so this descent cannot continue forever.
+
+\lead{Proof of Theorem~\ref{thm:order}.}
+Pairing and projection now give comparison exactly by coordinatewise implication. Mutual comparison on these outputs is $\HH$-equality. Intersections are meets. A join is the intersection of the represented supersets of the union \cite{fca}. For a finite lattice $L$, represent $a$ by the set of nonbottom elements below $a$. The family contains the empty and full sets. This encoding preserves meets and reflects order. Apply Theorem~\ref{thm:patterns}.
+
+\leanline{\file{Below.directed}, \file{strict}, \file{vectorOrder}, \file{familyJoin} and \file{everyFiniteLattice}. The direct lattice construction keeps an extra constant positive coordinate for the bottom element.}
+
+\clearpage
+\section{What the pairs reveal}
+For closed $A,B$, write $A\trianglelefteq B$ if every closed $U$ satisfies
+\[
+     U A\text{ solvable}\ \Longrightarrow\ U B\text{ solvable}.
+\]
+This tests inputs by head convergence. It is distinct in purpose from the syntactic preorder on outputs used in Section~\ref{sec:order}.
+
+\begin{theorem}[Pairwise implications]
+$R_i\trianglelefteq R_j$ holds exactly when each $A\in\mathcal P_R$ containing $i$ also contains $j$.
+\end{theorem}
+\begin{proof}
+If the implication between positive positions fails, Lemma~\ref{lem:sample} gives a single closed test returning $I$ at $i$ and $\Omega$ at $j$ modulo $\HH$. Conversely, suppose $U R_i$ is solvable and $U R_j$ is unsolvable. Append a finite list of closed arguments taking $U R_i$ to $I$ by beta conversion. The second term remains unsolvable on those arguments. Abstracting over the row gives a closed test with different answers.
+\end{proof}
+
+The two triples on page two have the same within-list implications, namely equality of indices. Nevertheless their joint patterns differ. The formal result \file{beyondPairs} constructs both the family consisting of the empty set, singletons and the full set, and the full power set. The theorem \file{triples} checks an explicit separating pattern for three positions.
+
+\lead{Scope and reproduction.}
+The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/3e6eaa299e5bf17f0e14b06d6c0d97a0c9a7c9c5/extension/OrderedRanges.lean}{pinned proof} uses a finite list covering the index type. \file{exactSample} compiles the actual tuple as a closed term. \file{Table.hasMeet} derives meets from a finite join presentation with bottom. \file{Realizes.antisymm} applies only to the represented range. General finite ranges are outside the classification.
+
+Run \file{python3 scripts/verify\_patterns.py} with Lean 4.33.1. The script compiles an import-free combined proof, checks 57 exact axiom sets and performs ordinary and fresh kernel replay. The main theorems use \file{propext}, \file{Classical.choice} and \file{Quot.sound}. Codex developed the proofs and checks. Separate AI reviewers examined the central arguments. There has been no external peer review.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{thesis} A. Polonsky. \href{https://www.skolemmachines.org/related/a.pdf\#page=109}{\emph{Proofs, Types, and Lambda Calculus}}, 2010 thesis copy, \S6.5, Theorem 61 and Remark 63.
+\bibitem{jsl} A. Polonsky. \href{https://doi.org/10.2178/jsl.7704080}{The range property fails for H}. \emph{Journal of Symbolic Logic} 77(4), 1195--1210, 2012. The thesis supplied the detailed proof.
+\bibitem{base} TLCA 3 verification project. \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/main/paper/TLCA3.pdf}{\emph{Verifying Polonsky's counterexample to the range property in $\HH$}}, companion verification, 2026.
+\bibitem{berry} H. Barendregt. \emph{The Lambda Calculus: Its Syntax and Semantics}, revised edition, 1984, \S14.4, Theorems 14.4.8 and 14.4.10 on Berry's sequentiality and stability.
+\bibitem{fca} B. Ganter, S. Rudolph and G. Stumme. \href{https://iccl.inf.tu-dresden.de/w/images/4/49/IntroFCA-RW2019.pdf}{Explaining Data with Formal Concept Analysis}, 2019, discussion of closure systems.
+\end{thebibliography}
+\endgroup
+\end{document}

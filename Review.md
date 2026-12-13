@@ -27,3 +27,15 @@ The two main results and the direct negation of TLCA 3 use exactly `propext`, `C
 ## Limits
 
 The Lean witness is existential. The [compact program](Proof.md#the-controller-in-compact-form) gives the construction with named subroutines. The file does not extract a fully expanded lambda term or claim to execute the solvability decision problem. There are no outstanding formal premises for `polonsky`, `exactlyTwo`, `problem3` or `finiteSpectrum`. The scope and source search limits are in the [claim record](Sources.md).
+
+## Working extension
+
+The [extension](extension/OrderedRanges.lean) has a separate [combined receipt](output/patterns.json). It uses the same pinned Lean toolchain and no external packages. The [checker](scripts/verify_patterns.py) verifies hashes against the base receipt before compiling a combined file without project imports. It checks 31 original declarations and 26 extension declarations. The original claims and their axiom sets are unchanged.
+
+Independent internal AI reviews examined the mathematical and Lean arguments. The following distinctions matter.
+
+- The labelled classification uses a single classifier. The finite list of closed arguments varies with the desired family. The theorem includes the empty index type.
+- The syntactic preorder respects ℋ. The proof establishes antisymmetry modulo ℋ on the realized values. It does not assert global antisymmetry or identify this relation with observational approximation.
+- A finite list and a partial order with least element and binary joins present the lattice. `Table.hasMeet` proves that binary meets exist. In the direct construction the bottom coordinate stays positive. Omitting this constant coordinate gives the same ordered range.
+- `exactSample` links the labels to actual tuple terms. `triples` checks that three positions suffice to separate joint behaviour from pairwise implications. The two small matrices and their counts in the paper are worked examples. The formal proofs use general constructions.
+- No claim of external peer review or mathematical priority is made.
