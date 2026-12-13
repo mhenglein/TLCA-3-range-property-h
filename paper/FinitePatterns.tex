@@ -143,9 +143,9 @@ For sufficiency, choose a column for every $B\in\mathcal A$. In row $i$ put $I$ 
 Think of a row as the set of columns occupied by $I$. For any fixed closed $X$, if rows $U,V$ are positive, then every row $W$ containing $U\cap V$ is positive.
 \end{lemma}
 \begin{proof}
-Define a relation $J(A,B,C)$ inductively. It holds for three copies of a variable. It is closed under matching applications and abstractions. It also holds with arbitrary $C$ if either $A$ or $B$ is unsolvable. The relation is preserved by simultaneous substitution of related triples. For the erasure cases use the fact that substitution preserves unsolvability.
+Write $J(A,B,C)$ for Lean's inductive relation \file{Joint}. It holds for three copies of a variable. It is closed under matching applications and abstractions. It also holds with arbitrary $C$ if either $A$ or $B$ is unsolvable. The lemma \file{Joint.substAll} proves closure under simultaneous substitution of related triples. The erasure cases use preservation of unsolvability under capture-avoiding substitution.
 
-If $J(A,B,C)$ and the first two terms converge at the head, so does the third. To prove this, give the three evaluators related argument stacks of equal length. Induct on the first successful evaluation and inspect the second. Neither evaluator can demand an unsolvable head, so at a demanded position the three constructors match. An application pushes related arguments. A lambda with pending arguments substitutes a related triple. With an empty stack all three evaluators descend under the binder. A variable ends the evaluation.
+By \file{Joint.run}, if $J(A,B,C)$ and the first two terms converge at the head, so does the third. To prove this, give the three evaluators related argument stacks of equal length. Induct on the first successful evaluation and inspect the second. Neither evaluator can demand an unsolvable head, so at a demanded position the three constructors match. An application pushes related arguments. A lambda with pending arguments substitutes a related triple. With an empty stack all three evaluators descend under the binder. A variable ends the evaluation.
 
 For $U\cap V\subseteq W$, the three tuples are related. At a coordinate where both inputs are $I$, the third entry must be $I$. Everywhere else erasure applies. Applying the same $X$ and the same prefix actions preserves the relation. By Lemma~\ref{lem:survival}, the first two evaluations succeed at every depth. The third does too.
 \end{proof}
@@ -195,7 +195,7 @@ This tests inputs by head convergence. It is distinct in purpose from the syntac
 $R_i\trianglelefteq R_j$ holds exactly when each $A\in\mathcal P_R$ containing $i$ also contains $j$.
 \end{theorem}
 \begin{proof}
-If the implication between positive positions fails, Lemma~\ref{lem:sample} gives a single closed test returning $I$ at $i$ and $\Omega$ at $j$ modulo $\HH$. Conversely, suppose $U R_i$ is solvable and $U R_j$ is unsolvable. Append a finite list of closed arguments taking $U R_i$ to $I$ by beta conversion. The second term remains unsolvable on those arguments. Abstracting over the row gives a closed test with different answers.
+If the implication between positive positions fails, Lemma~\ref{lem:sample} gives a single closed test returning $I$ at $i$ and $\Omega$ at $j$ modulo $\HH$. Conversely, suppose $U R_i$ is solvable and $U R_j$ is unsolvable. By Wadsworth's characterization \cite[\S2]{base}, some finite list of closed arguments takes $U R_i$ to $I$ by beta conversion. The second term remains unsolvable on those arguments. Abstracting over the row gives a closed test with different answers.
 \end{proof}
 
 The two triples on page two have the same within-list implications, namely equality of indices. Nevertheless their joint patterns differ. The formal result \file{beyondPairs} constructs both the family consisting of the empty set, singletons and the full set, and the full power set. The theorem \file{triples} checks an explicit separating pattern for three positions.
@@ -280,11 +280,12 @@ For $n\geq 1$ and $k\geq 0$ define
 \]
 Here $\Omega^{[n]}$ denotes $n$ successive arguments. Each $A_n$ preserves $I$ and $\Omega$ modulo $\HH$. For $1\leq r\leq n$, $A_n(D_r)\eqh\Omega$. Indeed $D_r$ ignores $D_n$ and $r-1$ copies of $\Omega$, so at least one more $\Omega$ reaches $I$.
 
+The \emph{weight} of a term counts one for each variable, application and abstraction in its syntax tree.
 \begin{lemma}[Capture in two blocks]
-If a closed term $Y$ reduces to a head normal form of size $k$, then $B'_k(Y)$ equals $I$ or $\Omega$ modulo $\HH$.
+If a closed term $Y$ reduces to a head normal form of weight $k$, then $B'_k(Y)$ equals $I$ or $\Omega$ modulo $\HH$.
 \end{lemma}
 \begin{proof}
-Write the head form as $\lambda x_1\ldots x_\ell.x_i Q_1\ldots Q_m$. Count variables, applications and abstractions. With $n=k+1$ we have $1\leq\ell\leq n$ and $m<n$. In the first block, $i>1$ puts $\Omega$ at the head. For $i=1$, the selected $D_n$ receives $m$ old arguments and $n-\ell+1$ more copies of $\Omega$. When $m\geq\ell$, the result is unsolvable. Otherwise it is $D_{\ell-1-m}$ up to beta conversion. The second block takes $D_0$ to $I$ and every remaining $D_r$ with $r>0$ to $\Omega$.
+Write the head form as $\lambda x_1\ldots x_\ell.x_i Q_1\ldots Q_m$. With $n=k+1$ we have $1\leq\ell\leq n$ and $m<n$. In the first block, $i>1$ puts $\Omega$ at the head. For $i=1$, the selected $D_n$ receives $m$ old arguments and $n-\ell+1$ more copies of $\Omega$. When $m\geq\ell$, the result is unsolvable. Otherwise it is $D_{\ell-1-m}$ up to beta conversion. The second block takes $D_0$ to $I$ and every remaining $D_r$ with $r>0$ to $\Omega$.
 \end{proof}
 
 \lead{Realizing the changed program.}
@@ -292,10 +293,10 @@ Keep the guarded pair generator, enumeration $L_j$, complete development $d$ and
 
 \begin{itemize}
 \item On the left apply $B'_0$ and continue at $(j+1,B'_0(T),C::d(W))$.
-\item On the right search for a head form of $C$. If found with size $k$, apply $B'_k$ and continue at $(j+1,B'_k(T),d(W))$. A divergent search erases the payload modulo $\HH$.
+\item On the right search for a head form of $C$. If found with weight $k$, apply $B'_k$ and continue at $(j+1,B'_k(T),d(W))$. A divergent search erases the payload modulo $\HH$.
 \end{itemize}
 
-Here $d$ acts pointwise on the old list. Both the quoted syntax $T$ and the actual input undergo the same update. To force the search, let $z$ be its original result, a pair of the numeral for $k$ and the old action. Write $\pi_0,\pi_1$ for projections and $Q$ for the compiled map from numerals to the new actions. Use $((\pi_1 z)\,I)\,(Q(\pi_0 z))$ as the right action. On success the old action sends $I$ to $I$. On failure the entire action is unsolvable.
+Here $d$ acts pointwise on the old list. Both the quoted syntax $T$ and the actual input undergo the same update. To force the search, let $z$ be its original result, a pair of the numeral for the weight $k$ and the old action. Write $\pi_0,\pi_1$ for projections and $Q$ for the compiled map from numerals to the new actions. Use $((\pi_1 z)\,I)\,(Q(\pi_0 z))$ as the right action. On success the old action sends $I$ to $I$. On failure the entire action is unsolvable.
 
 \leanline{\file{intercept}, \file{quoteProbe}, \file{makeAction} and \file{compile} check capture and both uses of the probe.}
 
@@ -306,7 +307,11 @@ The program builds both branches. In the proof follow the right branch when $C$ 
 At the index $j$ of a closed input $X=L_j$, the challenge equals the current payload modulo $\HH$. If it is unsolvable, that payload already agrees with $\Omega$. Otherwise the next probe captures it. Equality at any stage lifts back to the root using independence of the other branch. This proves exhaustion. The finite descent of Section~\ref{sec:order} still proves strictness because the driver is unchanged and each live action preserves both labels. Call this classifier $P$. Lemma~\ref{lem:survival} applies to $P$.
 
 \lead{The one-argument shift.}
-Concatenate the argument lists of the live actions to obtain $s_1,s_2,\ldots$ and set $s_0=\Omega$. Every list is two copies of $D_n,\Omega,\ldots,\Omega$ with $n\geq1$ bottom arguments. Thus for every $i\geq1$ at least one of $s_{i-1},s_i$ is $\Omega$.
+Each live action appends two copies of the same list of arguments,
+\[
+       B'_k(X)=X\,D_{k+1}\,\Omega^{[k+1]}\,D_{k+1}\,\Omega^{[k+1]} .
+\]
+Concatenate the lists to obtain $s_1,s_2,\ldots$ and put $s_0=\Omega$. Since $k+1\geq1$, at least one of $s_{i-1},s_i$ is $\Omega$ for each $i\geq1$.
 
 Suppose both $X$ and $X\Omega$ give label 1. Then $X$ is solvable by survival at stage zero. As $X$ is closed, it reduces to
 \[
@@ -319,7 +324,7 @@ After $j$ stages let $a$ and $b$ be the two instantiated syntax terms. The shift
 \[
                      J(a,b',X\,\Omega^{[m]}).
 \]
-At stage zero take $a=b'=X$ and $m=0$. Each new block aligns a $D_n$ with $\Omega$, then $\Omega$ with $D_n$, and then only bottoms. The rules for $J$ in Section~\ref{sec:rows} allow bottom in every third position. If both sides survive, the third term is solvable for unbounded $m$. Once $m$ reaches the size of a head form of $X$, substituting bottoms for its binders makes that impossible.
+At stage zero take $a=b'=X$ and $m=0$. Each new block aligns a $D_n$ with $\Omega$, then $\Omega$ with $D_n$, and then only bottoms. The rules for $J$ in Section~\ref{sec:rows} allow bottom in every third position. If both sides survive, the third term is solvable for unbounded $m$. Once $m$ reaches the weight of a head form of $X$, substituting bottoms for its binders makes that impossible.
 
 \leanline{\file{Machine.complete}, \file{allBottom}, \file{Offset.next}, \file{tapes}, \file{exclusive} and \file{counterexample}.}
 

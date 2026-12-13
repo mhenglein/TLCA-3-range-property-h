@@ -50,4 +50,6 @@ The [new statement checks](checks/Counterexample.lean) use the original `RangeH.
 
 These were internal AI reviews. The verification proves existence of the object program by construction. It does not print its expanded syntax. No extension to a different order or lambda theory is claimed.
 
+The final mathematical review found no blocking defect. It led to four clarifications in the working paper. We defined the weight of a term, cited Wadsworth’s characterization, identified the substitution and convergence lemmas for `Joint`, and displayed the two successive argument blocks.
+
 The [proof checkpoint](https://github.com/mhenglein/TLCA-3-range-property-h/commit/055ab700c9394caf8d4879c532dc6f65113237c5) includes the 76-declaration receipt. The combined source has SHA-256 `824b6b83e7fe394f47715a7c20710fec3ea86a9bd24d7f64526a9b02bc8cdb91`. The 13 December review found only `main` and no open issues or pull requests. The working paper retains its existing PDF path. The former Markdown exposition now serves as a short program guide.
