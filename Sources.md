@@ -40,7 +40,7 @@ The [working paper](paper/FinitePatterns.pdf) asks which joint outcomes occur fo
 
 ## Does the lattice restriction extend to all finite ranges?
 
-The [working paper, §§6–10](paper/FinitePatterns.pdf#page=6) and [Lean proof](extension/NoLattice.lean) answer **no** for the least compatible preorder containing ℋ and Ω below every term. This question concerns the order on output classes, beyond the size question in TLCA 3. The counterexample uses a variation of Polonsky’s classifier. We use the thesis for the original construction, including the method of monitoring wrong predictions. The separation argument uses the finite certificates from the project’s independent reconstruction.
+The [working paper, §§6–9](paper/FinitePatterns.pdf#page=6) and [Lean proof](extension/NoLattice.lean) answer **no** for the least compatible preorder containing ℋ and Ω below every term. This question concerns the order on output classes, beyond the size question in TLCA 3. The counterexample uses a variation of Polonsky’s classifier. We use the thesis for the original construction, including the method of monitoring wrong predictions. The separation argument uses the finite certificates from the project’s independent reconstruction.
 
 Before formalizing this extension we checked the original statement, Polonsky’s construction and remarks on larger ranges, and the sources above. We also checked the following related work.
 
@@ -49,4 +49,14 @@ Before formalizing this extension we checked the original statement, Polonsky’
 
 A bounded search for ordered finite ranges, upper bounds, lattices, solvability and related work after 2023 found no direct statement of this order obstruction. GitHub searches in Lean for `Polonsky unsolvable`, `sampledLattices` and `RangeProperty lattice lambda` found this project and an unrelated reference to Polonsky’s work on extensionality. No matching proof was identified to replay. The search has indexing and access limits, including the journal and book limitations above. Priority is unconfirmed.
 
-The proof uses two different numbers of arguments. Providing the same number at every position always permits the all-positive output, even for different classifiers with the required two-value law. The counterexample has all meets and its order is antisymmetric on output classes. The argument does not decide whether those properties hold on every finite image.
+The proof uses two different numbers of arguments. Providing the same number at every position always permits the all-positive output, even for different classifiers with the required two-value law. The counterexample has all meets and its order is antisymmetric on output classes. This example alone leaves the meet question unanswered.
+
+## Must every finite range have binary meets?
+
+The [seven-element example](paper/FinitePatterns.pdf#page=10) answers **no** under the same preorder. The [statement checks](checks/Meets.lean) require a greatest lower bound attained by the program on a closed input. A tuple in the surrounding calculus alone does not suffice.
+
+Before attempting this proof we revisited the TLCA statement, Polonsky’s thesis §§6.5–6.6 and the accessible journal record. We also checked David and Nour’s sufficient conditions for infinite range and Manzonetto’s FSCD summary cited above. The thesis’s conditional discussion of scope is separate from the order question.
+
+A bounded literature search combined Polonsky, finite ranges, ordered term models, binary meets, greatest lower bounds and meet-semilattices, including recent work after 2022. GitHub code searches in Lean used `Polonsky HasMeets`, `unsolvable semilattice lambda`, `ExactRange Below` and `lattice Polonsky solvability`, with up to eight results per query. No matching theorem or Lean proof appeared in the material inspected. This leaves the access and indexing limits above in place.
+
+The example uses the two-block modification of Polonsky’s program from §§8–9, a shift with different initial arguments, and two calls with the input used inside its own argument list. The proof of the [lower bound of five](extension/MeetBound.lean) uses only a least output and counting. Whether five or six suffice remains unsettled here.

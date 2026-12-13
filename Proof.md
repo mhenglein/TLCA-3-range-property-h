@@ -1,6 +1,6 @@
 # Program notes for the Lean verification
 
-Read the [verification paper](paper/TLCA3.pdf) for the mathematical proof and the [working paper](paper/FinitePatterns.pdf#page=7) for the counterexample to the lattice condition. This note collects implementation details for readers of the Lean modules. The [earlier full Markdown exposition](https://github.com/mhenglein/TLCA-3-range-property-h/blob/9c3b5644f50634420b5b8880ad0e26691b51eae9/Proof.md) is preserved in the project history.
+Read the [verification paper](paper/TLCA3.pdf) for the mathematical proof and the [working paper](paper/FinitePatterns.pdf#page=7) for the examples without joins and [without meets](paper/FinitePatterns.pdf#page=10). This note collects implementation details for readers of the Lean modules. The [earlier full Markdown exposition](https://github.com/mhenglein/TLCA-3-range-property-h/blob/9c3b5644f50634420b5b8880ad0e26691b51eae9/Proof.md) is preserved in the project history.
 
 ## The controller in compact form
 
@@ -35,6 +35,18 @@ actions c    = [Q 0, (z P₁ I) (Q (z P₀))]
 ```
 
 The old action applied to `I` forces the search. It returns `I` modulo ℋ on success and is unsolvable on failure. The corresponding stored syntax now uses `Q 0` on the left and `Q k` on the right. Both halves of the update matter. See [the compilation proof](extension/Spaced.lean).
+
+## Where the seven outputs come from
+
+The [four queries](extension/MeetExample.lean) are ordinary applications. They use no comparison or case split on the output of `P`. Write `D = λu.I`.
+
+```text
+L X = X Ω I
+R X = X D Ω
+G X = ⟨P (X I (L X)), P (X (R X) D Ω), P (X I Ω), P (X Ω D Ω)⟩
+```
+
+[MeetShift](extension/MeetShift.lean) gives the reason one of the last two tests must pass whenever both first tests pass. [NoMeets](extension/NoMeets.lean) connects the four labels to the order on actual outputs. The six rounds of complete development in `witnessReductions` check the 28 entries for seven specific inputs. Exhaustion uses `exhaust` on an arbitrary closed input, without a bound on evaluation.
 
 ## Reading the original modules
 

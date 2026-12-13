@@ -5,7 +5,7 @@
 \definecolor{ink}{HTML}{154E65}
 \definecolor{muted}{HTML}{455A63}
 \hypersetup{colorlinks=true,allcolors=ink,pdfauthor={TLCA 3 verification project},
-  pdftitle={Finite patterns and a three-element range without a join},pdfsubject={Untyped lambda calculus and Lean 4}}
+  pdftitle={Finite ranges in H can lack binary meets and joins},pdfsubject={Untyped lambda calculus and Lean 4}}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt plus 1pt minus 1pt}
 \setlength{\emergencystretch}{1em}
@@ -35,9 +35,9 @@
 \begin{document}
 \thispagestyle{plain}
 \kicker{TLCA PROBLEM 3 \enspace / \enspace WORKING PAPER}
-\bigtitle{Finite patterns and a three-element\\[3pt]range without a join}
+\bigtitle{Finite ranges in $\HH$ can lack\\[3pt]binary meets and joins}
 
-\textbf{Status.} Andrew Polonsky solved TLCA Problem 3 and established every positive finite range size \cite{thesis,jsl}. We study the order of the outputs. Tests on fixed rows give precisely the finite nonempty lattices. For general finite ranges the lattice condition fails. Lean checks both results. Priority is unconfirmed.
+\textbf{Status.} Andrew Polonsky solved TLCA Problem 3 and established every positive finite range size \cite{thesis,jsl}. We study the order of the outputs. Tests on fixed rows give precisely the finite nonempty lattices. Other finite ranges can lack joins or even meets. Lean checks these results. Priority is unconfirmed.
 
 \section{Which answers can occur together?}
 Let $\HH$ be the least beta theory equating all unsolvable terms. Write $I=\lambda x.x$ and $\Omega=(\lambda x.xx)(\lambda x.xx)$. Fix the term $\Xi$ from the accompanying verification \cite{base}. It has two values on closed inputs. Write 1 for the $\HH$-class of $\Xi I$ and 0 for that of $\Xi\Omega$. These labels are mathematical notation. A program need not inspect them.
@@ -64,7 +64,7 @@ Let $\preceq$ be the least preorder containing $\HH$ and $\Omega\preceq T$ for e
 Present a finite lattice by a list covering its elements, its partial order, a least element and binary joins. This is an existence theorem using classical choices. We assume no global antisymmetry of $\preceq$.
 
 \lead{Beyond fixed rows.}
-Theorem~\ref{thm:fork} gives a closed $F$ with three outputs ordered as $00$ below $10$ and $01$. The latter two have no common upper bound in the range. The construction starts on page~\pageref{sec:fork}.
+On page~\pageref{sec:fork}, two outputs in a three-element range lack a common upper bound. On page~\pageref{sec:seven}, two outputs in a seven-element range have common lower bounds but no greatest one. Every range of size at most four has all binary meets.
 
 \clearpage
 \section{Three tests, five answers or eight}
@@ -329,23 +329,121 @@ At stage zero take $a=b'=X$ and $m=0$. Each new block aligns a $D_n$ with $\Omeg
 \leanline{\file{Machine.complete}, \file{allBottom}, \file{Offset.next}, \file{tapes}, \file{exclusive} and \file{counterexample}.}
 
 \clearpage
+\section{Seven values without a meet}\label{sec:seven}
+A meet of two outputs is an output below both and above every other common lower bound. The three-element range in Section~\ref{sec:fork} has all meets. We now use the same classifier $P$ to answer the remaining question.
+
+\begin{theorem}[Failure of binary meets]\label{thm:seven}
+There is a closed term with exactly seven output classes modulo $\HH$ on all closed inputs. Under $\preceq$ they form a partial order. In the labelling below, $1110$ and $1101$ have no meet. The pair $1000,0100$ has common upper bounds but no join.
+\end{theorem}
+
+Write $D=D_1=\lambda u.I$. Put $L=X\Omega I$ and $R=XD\Omega$. Two tests feed these terms back to $X$. The other two replace them by $\Omega$. Define
+\[
+  G X=\big\langle P(X I L),\ P(X R D\Omega),\ P(X I\Omega),\ P(X\Omega D\Omega)\big\rangle .
+\]
+Abstraction over $X$ gives a closed term. Write $A,B,C,E$ for the four labels in this order. As in Section~\ref{sec:order}, projections and strictness of $P\Omega\preceq P I$ give precisely the coordinatewise order. Equal labels are equivalent to equality in $\HH$.
+
+\begin{center}
+\begin{minipage}[c]{.57\linewidth}
+\centering\small
+\renewcommand{\arraystretch}{1.17}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccr@{}}
+\toprule
+Input $X$ & \multicolumn{4}{c}{Arguments to $P$} & $ABCE$\\
+\midrule
+$\Omega$              & $\Omega$ & $\Omega$ & $\Omega$ & $\Omega$ & $0000$\\
+$\lambda a b.b I$     & $I$      & $\Omega$ & $\Omega$ & $\Omega$ & $1000$\\
+$\lambda a b.a D$     & $D$      & $I$      & $D$      & $\Omega$ & $0100$\\
+$\lambda a b.a I$     & $I$      & $\Omega$ & $I$      & $\Omega$ & $1010$\\
+$\lambda a b.b\Omega D$ & $\Omega$ & $I$    & $\Omega$ & $I$      & $0101$\\
+$\lambda a b.a$       & $I$      & $I$      & $I$      & $\Omega$ & $1110$\\
+$\lambda a b.b$       & $I$      & $I$      & $\Omega$ & $I$      & $1101$\\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[c]{.42\linewidth}
+\centering
+\setlength{\unitlength}{.88pt}
+\begin{picture}(198,135)
+\small
+\put(99,7){\makebox(0,0){$0000$}}
+\put(59,47){\makebox(0,0){$1000$}}
+\put(139,47){\makebox(0,0){$0100$}}
+\put(19,87){\makebox(0,0){$1010$}}
+\put(179,87){\makebox(0,0){$0101$}}
+\put(59,127){\makebox(0,0){$1110$}}
+\put(139,127){\makebox(0,0){$1101$}}
+\color{ink}\linethickness{.7pt}
+\qbezier(89,17)(79,27)(69,37)
+\qbezier(109,17)(119,27)(129,37)
+\qbezier(49,57)(39,67)(29,77)
+\qbezier(149,57)(159,67)(169,77)
+\qbezier(29,97)(39,107)(49,117)
+\qbezier(169,97)(159,107)(149,117)
+\qbezier(69,57)(99,87)(129,117)
+\qbezier(129,57)(99,87)(69,117)
+\end{picture}
+\end{minipage}
+
+{\small\color{muted}The middle columns give representatives modulo $\HH$. The crossing marks the absent $1100$.}
+\end{center}
+
+For example, on $X=\lambda a b.a D$, we have $R\red D D\red I$. The first argument to $P$ reduces to $D$ and the second to $D\Omega\red I$. Since $D\Omega$ passes, $D$ fails by~\eqref{eq:exclusive}. The output is $0100$.
+
+\lead{The missing value.}
+Section~\ref{sec:forced} proves that the table is exhaustive. The common lower bounds of $1110$ and $1101$ are $0000$, $1000$ and $0100$. To dominate the last two and lie below both upper values, an output must be $1100$. That row is absent. Thus the upper pair has no meet. The same argument rules out a join of $1000$ and $0100$, even though both upper values bound them. The ambient tuple with label $1100$ exists. The obstruction is its absence from the image.
+
+\leanline{\file{MeetExample.lean} checks all 28 evaluations. \file{Seven.noInterpolation} excludes the missing value. See \file{sevenCounterexample} for the full theorem.}
+
+\clearpage
+\section{Why the list is exhaustive}\label{sec:forced}
+First we extend the shift argument to tests with different initial arguments. Say that $Y$ passes if $P Y\eqh P I$.
+
+\begin{lemma}[Two initial arguments]\label{lem:two}
+For closed $X,a,b,c,d$, if $X a b$ and $X c d\Omega$ both pass, then $X\Omega\Omega$ is unsolvable.
+\end{lemma}
+\begin{proof}
+Survival at stage zero gives a head normal form
+$\lambda x_1\ldots x_\ell.x_i Q_1\ldots Q_m$ for $X$. Use the same sequence $s_0=\Omega,s_1,s_2,\ldots$ as in Section~\ref{sec:shift}. At a sufficiently long whole stage, the two runs have supplied all $\ell$ arguments. If $i\geq3$, the selected arguments are $s_{i-2}$ and $s_{i-3}$. At least one is $\Omega$, contradicting survival. Thus $i=1$ or $i=2$. Giving $\Omega$ in both positions makes the head unsolvable, even under any remaining binders.
+\end{proof}
+
+This is also a direct way to see the role of the two inner calls. If the head is $x_1$, then $L=X\Omega I$ is unsolvable. If the head is $x_2$, then $R=XD\Omega$ is unsolvable. Either way, one of the two replacements in $G$ preserves its test.
+
+\lead{The four constraints.}
+For arbitrary closed $X$, interpret each label as the assertion that its test passes. We claim
+\[
+  C\Rightarrow A,\qquad E\Rightarrow B,\qquad
+  A\land B\Rightarrow C\lor E,\qquad \neg(C\land E).
+\]
+The first two follow by compatibility of $\preceq$ and $P I\npreceq P\Omega$. For the third, suppose $A$ and $B$. Lemma~\ref{lem:two} applies. If $L$ and $R$ were both solvable, \file{Joint.run} from Section~\ref{sec:rows} would make $X\Omega\Omega$ solvable. Indeed the argument triples are $(\Omega,D,\Omega)$ and $(I,\Omega,\Omega)$. If $L$ is unsolvable then $X I L\eqh X I\Omega$, so $A$ gives $C$. Otherwise $R$ is unsolvable and $X R D\Omega\eqh X\Omega D\Omega$, so $B$ gives $E$.
+
+Finally, if $C$ and $E$ both hold, Lemma~\ref{lem:two} again gives unsolvability. But $X I\Omega$ and $X\Omega D$ are solvable by survival at stage zero and removal of the last argument of $X\Omega D\Omega$. The same argument with \file{Joint.run} gives a contradiction.
+
+For $AB=00,10,01,11$ the four constraints leave respectively one, two, two and two choices of $CE$. These are exactly the seven rows. This proves Theorem~\ref{thm:seven}.
+
+\lead{How small could a counterexample be?}
+Every range has a least value, the output on $\Omega$. A comparable pair has a meet. With at most four values, an incomparable pair leaves room for only one other common lower bound besides the least value. If present, that bound is greatest. Otherwise the least value is the meet. Hence at least five values are necessary, even for a preorder.
+
+\leanline{\file{strictPrefix} allows two substitutions into one open term. \file{twoStrict} specializes it to the lemma. See \file{forced}, \file{incompatible}, \file{exhaust}, \file{notUniversalMeets} and \file{meetSizeBound}.}
+
+\clearpage
 \section{Scope and verification}
-The original range problem asks about cardinality. Polonsky settled it, including the existence of ranges of all positive finite sizes \cite{thesis,jsl}. The present order question distinguishes two ranges of size three. The threshold example in \cite{base} is a chain $00\prec 01\prec 11$. Theorem~\ref{thm:fork} gives $00$ below the incomparable values $10,01$. In the latter example the ambient pair with label $11$ is an upper bound, but no output has that label.
+Polonsky settled the original question about cardinalities \cite{thesis,jsl}. The order distinguishes even two ranges of size three. The threshold example in \cite{base} is a chain $00\prec 01\prec 11$. Theorem~\ref{thm:fork} gives $00$ below the incomparable values $10,01$. Theorem~\ref{thm:seven} answers the separate question about binary meets.
 
 \lead{What remains open here.}
-The proof gives no classification of all finite images under $\preceq$. The example has all binary meets. Whether every finite image has internal meets, and whether mutual comparison always implies $\HH$-equality on such images, are separate questions. We make no priority claim for these questions or for the results of this working paper.
+The smallest range without binary meets has five, six or seven values. We do not settle the cases of five and six, classify all finite images or decide whether mutual comparison always implies $\HH$-equality on them. We make no priority claim.
 
 \lead{Formal statements.}
-The \href{https://github.com/mhenglein/TLCA-3-range-property-h/tree/055ab700c9394caf8d4879c532dc6f65113237c5/extension}{pinned Lean sources} use the closed-input convention throughout. The proof of Theorem~\ref{thm:order} presents each finite lattice by a list, a partial order, a least element and binary joins. \file{Table.hasMeet} derives the meets. \file{exactSample} and \file{sampledLattices} certify the closed tuple programs.
+The \href{https://github.com/mhenglein/TLCA-3-range-property-h/tree/5fecc72be4777c10fda19836364adce6e015b85a/extension}{pinned Lean sources} use the closed-input convention throughout. The proof of Theorem~\ref{thm:order} presents each finite lattice by a list, a partial order, a least element and binary joins. \file{Table.hasMeet} derives the meets. \file{exactSample} and \file{sampledLattices} certify the closed tuple programs.
 
-For Theorem~\ref{thm:fork}, \file{Spaced.lean} builds the classifier and \file{NoLattice.lean} proves the order statement. \file{ExactRange} requires pairwise distinct, attained classes covering all closed inputs. Comparisons descend to those classes because $\preceq$ contains $\HH$. A join must be an output whose upper bounds in the image are exactly the common upper bounds of the two outputs. The definition of a meet is dual.
+\file{Spaced.lean} builds $P$. The files \file{NoLattice.lean} and \file{NoMeets.lean} establish the respective counterexamples. \file{ExactRange} requires pairwise distinct, attained classes covering all closed inputs. Comparisons descend to those classes because $\preceq$ contains $\HH$. \file{checks/Meets.lean} expands the meet condition and checks the four comparisons and the absence of an output between the pairs.
 
 \lead{Reproduction.}
 Use Lean 4.33.1 with no external packages. From the repository root run
 \begin{center}
-\file{python3 scripts/verify\_counterexample.py}
+\file{python3 scripts/verify\_meets.py}
 \end{center}
-The script builds one import-free proof, checks 76 exact axiom sets and runs ordinary and fresh kernel replay. The main results use \file{propext}, \file{Classical.choice} and \file{Quot.sound}. Codex developed the proofs and checks. Separate AI reviewers examined the mathematics and the Lean argument. There has been no external peer review.
+The script builds one import-free proof, checks 101 exact axiom sets and runs ordinary and fresh kernel replay. The main results use \file{propext}, \file{Classical.choice} and \file{Quot.sound}. Codex developed the proofs and checks. Separate AI reviewers examined the mathematics and the Lean argument. There has been no external peer review.
 
 \begingroup\small
 \begin{thebibliography}{9}
