@@ -1,201 +1,470 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=27mm,top=27mm,bottom=26mm,headheight=15pt,headsep=11mm]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
-\usepackage{hyperref}
-\definecolor{ink}{HTML}{154E65}
-\definecolor{muted}{HTML}{455A63}
-\hypersetup{colorlinks=true,allcolors=ink,pdfauthor={TLCA 3 verification project},
-  pdftitle={Verifying Polonsky's counterexample to the range property in Lean 4},pdfsubject={Untyped lambda calculus and Lean 4}}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt plus 1pt minus 1pt}
-\setlength{\emergencystretch}{1em}
-\setlength{\abovedisplayskip}{8pt}
-\setlength{\belowdisplayskip}{8pt}
-\linespread{1.12}
-\raggedbottom
-\makeatletter
-\def\ps@project{\def\@oddhead{\normalfont\small\sffamily\color{muted}TLCA 3 \enspace / \enspace Verification of Polonsky's counterexample\hfil\thepage}%
-\let\@evenhead\@oddhead\let\@oddfoot\@empty\let\@evenfoot\@empty}
-\makeatother
-\pagestyle{project}
-\newcommand{\kicker}[1]{{\sffamily\small\bfseries\color{ink}#1}\hfill
-  {\sffamily\small\color{muted}13 December 2026}\par\vspace{6pt}}
-\newcommand{\bigtitle}[1]{{\LARGE\bfseries #1\par}\vspace{5pt}
-  {\color{ink}\hrule height 1pt}\vspace{6pt}}
+
+\usepackage[margin=30mm]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\hypersetup{
+ pdfauthor={TLCA 3 verification project},
+ pdftitle={Verifying Polonsky's counterexample to the range property in H}
+}
+
 \newcommand{\HH}{\mathcal H}
-\newcommand{\eqh}{=_{\mathcal H}}
-\newcommand{\neqh}{\ne_{\mathcal H}}
+\newcommand{\eqh}{=_{\HH}}
+\newcommand{\neqh}{\ne_{\HH}}
 \newcommand{\red}{\mathrel{\to_\beta^*}}
-\newcommand{\pr}[2]{\langle #1,#2\rangle}
-\newcommand{\file}[1]{\texttt{\small #1}}
-\newcommand{\leanline}[1]{\par\medskip{\small\color{muted}\textsf{Lean}\enspace #1}\par}
-\newcommand{\lead}[1]{\par\smallskip\textbf{#1}\enspace}
-\newtheorem{theorem}{Theorem}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\closed}{\operatorname{Closed}}
+
+\newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+
+\title{Verifying Polonsky's counterexample to~the~range~property~in~$\HH$}
+\author{TLCA 3 verification project}
+\date{13 December 2026}
+
 \begin{document}
-\thispagestyle{plain}
-\kicker{TLCA PROBLEM 3 \enspace / \enspace LEAN 4 VERIFICATION}
-\bigtitle{Verifying Polonsky's counterexample\\[3pt]to the range property in $\HH$}
 
-\textbf{Andrew Polonsky already solved this problem.} His thesis gives the two-value construction and its finite generalization \cite{thesis}. His 2012 paper reports both results \cite{jsl}. This paper explains a Lean verification of those results. It makes no claim to a new solution or a first formalization.
+\maketitle
 
-\section{The question and two inputs}
-Henk Barendregt asked the question recorded by Richard Statman as TLCA Problem 3 \cite{tlca}. Given a closed untyped lambda term $F$, must its values on closed inputs form either a singleton or an infinite set? Count values modulo $\HH$, the least lambda theory identifying all unsolvable terms.
+\begin{abstract}
+Andrew Polonsky disproved the range property for the least lambda theory
+$\HH$ identifying all unsolvable terms. He also proved that every positive
+finite range size occurs. We reconstruct these results and verify them in
+Lean~4. A single closed untyped lambda term takes exactly two values modulo
+$\HH$ on all closed inputs. The program unfolds both branches of a search.
+Only the proof selects a path, and finite reductions along that path suffice
+both to exhaust the values and to separate them. A monotonicity argument
+then gives every positive finite size. We claim no priority for the
+formalization.
 
-Write $I=\lambda x.x$, $\Delta=\lambda x.xx$ and $\Omega=\Delta\Delta$.
-Application associates to the left. The following statement specifies the domain, both values and the equality used to count them.
+\end{abstract}
+
+\section{Introduction and statement}\label{sec:introduction}
+
+Henk Barendregt asked whether a closed untyped lambda term must have either a
+singleton range or infinitely many values. The question was recorded by
+Richard Statman as TLCA Problem~3 \cite{tlca}. Equality is taken in the
+least lambda theory $\HH$ that identifies all unsolvable terms. We range over
+all closed inputs.
+
+Polonsky's thesis gives the two-value construction and its finite
+generalization \cite{thesis}. His 2012 paper reports both results
+\cite{jsl}. The detailed source of this verification is the thesis.
+The publisher's abstract confirms the generalization. We describe the
+changes made to the construction for the formal proof.
+
+Write
+\[
+ I=\lambda x.x,\qquad \Delta=\lambda x.xx,\qquad \Omega=\Delta\Delta.
+\]
+Application associates to the left. A term is called closed when it has no
+free variables.
 
 \begin{theorem}[Polonsky]\label{thm:main}
-A closed $\Xi$ satisfies $\Xi I\neqh\Xi\Omega$ and, for every closed $X$,
+There is a closed term $\Xi$ with $\Xi I\neqh\Xi\Omega$ such that,
+for every closed $X$,
 \[
-       \Xi X\eqh\Xi I \quad\Longleftrightarrow\quad
-       \Xi X\neqh\Xi\Omega .
+    \Xi X\eqh\Xi I \quad\Longleftrightarrow\quad
+    \Xi X\neqh\Xi\Omega .
 \]
-For each integer $n>0$ there is a closed term with exactly $n$ values.
+Moreover, for every integer $n>0$ there is a closed term whose values on
+closed inputs form exactly $n$ distinct $\HH$-classes.
 \end{theorem}
 
-\lead{A test one can run by hand.}
-The first step of the construction uses the block
+The equivalence says that each output belongs to exactly one of the two
+displayed classes. It refutes the proposed dichotomy. The proof will use
+the very same $\Xi$ in the following example. Write $\red$ for finite
+$\beta$-reduction, allowing zero steps.
+
+\subsection{A small worked example}\label{sec:worked-example}
+
+\begin{example}[The first two inputs]\label{ex:first-two-inputs}
+The first stage of the construction uses
 \[
-       B_1(X)=X\,(\lambda u.I)\,\Omega\,I.
+ B_1(X)=X\,(\lambda u.I)\,\Omega\,I,
+ \qquad P_0=\lambda a b.a,
+ \qquad P_1=\lambda a b.b.
 \]
-Let $P_0=\lambda a b.a$ and $P_1=\lambda a b.b$. Then
+Then
 \[
-\begin{aligned}
+ \begin{aligned}
  B_1(P_0)&\red(\lambda u.I)I\red I,\\
- B_1(P_1)&\red\Omega I\eqh\Omega .
-\end{aligned}
+ B_1(P_1)&\red\Omega I\eqh\Omega.
+ \end{aligned}
 \]
-Section~\ref{sec:path} shows why the answers survive in the complete program. Thus $\Xi P_0\eqh\Xi I$ and $\Xi P_1\eqh\Xi\Omega$. Both projections are solvable. The example rules out the interpretation that $\Xi$ simply tests solvability.
+By \cref{sec:live-path}, the complete program preserves both answers, so
+$\Xi P_0\eqh\Xi I$ and $\Xi P_1\eqh\Xi\Omega$. Both projections are
+solvable. Thus two solvable inputs have different outputs.
+\end{example}
 
-\leanline{\file{RangeH.polonsky}, \file{exactlyTwo} and \file{problem3}. The first theorem uses the same witness for the example and the two-value claim.}
+\section{The theory and solvability}\label{sec:theory}
 
-\clearpage
-\section{The theory and a uniform test}
-A head normal form is $\lambda x_1\ldots x_\ell.y\,Q_1\ldots Q_m$, with a variable at the head. The $Q_j$ need not normalize. A term is solvable if it has a finite beta reduction to such a form. The relation $\eqh$ is the least equivalence on all terms compatible with application and abstraction that contains beta conversion and equates all unsolvables. This includes open unsolvables under binders. No eta or infinitary rule is assumed.
-
-\lead{Two definitions of solvability.}
-The formal proof also checks Wadsworth's applicative characterization. Close any free variables with enough leading binders. The term is solvable exactly when the closure applied to some finite list of closed arguments is beta convertible to $I$. For the forward implication, supply every binder with a constant function $D_k$ that ignores $k$ arguments before returning $I$. Take $k$ at least the size of the closed head form. The selected head discards its arguments. Supply copies of $I$ for unused positions. This includes a free neutral head, whose closing binder supplies $D_k$. Conversely head convergence is invariant under beta conversion and reflects through application and removal of closing binders.
-
-\lead{The capture block.}
-Put $D_0=I$ and $D_{k+1}=\lambda u.D_k$ with a fresh binder. Superscript $[k]$ in an argument list means $k$ copies. Define
+A head normal form is a term of the form
 \[
- B_k(X)=X\,D_k\,\Omega^{[k]}\,I^{[k]} .
+ \lambda x_1\cdots x_\ell.\,y\,Q_1\cdots Q_m,
 \]
-Both $X\mapsto B_k(X)$ and $X\mapsto XI$ preserve the two labels $I$ and $\Omega$ modulo $\HH$.
+where the head is a variable. The arguments $Q_i$ need not normalize. A
+term is solvable when it has a finite $\beta$-reduction to a head normal form.
+The theory $\HH$ is the least equivalence on all terms compatible with
+application and abstraction, containing $\beta$-conversion and identifying all
+unsolvable terms. The equations apply to open terms as well, including
+unsolvable subterms under binders. No $\eta$-rule or infinitary rule is used.
+
+Finite sequences of parallel $\beta$-steps give exactly ordinary finite
+$\beta$-reduction. We use the parallel presentation to describe complete
+development. Conversion also allows steps in the reverse direction.
+
+\subsection{Wadsworth's applicative characterization}\label{sec:wadsworth}
+
+We use the following applicative characterization of solvability.
+Close all free variables with enough leading binders. A term is solvable
+exactly when the resulting closed term, applied to a finite list of closed
+arguments, is $\beta$-convertible to $I$.
+
+For the forward implication, take a closed head form with $\ell$ binders
+and $m$ arguments on its head spine. Supply a constant $D_k$ at each
+binder, where $D_k$ ignores $k$ arguments and then returns $I$.
+Take $k$ at least the number of nodes of the head form. The selected
+constant discards the $m$ old arguments. Supply another $k-m$ copies of
+$I$ to reach $I$. This also handles a free head variable, since one of
+the closing binders supplies the constant. Conversely, head convergence
+is invariant under $\beta$-conversion and reflects through application
+and removal of the closing binders.
+
+\subsection{The capture block}\label{sec:capture}
+
+Put $D_0=I$ and $D_{k+1}=\lambda u.D_k$, with a fresh binder in each step.
+For $k$ copies of a term write $T^{[k]}$. Define
+\[
+ B_k(X)=X\,D_k\,\Omega^{[k]}\,I^{[k]}.
+\]
+Both $X\mapsto B_k(X)$ and $X\mapsto XI$ preserve $I$ and $\Omega$ modulo~$\HH$.
 
 \begin{lemma}[Capture]\label{lem:capture}
-If closed $X$ reduces to a head normal form $U$ of syntax size at most $k$, then $B_k(X)\eqh I$ or $B_k(X)\eqh\Omega$.
+If a closed term $X$ reduces to a head normal form $U$ with
+$\wt(U)\leq k$, then
+\[
+ B_k(X)\eqh I\qquad\text{or}\qquad B_k(X)\eqh\Omega.
+\]
 \end{lemma}
+
 \begin{proof}
-Count one for each application, abstraction and variable. The reduct is closed, so $\ell\geq1$ and its head is some $x_i$. If $i>1$, the head receives $\Omega$. Otherwise $D_k$ receives the $m$ old arguments and then $k-\ell+1$ copies of $\Omega$. If $m>\ell-1$, at least one $\Omega$ reaches $I$. If $m=\ell-1$, the residual term is $I$. If $m<\ell-1$, the residual term is $D_{\ell-1-m}$. The final $k$ identities settle both latter cases at $I$.
+The weight $\wt$ counts one for each variable, application and
+abstraction. Write $U=\lambda x_1\ldots x_\ell.x_i Q_1\ldots Q_m$.
+Closedness gives $1\leq i\leq\ell$, and $\ell,m\leq k$. If $i>1$,
+the head receives $\Omega$. Otherwise $D_k$ receives the $m$ old
+arguments and then $k-\ell+1$ copies of $\Omega$. If $m>\ell-1$, at
+least one $\Omega$ reaches $I$, so the result is unsolvable. If
+$m=\ell-1$, the residual term is $I$. If $m<\ell-1$, the residual
+term is $D_{\ell-1-m}$. The final $k$ identities settle both latter
+cases at $I$.
 \end{proof}
 
-The final identities discharge a residual constant in the same block. Polonsky's thesis lets later blocks discharge it. This change simplifies the invariant at the end of a stage.
+Polonsky's thesis lets later blocks discharge a residual constant.
+Here the final identities discharge it in the same block. This
+simplifies the invariant at the end of a stage.
 
-\leanline{\file{Statement.lean}, \file{Solvability.lean} and \file{Capture.lean}.}
+\section{A closed program that branches}\label{sec:branching}
 
-\clearpage
-\section{A closed program that branches}
-Write $\pr{A}{B}=\lambda z.z\,A\,B$ with fresh $z$. A state $s$ provides the next states $s_i=sP_0P_i$ and the actions $a_i=sP_1P_i$. Use the literal driver
+Write
+\[
+ \pair{A}{B}=\lambda z.z\,A\,B
+\]
+with a fresh binder $z$. A state $s$ provides the next states
+$s_i=sP_0P_i$ and the actions $a_i=sP_1P_i$. The guarded driver is
 \[
 \begin{aligned}
- R &= \lambda r s x.\pr{r\,r\,s_0\,(a_0 x)}{r\,r\,s_1\,(a_1 x)},\\
- T(s,x)&= R\,R\,s\,x,\qquad \Xi=R\,R\,s_{\rm root}.
+ R&=\lambda r\,s\,x.
+  \pair{r\,r\,s_0\,(a_0x)}{r\,r\,s_1\,(a_1x)},\\
+ T(s,x)&=R\,R\,s\,x,\\
+ \Xi&=R\,R\,s_{\mathrm{root}}.
 \end{aligned}
 \]
-Three head contractions expose a pair of child trees. The state does not depend on $x$. Its projections may diverge, but the pair itself always unfolds. This syntax matters in Section~\ref{sec:separate}.
+Three head contractions expose a pair of child trees. The state does not
+depend on the payload $x$. Its projections may diverge, but the pair itself
+always unfolds. This distinction is essential for separation.
 
-\lead{What a state records.}
-A configuration $(n,P,W)$ consists of an index, the syntax of a term with at most one free variable, and a finite watch list. Start at $(0,x,[])$. The payload after reaching this configuration is $P[X]$. Let $L_n$ enumerate all raw terms. The challenge is $C=(\lambda x.P)L_n$. Open terms in the enumeration are quoted data.
+\subsection{Configurations and challenges}\label{sec:configurations}
 
-Let $d$ completely develop the beta redexes present at the start of one pass. A search checks $C,d(C),d^2(C),\ldots$ for an exposed head form. On success it supplies the form's size $k$ and the action $B_k$. Otherwise it keeps searching.
+A configuration $(n,P,W)$ consists of an index $n$, the syntax $P$ of a term
+with at most one free variable, and a finite watch list $W$. At the initial configuration $(0,x,[])$ the payload is $X$.
+Along the path identified in \cref{sec:live-path} it agrees with $P[X]$
+modulo $\HH$. Let $L_n$ enumerate all raw terms. The
+challenge at this configuration is
+\[
+ C=(\lambda x.P)L_n.
+\]
+The challenge can be open. The controller works with its closed syntax
+code. In particular, quoting an open term does not bind its free variables
+in the term being analyzed. Only closed $X$ are range inputs.
 
-\begin{itemize}
-\item If an entry of $W$ is already in head normal form, the state selector reduces to $\Omega$. Both actions erase their payload modulo $\HH$.
-\item Otherwise the left child uses $X\mapsto XI$ and the configuration
-$(n+1,P I,C::d(W))$. The pass acts on each old entry.
-\item The right action forces the search. On success it uses $B_k$ and the configuration $(n+1,B_k(P),d(W))$. On failure its payload is unsolvable. The successor state is common to both inputs being compared.
-\end{itemize}
+Let $d$ completely develop the $\beta$-redexes present at the start of a pass.
+A search checks
+\[
+ C,\ d(C),\ d^2(C),\ldots
+\]
+for an exposed head form. On success it supplies the form's weight $k$ and
+the action $B_k$. On failure it continues searching.
 
-\lead{The recursive call.}
-For a body $p$ use $L_p=(\lambda r u.p\pr{r r}{u})(\lambda r u.p\pr{r r}{u})$. Then $L_p\,u\red p\pr{L_p}{u}$. This passes the recursive function and its argument to the body. The search recurs on $d(C)$ until it can return the pair of size and action. The right action is a projection of that pair, which forces the search before applying the action.
+At a configuration whose watch list contains a head normal form, the state
+selector reduces to $\Omega$, and both actions erase their payload modulo
+$\HH$. Otherwise the left child uses $X\mapsto XI$ and moves to
+\[
+ (n+1,PI,C::d(W)),
+\]
+while the pass acts on every old watch entry. The right action forces the
+search. On success it uses $B_k$ and moves to
+\[
+ (n+1,B_k(P),d(W)).
+\]
+On failure its payload is unsolvable. At a given branch the successor state is common to both
+inputs being compared.
 
-\lead{Why the search is faithful.}
-For parallel beta reduction $A\Rightarrow B$, complete development gives $B\Rightarrow d(A)$ and $d(A)\Rightarrow d(B)$. A finite reduction to a head form therefore joins a finite iterate of $d$. Head forms persist under reduction. Conversely, each failed search round starts with a head contraction. The counted head evaluator proves that a contracted head redex on a spine removes two transitions, while parallel steps cannot increase the length of a terminating evaluation. Infinitely many failed rounds exclude termination.
+\subsection{The recursive call and the search}\label{sec:search}
 
-\leanline{\file{Guard.lean}, \file{Development.lean}, \file{Search.lean} and \file{Delay.lean}.}
+For a body $p$, use
+\[
+ L_p=(\lambda r\,u.\,p\,\pair{rr}{u})
+   (\lambda r\,u.\,p\,\pair{rr}{u}).
+\]
+Then $L_pu\red p\,\pair{L_p}{u}$. This passes the recursive function and
+its argument to the body. The search recurs on $d(C)$ until it can return
+the pair consisting of a weight and an action. The right action projects
+that pair, so it forces the search before applying the action.
 
-\clearpage
+Parallel $\beta$-reduction has the diamond property for complete development. If $A\Rightarrow B$, then $B\Rightarrow d(A)$ and $d(A)\Rightarrow d(B)$.
+A finite reduction to a head form therefore joins a finite iterate of $d$.
+Head forms persist under reduction. Conversely, each failed search round
+starts with a head contraction. The counted head evaluator shows that a
+contracted head redex on a spine removes two transitions, while parallel
+steps cannot increase the length of a terminating evaluation. Infinitely
+many failed rounds therefore exclude termination.
+
 \section{Why one branch suffices}\label{sec:path}
 
-\lead{Compiling the states.}
-The program judgement for families $u_i,v_i$ exhibits one closed $p$ such that $p\,u_i\red v_i$ for every $i$. The rules implement pairs, projections, case analysis and recursion by beta reductions. For recursion, a body receives its argument and the recursive function as a pair. Self-application implements the call. Induction on the size of smaller arguments proves its specification.
+\subsection{Compiling the states}\label{sec:compilation}
 
-The listing traverses pairs diagonally, starting with $(0,0),(1,0),(0,1),(2,0),\ldots$. Index zero denotes variable zero. If pair $n$ is $(0,b)$, $(1,b)$ or $(a+2,b)$, index $n+1$ denotes respectively variable $b$, the abstraction of $L_b$, or $L_a L_b$. Both indices are smaller than $n+1$. Structural induction proves coverage. The syntax operations are programs on these codes. Thus the final controller is a closed lambda term.
-
-\lead{The live path.}
-Call a state live if all watched challenges are unsolvable. At a live state choose a child in the mathematical proof as follows.
-\begin{enumerate}
-\item If $C$ is unsolvable, choose left. The new watch list remains live. The other action is unsolvable, so that child is independent of the payload.
-\item If $C$ is solvable, choose right. The new list remains live. The left child has put $C$ on its watch list.
-\end{enumerate}
-In the second case some $d^m(C)$ exposes a head form. Any subtree with such a watched entry is independent of its payload. Induct on $m$. At zero both actions erase it. Otherwise a surviving successor advances the entry one pass. A divergent right action already erases it. Pair congruence reassembles both equalities. This argument uses finitely many equations.
-
-Write $X_n$ for the payload after $n$ choices. Then $I_n\eqh I$ and $\Omega_n\eqh\Omega$ for all $n$. If $X_n\eqh Y_n$, the two selected subtrees agree. Move back up using the independence of each other child. This gives $\Xi X\eqh\Xi Y$.
-
-\lead{Exhaustion.}
-For closed $X$, choose $n$ with $L_n=X$. The challenge at this index is beta equal to $X_n$. If unsolvable it already agrees with $\Omega_n$. Otherwise Lemma~\ref{lem:capture} settles $X_{n+1}$ at one of the labels. At zero the open challenge $I\,v_0$ develops to a single variable of size one, which justifies the test on page one. Only the proof selects the path. The program unfolds both branches.
-
-\leanline{\file{Programs.lean}, \file{Listing.lean}, \file{Wiring.lean} and \file{Control.lean}.}
-
-\clearpage
-\section{Why the two answers differ}\label{sec:separate}
-A finite observation of the pair constructors does not distinguish the outputs. Instead we use the finiteness of an $\HH$-derivation. Write $U\sim V$ for structural agreement allowing any unsolvable subterm to be replaced by another unsolvable term.
-\begin{lemma}[Finite certificates]\label{lem:join}
-$A\eqh B$ if and only if there exist $U,V$ with $A\red U$, $B\red V$ and $U\sim V$.
-\end{lemma}
-\begin{proof}
-Replacing an unsolvable subterm by any term preserves a successful head evaluation. Induct on the evaluation with matching stacks. A successful evaluator cannot have demanded the unsolvable. Substitution preserves unsolvability, since head convergence reflects through substitution.
-
-A parallel step can therefore be copied across $\sim$ up to $\sim$. At an unsolvable root take no step on the other side. Otherwise match constructors. At a root beta contraction the function cannot have been erased. Substitution preserves the match. Iterate for finite reductions. To compose two certificates, join the reductions of the middle term by confluence and copy both extensions across the structural matches. The resulting relation is a congruence containing beta and the unsolvable equations. The converse follows by the rules of $\HH$.
-\end{proof}
-
-\begin{lemma}[Finite prefix]
-If $T(s,X)\eqh T(s,Y)$ with closed $s,X,Y$, then along any prescribed infinite path the two payloads agree in $\HH$ after a finite prefix.
-\end{lemma}
-\begin{proof}
-Take reducts $U\sim V$ from Lemma~\ref{lem:join}. A reduct of $R\,R\,s\,X$ either retains the outer application with a reduct of $X$ on the right, or is an exposed pair of reducts of the specified child trees. To see this, split a reduction of $f\,x$ at the first contraction of the outer application. Earlier reductions in $x$ can be copied after substitution. Apply this argument to the three applications of the driver. Once the outer binder is consumed, the pair has a fixed variable head, including when reductions occurred under the binder first.
-
-The roots are solvable. Thus the two reducts have the same case. In the first, agreement of the right arguments suffices. In the second, the variable-headed pair spine is solvable. Its selected components still agree under $\sim$. Descend to that child. The number of applications and abstractions of the first finite reduct strictly decreases, so the first case must be reached.
-\end{proof}
-Apply the lemma to the live path with $I$ and $\Omega$. Equality would imply $I\eqh\Omega$, impossible since $\HH$ preserves head convergence. This proves the two-value assertion.
-
-\leanline{\file{Generic.lean}, \file{Theory.lean}, \file{Guard.trace} and \file{Trail.distinct}.}
-
-\clearpage
-\section{All positive finite sizes}
-Call the values at $I$ and $\Omega$ respectively 1 and 0. An input has value 1 exactly when every payload on the live path is solvable. An unsolvable payload agrees with the bottom label. Conversely, eventual capture must give the identity label if every payload is solvable. This short argument uses only capture and the distinction already proved.
-
-Replacing an occurrence of $\Omega$ in a closed input by $I$ can only increase the answer. Each common action preserves the one-sided structural comparison used in Lemma~\ref{lem:join}. At every depth, solvability of the first payload implies solvability of the second.
-
-For $j+1$ values, take a nested tuple of $j$ tests ending in $I$,
+The program judgement used by the formal development is
 \[
-       \Xi\bigl(X\, I^{[i]}\,\Omega^{[j-i]}\bigr)
-       \qquad(0\leq i<j).
+ C(u,v)\quad\Longleftrightarrow\quad
+ \exists p\,\bigl(\closed(p)\mathrel{\wedge}
+       \forall i\; p\,u_i\red v_i\bigr).
 \]
-The answers form $0^k1^{j-k}$ for $0\leq k\leq j$. A constant returning $I$ after $j$ arguments realizes $k=0$. For $k>0$, the $k$th projection on $j$ arguments realizes $k$. Pair projections recover each coordinate, so distinct vectors remain distinct in $\HH$. For $j=2$, the constant and the two projections give $11,01,00$. The missing vector $10$ violates monotonicity. At $j=0$ the empty tuple gives a singleton. No range is empty since $I$ is a closed input. This finishes Theorem~\ref{thm:main}.
+It exhibits one closed lambda term that works uniformly for every member of
+a family. The verified rules implement pairs, projections, case analysis,
+operations on syntax codes, and recursion by finite $\beta$-reductions. For recursion, a
+body receives its argument and its recursive function as a pair. Self-application implements the call. Induction on the size of smaller
+arguments proves the specification.
 
-\lead{Formal scope.}
-\file{RangeH.finiteSpectrum} proves both directions for every natural size. The formal attainment induction prepends a zero by replacing $Y$ with $\lambda z.zY$. The verification proves existence of a closed term without printing its expanded syntax. Classical choices are made in the proof. The program has no solvability oracle.
+The listing traverses pairs diagonally, beginning with
+$(0,0),(1,0),(0,1),(2,0),\ldots$. Index zero denotes variable zero. If pair
+$n$ is $(0,b)$, $(1,b)$, or $(a+2,b)$, index $n+1$ denotes respectively
+variable $b$, the abstraction of $L_b$, or $L_aL_b$. Both indices are
+smaller than $n+1$, so structural induction proves coverage. The syntax
+operations are themselves programs on these codes. Consequently the final
+controller is a closed lambda term.
 
-The \href{https://github.com/mhenglein/TLCA-3-range-property-h/tree/fae6eb729c0eae3d7535ab221e3b9ebb0381075c}{pinned Lean 4.33.1 sources} include a standalone file and \file{python3 scripts/verify.py}. The latter checks 31 exact axiom sets and replays 25 modules and their import closure. The main results use \file{propext}, \file{Classical.choice} and \file{Quot.sound}. Codex developed the reconstruction and checks. Separate AI reviewers examined the mathematics and Lean. No external peer review is claimed.
+\subsection{The live path}\label{sec:live-path}
 
-\begingroup\small
-\begin{thebibliography}{9}
-\bibitem{tlca} R. Statman, submitter. \href{https://tlca.di.unito.it/opltlca/opltlcasu10.html}{TLCA Problem 3, Range property for theory $\HH$}. Question of H. Barendregt.
-\bibitem{thesis} A. Polonsky. \href{https://www.skolemmachines.org/related/a.pdf\#page=109}{\emph{Proofs, Types, and Lambda Calculus}}, 2010 thesis copy, \S6.5, Theorem 61 and Remark 63. Detailed source for this reconstruction.
-\bibitem{jsl} A. Polonsky. \href{https://doi.org/10.2178/jsl.7704080}{The range property fails for H}. \emph{Journal of Symbolic Logic} 77(4), 1195--1210, 2012. The publisher's abstract confirms the generalization.
-\end{thebibliography}
-\endgroup
+Call a state live when every watched challenge is unsolvable. At a live
+state choose a child in the mathematical proof as follows.
+
+\begin{enumerate}
+\item If the current challenge is unsolvable, choose the left child. The
+   new watch list remains live. The other action is unsolvable, so that
+   child is independent of the payload.
+\item If the current challenge is solvable, choose the right child. The new
+   list remains live, while the left child has put the challenge on its
+   watch list.
+\end{enumerate}
+
+In the second case some $d^m(C)$ exposes a head form. Any subtree with such
+a watched entry is independent of its payload. Induct on $m$. At zero both
+actions erase their payloads. Otherwise a surviving successor advances the
+entry by one pass, while a divergent right action erases its payload. Pair congruence
+reassembles the two equalities.
+
+Write $X_n$ for the payload after $n$ choices. Then
+$I_n\eqh I$ and $\Omega_n\eqh\Omega$ for all $n$. If
+$X_n\eqh Y_n$, the two selected subtrees agree. Moving back up through the
+independent other child gives $\Xi X\eqh\Xi Y$.
+
+For a closed $X$, choose $n$ with $L_n=X$. The challenge at this index reduces to
+the instantiation $P[X]$, which agrees with $X_n$ modulo $\HH$. If it is unsolvable, it already agrees with
+$\Omega_n$. Otherwise the search finds a head form of the challenge.
+Apply \cref{lem:capture} to the closed challenge itself, then use
+congruence to obtain the same label for $X_{n+1}$. At index zero, the open challenge $I\,v_0$ develops to a single
+variable of weight one, which justifies the hand calculation in
+\cref{sec:worked-example}. Only the proof selects the live path. The
+object-language program unfolds both branches.
+
+\section{Why the two answers differ}\label{sec:separate}
+
+A finite observation of the pair constructors does not distinguish the two
+outputs. The separation proof instead uses the finiteness of an $\HH$
+derivation. Write $U\sim V$ when the two terms have the same finite
+constructor shape, allowing any unsolvable subterm to be replaced by another
+unsolvable term.
+
+\begin{lemma}[Finite certificates]\label{lem:join}
+For all terms $A$ and $B$,
+\[
+ A\eqh B
+ \quad\Longleftrightarrow\quad
+ \exists U,V\;\bigl(A\red U\;\wedge\;B\red V\;\wedge\;U\sim V\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Replacing an unsolvable subterm by any term preserves a successful head
+evaluation. Induct on the evaluation with matching stacks. A successful
+evaluator cannot have demanded the unsolvable. Substitution preserves
+unsolvability because head convergence reflects through substitution.
+
+A parallel step can therefore be copied across $\sim$ up to $\sim$. At an
+unsolvable root take no step on the other side. Otherwise match constructors.
+At a root $\beta$-contraction the function cannot have been erased, and the
+substitution preserves the match. Iterating gives finite certificates. To
+compose two certificates, join the reductions of the middle term by
+confluence and copy both extensions across the structural matches. The
+resulting relation is a congruence containing $\beta$-conversion and the
+unsolvable equations, so the converse follows from the rules of $\HH$.
+\end{proof}
+
+\begin{lemma}[Finite prefix]\label{lem:prefix}
+If $T(s,X)\eqh T(s,Y)$ for closed $s,X,Y$, then along any prescribed infinite
+path the two payloads agree in $\HH$ after a finite prefix.
+\end{lemma}
+
+\begin{proof}
+Take reducts $U\sim V$ from \cref{lem:join}. A reduct of
+$R\,R\,s\,X$ either retains the outer application with a reduct of $X$ on
+the right, or is an exposed pair of reducts of the specified child trees.
+To see this, split a reduction of $f\,x$ at the first contraction of the
+outer application. Earlier reductions in $x$ can be copied after
+substitution. Applying the argument to the three applications of the
+driver gives the same alternatives for $T(s,X)$ and $T(s,Y)$. Once the
+outer binder is consumed, the pair has a fixed variable head, including when
+reductions occurred under the binder first.
+
+The roots are solvable. Thus the two reducts have the same case. In the
+first case, agreement of the right arguments suffices. In the second, the
+variable-headed pair spine is solvable and its selected components still
+agree under $\sim$. Descend to that child. The number of applications and
+abstractions in the first finite reduct strictly decreases, so the first case
+must eventually be reached.
+\end{proof}
+
+Apply \cref{lem:prefix} to the live path with $I$ and $\Omega$. Equality
+would imply $I\eqh\Omega$, which is impossible because $\HH$ preserves head
+convergence. This proves the two-value assertion in \cref{thm:main}.
+
+\section{All positive finite sizes}\label{sec:spectrum}
+
+Call the values at $I$ and $\Omega$ respectively $1$ and $0$. A closed input
+has value $1$ exactly when every payload on the live path is solvable. If a
+payload is unsolvable, it agrees with the bottom label. Conversely, eventual
+capture gives the identity label when every payload is solvable. This uses
+only the capture lemma and the distinction already proved.
+
+Replacing an occurrence of $\Omega$ in a closed input by $I$ can only
+increase the answer. Use the one-sided structural approximation that
+allows an unsolvable subterm on the left to correspond to any term on
+the right. Each common action preserves this approximation by
+compatibility. The head evaluation argument in the proof of
+\cref{lem:join} transfers solvability from the first payload to the
+second at every depth.
+
+For $j+1$ values, take a nested tuple of $j$ tests ending in $I$, with entries
+\[
+ \Xi\bigl(X\,I^{[i]}\,\Omega^{[j-i]}\bigr),
+ \qquad 0\leq i<j.
+\]
+Abstracting over $X$ gives a closed term. On closed inputs $X$ its
+answers are exactly $0^k1^{j-k}$ for $0\leq k\leq j$. A constant returning
+$I$ after $j$ arguments realizes $k=0$. For $k>0$, the $k$th projection on
+$j$ arguments realizes $k$. Pair projections recover each coordinate, so
+distinct vectors remain distinct in $\HH$.
+
+For $j=2$, the constant and the two projections give $11$, $01$, and
+$00$. The missing vector $10$ is excluded by monotonicity. At $j=0$ the
+empty tuple gives a singleton. No range is empty because $I$ is a closed
+input. This completes the finite-cardinality part of
+\cref{thm:main}.
+
+\section{Formal verification and scope}\label{sec:verification}
+\setlength{\emergencystretch}{2em}
+
+The formal proof uses de Bruijn indices. The
+\href{https://github.com/mhenglein/TLCA-3-range-property-h/tree/fae6eb729c0eae3d7535ab221e3b9ebb0381075c}{pinned sources}
+contain the modular development and a standalone Lean file.
+\Cref{tab:declarations} lists the main steps. Each module name is
+relative to \texttt{RangeH/}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Module & Declaration & Role \\
+\midrule
+\texttt{Theory} & \texttt{H} & Equational theory\\
+\texttt{Statement} & \texttt{correctTheory}, \texttt{ExactRange} & Least theory and range size\\
+\texttt{Solvability} & \texttt{wadsworth} & Applicative solvability\\
+\texttt{Capture} & \texttt{capture} & Uniform test\\
+\texttt{Guard} & \texttt{tree}, \texttt{trace} & Finite prefix\\
+\texttt{Path} & \texttt{Trail.distinct} & Separation\\
+\texttt{Control} & \texttt{Wiring}, \texttt{complete} & Exhaustion\\
+\texttt{Wiring} & \texttt{wire} & Closed controller\\
+\texttt{Doubleton} & \texttt{polonsky}, \texttt{exactlyTwo} & Two attained classes\\
+\texttt{Doubleton} & \texttt{problem3} & Failure of the range property\\
+\texttt{Spectrum} & \texttt{finiteSpectrum} & All positive finite sizes\\
+\bottomrule
+\end{tabular}
+\caption{Principal declarations in the verification.}\label{tab:declarations}
+\end{table}
+
+The search rests on complete development in \texttt{Development},
+detection of a head form in \texttt{Search}, and the divergence
+argument in \texttt{Delay}. The modules \texttt{Programs} and
+\texttt{Listing} implement the program judgement and enumeration.
+The structural lemmas for the certificates are in \texttt{Generic}
+and \texttt{Theory}.
+
+The declaration
+\href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/fae6eb729c0eae3d7535ab221e3b9ebb0381075c/RangeH/Doubleton.lean\#L17}{\texttt{RangeH.polonsky}}
+uses one witness for both the worked example and the two-value result.
+The same file contains \texttt{exactlyTwo} and \texttt{problem3}.
+The proof of
+\href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/fae6eb729c0eae3d7535ab221e3b9ebb0381075c/RangeH/Spectrum.lean\#L140}{\texttt{RangeH.finiteSpectrum}}
+builds the tuple by induction. One induction step prepends a zero by
+replacing $Y$ with $\lambda z.zY$. The formal statement proves existence
+without printing the fully expanded term. The proof makes classical
+choices when selecting the path. The program itself uses no solvability
+oracle.
+
+Use Lean~4.33.1 with no external packages. From the repository root run
+\begin{center}
+\texttt{python3 scripts/verify.py}
+\end{center}
+The script checks the statements, 31 exact axiom sets and a standalone
+proof. It replays the 25 project modules and runs a fresh kernel
+replay of \texttt{RangeH} with its import closure. The main results use
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+Codex developed the reconstruction and checks. Separate AI reviewers
+examined the mathematics and the Lean argument. There has been no
+external peer review.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
 \end{document}

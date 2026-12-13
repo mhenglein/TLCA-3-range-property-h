@@ -1,6 +1,6 @@
 # Program notes for the Lean verification
 
-Read the [verification paper](paper/TLCA3.pdf) for the mathematical proof and the [working paper](paper/FinitePatterns.pdf#page=7) for the examples without joins and [without meets](paper/FinitePatterns.pdf#page=10). This note collects implementation details for readers of the Lean modules. The [earlier full Markdown exposition](https://github.com/mhenglein/TLCA-3-range-property-h/blob/9c3b5644f50634420b5b8880ad0e26691b51eae9/Proof.md) is preserved in the project history.
+Read the [verification paper](paper/TLCA3.pdf) for the mathematical proof and the [working paper](paper/FinitePatterns.pdf#page=7) for the examples without joins and [without meets](paper/FinitePatterns.pdf#page=9). This note collects implementation details for readers of the Lean modules. The [earlier full Markdown exposition](https://github.com/mhenglein/TLCA-3-range-property-h/blob/9c3b5644f50634420b5b8880ad0e26691b51eae9/Proof.md) is preserved in the project history.
 
 ## The controller in compact form
 
@@ -60,7 +60,7 @@ probe k F = Sₖ₊₁ (Sₖ₊₁ F)
 
 There are `n` copies of Ω in `Sₙ`. The left branch uses `probe 0`. The right uses `probe k` after finding a head normal form of weight `k`. [MarkCode](extension/MarkCode.lean) builds the runtime and syntax programs. [MarkStep](extension/MarkStep.lean) shows that a step delays each marked variable without changing its data. [MarkArity](extension/MarkArity.lean) and [MarkCapture](extension/MarkCapture.lean) show why the two steps suffice. [MarkDriver](extension/MarkDriver.lean) applies the search to the marked package.
 
-For the five points, a tag records the points below its index as a tuple of `I` and Ω. The [order proof](extension/MarkOrder.lean) shows that the programs preserve and reflect comparison. See the [diagram and proof](paper/FinitePatterns.pdf#page=12).
+For the five points, a tag records the points below its index as a tuple of `I` and Ω. The [order proof](extension/MarkOrder.lean) shows that the programs preserve and reflect comparison. See the [diagram and proof of the minimum](paper/FinitePatterns.pdf#page=2).
 
 ## Reading the original modules
 

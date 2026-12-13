@@ -1,46 +1,171 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=27mm,top=27mm,bottom=26mm,headheight=15pt,headsep=11mm]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
-\usepackage{hyperref}
-\definecolor{ink}{HTML}{154E65}
-\definecolor{muted}{HTML}{455A63}
-\hypersetup{colorlinks=true,allcolors=ink,pdfauthor={TLCA 3 verification project},
-  pdftitle={Which finite orders occur as ranges in H?},pdfsubject={Untyped lambda calculus and Lean 4}}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt plus 1pt minus 1pt}
-\setlength{\emergencystretch}{1em}
-\setlength{\abovedisplayskip}{8pt}
-\setlength{\belowdisplayskip}{8pt}
-\linespread{1.12}
-\raggedbottom
-\makeatletter
-\def\ps@project{\def\@oddhead{\normalfont\small\sffamily\color{muted}TLCA 3 \enspace / \enspace Finite patterns / Working paper\hfil\thepage}%
-\let\@evenhead\@oddhead\let\@oddfoot\@empty\let\@evenfoot\@empty}
-\makeatother
-\pagestyle{project}
-\newcommand{\kicker}[1]{{\sffamily\small\bfseries\color{ink}#1}\hfill
-  {\sffamily\small\color{muted}13 December 2026}\par\vspace{6pt}}
-\newcommand{\bigtitle}[1]{{\LARGE\bfseries #1\par}\vspace{5pt}
-  {\color{ink}\hrule height 1pt}\vspace{6pt}}
+\usepackage[margin=30mm]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\hypersetup{pdfauthor={TLCA 3 verification project},
+  pdftitle={Which finite orders occur as ranges in H?},
+  pdfsubject={Untyped lambda calculus and Lean 4}}
+
 \newcommand{\HH}{\mathcal H}
 \newcommand{\eqh}{=_{\mathcal H}}
 \newcommand{\neqh}{\ne_{\mathcal H}}
 \newcommand{\red}{\mathrel{\to_\beta^*}}
 \newcommand{\pr}[2]{\langle #1,#2\rangle}
-\newcommand{\file}[1]{\texttt{\small #1}}
-\newcommand{\leanline}[1]{\par\medskip{\small\color{muted}\textsf{Lean}\enspace #1}\par}
-\newcommand{\lead}[1]{\par\smallskip\textbf{#1}\enspace}
-\newtheorem{theorem}{Theorem}
+\newcommand{\file}[1]{{\small\texttt{#1}}}
+\newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Which finite orders occur as ranges in $\HH$?}
+\author{TLCA 3 verification project}
+\date{13 December 2026}
+
 \begin{document}
-\thispagestyle{plain}
-\kicker{TLCA PROBLEM 3 \enspace / \enspace WORKING PAPER}
-\bigtitle{Which finite orders occur as\\[3pt]ranges in $\HH$?}
+\maketitle
 
-\textbf{Status.} Andrew Polonsky solved TLCA Problem 3 and established every positive finite range size \cite{thesis,jsl}. We ask which orders occur. A finite partial order occurs exactly when it has a least point. Five values suffice for a missing meet, and five is minimal. Lean checks these claims. Priority is unconfirmed.
+\begin{abstract}
+Polonsky proved that the range of a closed lambda term in $\HH$ can have
+any positive finite size. We study the order on its values induced by
+the least compatible preorder extending $\HH$ with $\Omega\preceq T$.
+A finite partial order occurs as an entire range precisely when it has
+a least element. In particular, failure of binary meets is possible at
+exactly the finite sizes $n\geq 5$. The construction marks the arguments
+given to an arbitrary closed input. A surviving mark carries a chosen
+closed term, and the order between outputs recovers the order between
+these terms. The simpler construction that tests fixed rows with Polonsky's
+two-valued classifier gives exactly the nonempty finite lattices.
+The proofs are formalized in Lean~4.
+\end{abstract}
 
-\section{Which answers can occur together?}
-Let $\HH$ be the least beta theory equating all unsolvable terms. Write $I=\lambda x.x$ and $\Omega=(\lambda x.xx)(\lambda x.xx)$. Fix the term $\Xi$ from the accompanying verification \cite{base}. It has two values on closed inputs. Write 1 for the $\HH$-class of $\Xi I$ and 0 for that of $\Xi\Omega$. These labels are mathematical notation. A program need not inspect them.
+\section{The order of a finite range}\label{sec:intro}
+
+Barendregt's question, recorded by Statman as TLCA Problem~3
+\cite{tlca}, asks whether the range of a closed term in $\HH$ must be
+a singleton or infinite. Polonsky answered the question negatively
+and established all positive finite cardinalities \cite{thesis,jsl}.
+His thesis supplies the detailed construction used in the companion
+verification \cite{base}. This working paper asks a different question.
+If the values are ordered by replacement of undefined subterms, which
+finite orders can occur?
+
+\subsection{Terms, values and bounds}
+
+We work in the untyped lambda calculus, with application associated to
+the left. Write $I=\lambda x.x$, $\Omega=(\lambda x.xx)(\lambda x.xx)$,
+and $U\red V$ for a finite, possibly empty, sequence of $\beta$-reductions.
+A term is solvable when it reduces to a head normal form
+$\lambda x_1\ldots x_\ell.h\,Q_1\ldots Q_d$, where $h$ is a variable.
+The arguments $Q_i$ need not be normal. The theory $\HH$ is the least
+congruence containing $\beta$-conversion and equating all unsolvable
+terms, including those under binders.
+
+\begin{definition}\label{def:range}
+For a closed term $F$ put
+\[
+   \mathcal R(F)=\{[F X]_{\HH}: X\text{ closed}\}.
+\]
+On all terms let $\preceq$ be the least preorder compatible with
+application and abstraction containing $\HH$ and $\Omega\preceq T$
+for every term $T$. It descends to $\HH$-classes. A meet in
+$\mathcal R(F)$ is a greatest common lower bound in that range.
+Thus a meet of $[FX]_{\HH}$ and $[FY]_{\HH}$ must have the form
+$[FM]_{\HH}$ for some closed $M$ with
+\[
+  FZ\preceq FM\quad\Longleftrightarrow\quad
+  FZ\preceq FX\ \text{ and }\ FZ\preceq FY
+  \qquad (Z\text{ closed}).
+\]
+Joins are defined dually.
+\end{definition}
+
+There is always a least value, represented by $F\Omega$. We count
+classes modulo $\HH$ throughout, even if we do not know whether mutual
+comparison implies equality.
+
+\subsection{Main results}\label{sec:five}
+
+\begin{theorem}[Finite orders]\label{thm:all}
+A finite partial order is isomorphic to $(\mathcal R(F),\preceq)$ for
+some closed $F$ if and only if it has a least element.
+\end{theorem}
+
+\begin{theorem}[Exact sizes for failure of meets]\label{thm:min}
+For each natural number $n$, there is a closed term with exactly $n$
+output classes and a pair without a meet in the range if and only if
+$n\geq5$. At each such size we can choose an antisymmetric example in
+which a bounded pair also lacks a join.
+\end{theorem}
+
+\begin{proof}[Proof of \cref{thm:min} assuming \cref{thm:all}]
+A comparable pair has a meet. With at most four values, an incomparable
+pair leaves room for at most one common lower bound besides the least
+value. If present, that bound is greatest. Otherwise the least value
+is the meet. This argument works even for a preorder.
+
+For $n\geq5$ take $0,\ldots,n-1$. Make $0$ least and put $1$ and $2$
+below every index at least $3$. Make no further strict comparisons.
+The common lower bounds of $3$ and $4$ are $0,1,2$, none of which
+dominates both $1$ and $2$. Dually, $1$ and $2$ have upper bounds
+$3$ and $4$ but no least upper bound. Further points at the upper
+level cannot change either conclusion. Apply \cref{thm:all}.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tabular}{@{}clc@{}}
+\toprule
+Point & Down-set & Label\\
+\midrule
+$0$ & $\{0\}$ & $0000$\\
+$1$ & $\{0,1\}$ & $1000$\\
+$2$ & $\{0,2\}$ & $0100$\\
+$3$ & $\{0,1,2,3\}$ & $1110$\\
+$4$ & $\{0,1,2,4\}$ & $1101$\\
+\bottomrule
+\end{tabular}
+\qquad
+\begin{tikzpicture}[baseline=(a.base),x=1.35cm,y=1.05cm]
+\node (b) at (0,0) {$0000$};
+\node (a) at (-1,1) {$1000$};
+\node (c) at (1,1) {$0100$};
+\node (u) at (-1,2) {$1110$};
+\node (v) at (1,2) {$1101$};
+\draw (a)--(b)--(c) (a)--(u)--(c)--(v)--(a);
+\end{tikzpicture}
+\caption{The least example without binary meets. The four bits record
+membership of $1,2,3,4$ in the down-set. There is no vertex at the
+crossing. The intersection $1100$ is absent.}\label{fig:five}
+\end{figure}
+
+\Cref{fig:five} isolates the obstacle. To prove the result for lambda
+terms one must obtain all five values while excluding every extra
+value on \emph{every} closed input. Polonsky already observed that
+one tunnel can have $n-1$ survivors \cite[Remark~63]{thesis}.
+Our construction makes each surviving mark carry data. A fresh
+bound variable protects these data while the input uses its arguments.
+We can then represent a point by the tuple of bits for its down-set.
+
+\Cref{sec:fixed} gives a natural
+class of programs whose ranges are always lattices. Changing the number
+of arguments in a test gives three values without a common upper bound
+for one pair (\cref{sec:fork}). Feeding the input its own results gives
+seven values without a meet (\cref{sec:seven}). Finally,
+\cref{sec:marks} proves \cref{thm:all} by replacing tests with marked
+arguments. The last construction is independent of the two examples.
+
+\section{Tests on fixed rows}\label{sec:fixed}
+
+\subsection{Patterns and lattices}
+Fix the two-valued term $\Xi$ of \cite{base}. Write $1$ for the class
+of $\Xi I$ and $0$ for that of $\Xi\Omega$. These labels are mathematical
+notation. A program need not inspect them.
 
 Choose a finite index set $D$ and closed arguments $R_i$, called rows. The same closed term $X$ is used at every position. Form the nested tuple and the corresponding set of positive positions
 \[
@@ -58,18 +183,15 @@ For one fixed $\Xi$ and every finite $D$, a family $\mathcal A\subseteq 2^D$ equ
 \end{theorem}
 
 \begin{theorem}[Ordered ranges]\label{thm:order}
-Let $\preceq$ be the least preorder containing $\HH$ and $\Omega\preceq T$ for every term $T$, compatible with application and abstraction. On the $\HH$-equivalence classes of outputs of $F_R$, this relation is a partial order and coincides with inclusion of positive sets. Every finite nonempty lattice occurs as an entire ordered range of this form.
+On the $\HH$-classes of outputs of $F_R$, the preorder $\preceq$ is a
+partial order and coincides with inclusion of positive sets. Every
+nonempty finite lattice occurs as an entire ordered range of this form.
 \end{theorem}
 
 Present a finite lattice by a list covering its elements, its partial order, a least element and binary joins. This is an existence theorem using classical choices. We assume no global antisymmetry of $\preceq$.
 
-\lead{Beyond fixed rows.}
-The restricted tests above give lattices. A three-element range can lack a join (page~\pageref{sec:fork}). A seven-element example lacks a meet (page~\pageref{sec:seven}). The sharp result and general construction start on page~\pageref{sec:five}.
-
-\clearpage
-\section{Three tests, five answers or eight}
-Consider two lists of three rows. Inside each row, write 1 for $I$ and 0 for $\Omega$. For example $100$ is $\pr{I}{\pr{\Omega}{\pr{\Omega}{I}}}$. In the output column the digits stand for classes of $\Xi I$ and $\Xi\Omega$ as on page one.
-
+\begin{example}[Three tests]\label{ex:rows}
+Consider two lists of three rows. Inside each row, write 1 for $I$ and 0 for $\Omega$. For example $100$ is $\pr{I}{\pr{\Omega}{\pr{\Omega}{I}}}$. In the output column the digits stand for classes of $\Xi I$ and $\Xi\Omega$.
 \begin{center}
 \begin{tabular}{@{}lll@{}}
 \toprule
@@ -80,32 +202,33 @@ $011,\ 101,\ 110$ & All three-bit strings & 8\\
 \bottomrule
 \end{tabular}
 \end{center}
-
 Selecting a component of each row reads one column. Constant terms give $000$ and $111$. In the second example, columns give all two-element sets. For two projections $U,V$, the term $\lambda u.(Uu)(Vu)$ computes their conjunction on these rows. Indeed, $I$ returns its argument and $\Omega$ stays unsolvable under application. Intersecting the two-element sets gives all singletons.
 
 For the first example, any two distinct rows have the all-$\Omega$ row as their coordinatewise intersection. By the stability argument in Section~\ref{sec:rows}, success on both forces success there. Replacing $\Omega$ entries by $I$ preserves success. Thus the third row succeeds too. For instance, $110$ is impossible in the first example.
+\end{example}
 
-\begin{center}
-\(\begin{array}{ccccc}
- & &111& &\\[-2pt]
- &\nearrow&\uparrow&\nwarrow&\\[-1pt]
-100& &010& &001\\[-1pt]
- &\nwarrow&\uparrow&\nearrow&\\[-2pt]
- & &000& &
-\end{array}\)
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.5cm,y=0.9cm]
+\node (z) at (0,0) {$000$};
+\node (a) at (-1,1) {$100$};
+\node (b) at (0,1) {$010$};
+\node (c) at (1,1) {$001$};
+\node (t) at (0,2) {$111$};
+\draw (z)--(a)--(t) (z)--(b)--(t) (z)--(c)--(t);
+\end{tikzpicture}
+\caption{The first list in \cref{ex:rows} gives the nondistributive
+diamond $M_3$. Its joins need not be bitwise unions.}\label{fig:diamond}
+\end{figure}
 
-{\small\color{muted}The five outputs form the nondistributive diamond $M_3$.}
-\end{center}
+In \cref{fig:diamond} the least available upper bound of $100$ and $010$
+is $111$, since their bitwise union $110$ is absent. Each pair of
+positions in either example realizes all four pairs of digits.
+The joint patterns carry information beyond pairwise comparisons.
 
-The least available upper bound of $100$ and $010$ is $111$, since their bitwise union $110$ is absent. Each pair of positions in either example realizes all four pairs of digits. The joint patterns carry information beyond pairwise comparisons.
-
-\lead{Why the comparison matters.}
 The two value classes are represented by infinite unfoldings with the same visible pair constructors. One cannot justify the diagram by reading off their Böhm trees. The proof will compare the finite witnesses for inequalities in $\preceq$.
 
-\leanline{\file{M3.exactDiamond}, \file{M3.isMeet}, \file{M3.nondistributive} and \file{triples}. The matrices above are worked examples. Lean proves existence of suitable rows, without fixing the literal matrices shown.}
-
-\clearpage
-\section{Finite interpolation}
+\subsection{Finite interpolation}\label{sec:interpolation}
 The proof only needs a short specification of the chosen $\Xi$. It follows from its construction in the companion paper \cite{base}. Along a single path fixed independently of the input, let $P_n(Y)$ be the payload at stage $n$.
 \begin{enumerate}
 \item $P_0(Y)=Y$ and $P_{n+1}(Y)=a_n(P_n(Y))$ for a common action $a_n$. Each action preserves both $I$ and $\Omega$ modulo $\HH$.
@@ -129,13 +252,11 @@ Given a witness $X$, take the maximum of the capture stages for the finitely man
 
 The selected stage may depend on $X$ and the rows. The proof gives existence of $T$ for that sample. It does not give a uniform decision procedure for solvability.
 
-\lead{Necessity in Theorem~\ref{thm:patterns}.}
+\begin{proof}[Necessity in \cref{thm:patterns}]
 The constant tests returning $I$ and $\Omega$ realize $D$ and $\varnothing$. For tests $T,U$ supplied by Lemma~\ref{lem:sample}, $\lambda u.(Tu)(Uu)$ realizes intersection. This part works for arbitrary closed rows, including repeated rows.
+\end{proof}
 
-\leanline{\file{survives}, \file{prefixProgram}, \file{uniformAnswer}, \file{finiteSample} and \file{necessary}.}
-
-\clearpage
-\section{Realizing an entire family}\label{sec:rows}
+\subsection{Realizing an entire family}\label{sec:rows}
 
 For sufficiency, choose a column for every $B\in\mathcal A$. In row $i$ put $I$ in column $B$ if $i\in B$, and $\Omega$ otherwise. These are finite, closed tuples. Projection of column $B$ realizes exactly $B$. The main issue is to exclude any unwanted answer on arbitrary closed $X$.
 
@@ -143,64 +264,75 @@ For sufficiency, choose a column for every $B\in\mathcal A$. In row $i$ put $I$ 
 Think of a row as the set of columns occupied by $I$. For any fixed closed $X$, if rows $U,V$ are positive, then every row $W$ containing $U\cap V$ is positive.
 \end{lemma}
 \begin{proof}
-Write $J(A,B,C)$ for Lean's inductive relation \file{Joint}. It holds for three copies of a variable. It is closed under matching applications and abstractions. It also holds with arbitrary $C$ if either $A$ or $B$ is unsolvable. The lemma \file{Joint.substAll} proves closure under simultaneous substitution of related triples. The erasure cases use preservation of unsolvability under capture-avoiding substitution.
+Let $J$ be the least ternary relation on terms with the following rules.
+It relates three copies of a variable and is closed under matching
+applications and abstractions. Also $J(A,B,C)$ holds for arbitrary $C$
+when either $A$ or $B$ is unsolvable. Induction on the rules proves
+closure under simultaneous substitution of related triples. The erasure
+cases use preservation of unsolvability under capture-avoiding substitution.
 
-By \file{Joint.run}, if $J(A,B,C)$ and the first two terms converge at the head, so does the third. To prove this, give the three evaluators related argument stacks of equal length. Induct on the first successful evaluation and inspect the second. Neither evaluator can demand an unsolvable head, so at a demanded position the three constructors match. An application pushes related arguments. A lambda with pending arguments substitutes a related triple. With an empty stack all three evaluators descend under the binder. A variable ends the evaluation.
+If $J(A,B,C)$ and the first two terms converge at the head, so does the third. To prove this, give the three evaluators related argument stacks of equal length. Induct on the first successful evaluation and inspect the second. Neither evaluator can demand an unsolvable head, so at a demanded position the three constructors match. An application pushes related arguments. A lambda with pending arguments substitutes a related triple. With an empty stack all three evaluators descend under the binder. A variable ends the evaluation.
 
 For $U\cap V\subseteq W$, the three tuples are related. At a coordinate where both inputs are $I$, the third entry must be $I$. Everywhere else erasure applies. Applying the same $X$ and the same prefix actions preserves the relation. By Lemma~\ref{lem:survival}, the first two evaluations succeed at every depth. The third does too.
 \end{proof}
 
-This is an operational analogue of Berry’s stability theorem as presented by Barendregt \cite{berry}. It needs only head convergence of the finite prefixes.
+This is an operational analogue of Berry's stability theorem as presented by Barendregt \cite{berry}. It needs only head convergence of the finite prefixes.
 
-\lead{Sufficiency in Theorem~\ref{thm:patterns}.}
-Suppose the success set $A$ is nonempty. Intersect the finitely many positive rows. Its $I$ entries are the columns $B$ containing $A$. The intersection row succeeds by Lemma~\ref{lem:stable}. If $i$ belongs to every such $B$, row $i$ contains that intersection, hence succeeds. Therefore
+\begin{proof}[Sufficiency in \cref{thm:patterns}]
+Suppose the success set $A$ is nonempty. Intersect the finitely many positive rows. The $I$ entries of the resulting row are the columns $B$ containing $A$. The intersection row succeeds by Lemma~\ref{lem:stable}. If $i$ belongs to every such $B$, row $i$ contains that intersection, hence succeeds. Therefore
 \[
      A=\bigcap\{ B\in\mathcal A : A\subseteq B\}\in\mathcal A .
 \]
 The empty case is already allowed. This proves exactness.
+\end{proof}
 
-\leanline{\file{Joint.run}, \file{jointYes}, \file{exactIntersection}, \file{classify} and \file{finitePatterns}.}
-
-\clearpage
-\section{Recovering the order from finite witnesses}\label{sec:order}
+\subsection{Recovering the order from finite witnesses}\label{sec:order}
 
 The preorder $\preceq$ allows replacement of $\Omega$ by any term, including an open term, in any context. Write $A\sqsubseteq_0 B$ for structural agreement except that an unsolvable subterm on the left may correspond to any subterm on the right.
 
-\begin{lemma}[Directed certificates]
+\begin{lemma}[Directed certificates]\label{lem:directed}
 $A\preceq B$ if and only if $A\red U$ and $B\red V$ for some $U\sqsubseteq_0 V$.
 \end{lemma}
 \begin{proof}
-Structural comparison preserves head convergence from left to right by the same demand argument as in Lemma~\ref{lem:stable}. It is transitive and respects simultaneous substitution. A parallel beta step on either side can be copied on the other side up to structural comparison. At an erased source one can keep the opposite side unchanged. If a target contraction occurs at an application whose source function was erased, the entire source application is unsolvable. Otherwise copy the contraction using substitution.
+Structural comparison preserves head convergence from left to right by the same demand argument as in Lemma~\ref{lem:stable}. It is transitive and respects simultaneous substitution. A parallel $\beta$-step on either side can be copied on the other side up to structural comparison. At an erased source one can keep the opposite side unchanged. If a target contraction occurs at an application whose source function was erased, the entire source application is unsolvable. Otherwise copy the contraction using substitution.
 
-Iterate for finite reductions. To compose two certificates, join the two reductions of the middle term by confluence. Copy each extension to the corresponding outer term. The resulting relation is compatible, contains $\HH$ by the two-sided certificate lemma of \cite{base}, and contains $\Omega\preceq T$. Conversely, each structural erasure is allowed since its source equals $\Omega$ in $\HH$. Beta reductions are allowed in both directions.
+Iterate for finite reductions. To compose two certificates, join the two reductions of the middle term by confluence. Copy each extension to the corresponding outer term. The resulting relation is compatible, contains $\HH$ by the two-sided certificate lemma of \cite{base}, and contains $\Omega\preceq T$. Conversely, each structural erasure is allowed since its source equals $\Omega$ in $\HH$. $\beta$-reductions are allowed in both directions.
 \end{proof}
 
-\lead{Strictness.}
-We have $\Xi\Omega\preceq\Xi I$. Suppose $\Xi I\preceq\Xi\Omega$. Take a directed certificate. Each finite tree reduct retains its payload as the right argument or exposes a pair of child reducts \cite{base}. Neither root can be erased since both are solvable. Thus the cases match. In the retained case the comparison transfers solvability from the $I$ payload to the $\Omega$ payload, which is impossible. In the pair case the variable-headed spine cannot be erased. Descend to the common live child. Its two labels are still $I$ and $\Omega$. The left reduct has fewer constructors, so this descent cannot continue forever.
+\begin{lemma}\label{lem:strict}
+We have $\Xi\Omega\preceq\Xi I$ and $\Xi I\npreceq\Xi\Omega$.
+\end{lemma}
+\begin{proof}
+The first comparison follows by compatibility. Suppose $\Xi I\preceq\Xi\Omega$. Take a directed certificate. Each finite tree reduct retains its payload as the right argument or exposes a pair of child reducts \cite{base}. Neither root can be erased since both are solvable. Thus the cases match. In the retained case the comparison transfers solvability from the $I$ payload to the $\Omega$ payload, which is impossible. In the pair case the variable-headed spine cannot be erased. Descend to the common live child. Its two labels are still $I$ and $\Omega$. The left reduct has fewer constructors, so this descent cannot continue forever.
+\end{proof}
 
-\lead{Proof of Theorem~\ref{thm:order}.}
+\begin{proof}[Proof of \cref{thm:order}]
 Pairing and projection now give comparison exactly by coordinatewise implication. Mutual comparison on these outputs is $\HH$-equality. Intersections are meets. A join is the intersection of the represented supersets of the union \cite{fca}. For a finite lattice $L$, represent $a$ by the set of nonbottom elements below $a$. The family contains the empty and full sets. This encoding preserves meets and reflects order. Apply Theorem~\ref{thm:patterns}.
+\end{proof}
 
-\leanline{\file{Below.directed}, \file{strict}, \file{vectorOrder}, \file{familyJoin} and \file{sampledLattices}. The latter gives a closed program that beta reduces to the exact tuple of tests on nonbottom positions. For a singleton lattice the tuple is empty.}
+\subsection{What the pairs reveal}\label{sec:pairs}
 
-\clearpage
-\section{What the pairs reveal}
 For closed $A,B$, write $A\trianglelefteq B$ if every closed $U$ satisfies
 \[
      U A\text{ solvable}\ \Longrightarrow\ U B\text{ solvable}.
 \]
 This tests inputs by head convergence. It is distinct in purpose from the syntactic preorder on outputs used in Section~\ref{sec:order}.
 
-\begin{theorem}[Pairwise implications]
+\begin{theorem}[Pairwise implications]\label{thm:pairs}
 $R_i\trianglelefteq R_j$ holds exactly when each $A\in\mathcal P_R$ containing $i$ also contains $j$.
 \end{theorem}
 \begin{proof}
-If the implication between positive positions fails, Lemma~\ref{lem:sample} gives a single closed test returning $I$ at $i$ and $\Omega$ at $j$ modulo $\HH$. Conversely, suppose $U R_i$ is solvable and $U R_j$ is unsolvable. By Wadsworth's characterization \cite[\S2]{base}, some finite list of closed arguments takes $U R_i$ to $I$ by beta conversion. The second term remains unsolvable on those arguments. Abstracting over the row gives a closed test with different answers.
+If the implication between positive positions fails, Lemma~\ref{lem:sample} gives a single closed test returning $I$ at $i$ and $\Omega$ at $j$ modulo $\HH$. Conversely, suppose $U R_i$ is solvable and $U R_j$ is unsolvable. By Wadsworth's characterization \cite[\S2]{base}, some finite list of closed arguments takes $U R_i$ to $I$ by $\beta$-conversion. The second term remains unsolvable on those arguments. Abstracting over the row gives a closed test with different answers.
 \end{proof}
 
-The two triples on page two have the same within-list implications, namely equality of indices. Nevertheless their joint patterns differ. The formal result \file{beyondPairs} constructs both the family consisting of the empty set, singletons and the full set, and the full power set. The theorem \file{triples} checks an explicit separating pattern for three positions.
+The two lists in \cref{ex:rows} have the same within-list implications,
+namely equality of indices. Their joint patterns differ. One realizes
+the empty set, singletons and the full set. The other realizes the
+whole power set.
 
-\lead{A common number of arguments guarantees a top.}
+\section{Three values without a join}\label{sec:fork}
+
+\subsection{A constraint from equal arities}
 Theorem~\ref{thm:order} uses one argument at each position. Part of its conclusion extends to any fixed number of arguments, even when each position uses a different classifier.
 
 \begin{theorem}[Equal arities]\label{thm:arity}
@@ -208,19 +340,15 @@ Let $P_i$ be closed terms such that $P_i I$ and $P_i\Omega$ are distinct and exh
 \[
         G X=\big\langle P_i(X R_{i,1}\cdots R_{i,k})\big\rangle_i
 \]
-the range has a greatest element.
+the range over all closed $X$ has a greatest element.
 \end{theorem}
 \begin{proof}
 Put $D_0=I$ and $D_{n+1}=\lambda u.D_n$ for a fresh $u$. At every position, $D_k$ discards precisely the supplied arguments and returns $I$. The other possible answer satisfies $P_i\Omega\preceq P_i I$ by compatibility. Pairing the comparisons gives $G X\preceq G D_k$ for every closed $X$. This includes $k=0$.
 \end{proof}
 
-This argument identifies a constraint on a possible counterexample. Changing the classifiers alone cannot remove the top in such a tuple. In the next section one position supplies zero arguments and the other supplies one. The change suffices even with a single classifier.
+This argument identifies a constraint on a possible counterexample. Changing the classifiers alone cannot remove the top in such a tuple. In the next construction one position supplies zero arguments and the other supplies one. The change suffices even with a single classifier.
 
-\leanline{\file{RangeH.Spaced.sameArityTop} gives a closed program for $G$, proves its beta reduction to the displayed tuple, and identifies the input attaining the top.}
-
-\clearpage
-\section{When the lattice conclusion fails}\label{sec:fork}
-Write $\mathcal R(F)=\{[FX]_{\HH}:X\text{ closed}\}$. Throughout, upper bounds and lower bounds must be members of this image. A term in the ambient calculus need not be an output of $F$.
+\subsection{A pair without a common upper bound}
 
 \begin{theorem}[Three values without a join]\label{thm:fork}
 There is a closed term $F$ for which $\mathcal R(F)$ has exactly three elements. Under $\preceq$ they form a partial order with binary meets. Two elements have no common upper bound. Three is the smallest size at which this obstruction can occur.
@@ -235,10 +363,9 @@ Sections~\ref{sec:spaced} and~\ref{sec:shift} construct $P$ and prove this impli
 \[
        F=\lambda x.\pr{P x}{P(x\Omega)} .
 \]
-Let $D_0=I$ and $D_{n+1}=\lambda u.D_n$ for a fresh $u$. Three inputs suffice to read the whole answer.
+Let $D_0=I$ and $D_{n+1}=\lambda u.D_n$ for a fresh $u$. The three inputs in \cref{fig:fork} realize all possible answers.
 
-\begin{center}
-\begin{minipage}[c]{.62\linewidth}
+\begin{figure}[htbp]
 \centering
 \begin{tabular}{@{}lccc@{}}
 \toprule
@@ -249,17 +376,16 @@ $I$ & 1 & 0 & $10$\\
 $D_1=\lambda u.I$ & 0 & 1 & $01$\\
 \bottomrule
 \end{tabular}
-\end{minipage}\hfil
-\begin{minipage}[c]{.33\linewidth}
-\centering
-{\large\setlength{\arraycolsep}{2pt}
-$\begin{array}{ccccc}
-10&&&&01\\[2pt]
-&\color{ink}\diagdown&&\color{ink}\diagup&\\[2pt]
-&&00&&
-\end{array}$}
-\end{minipage}
-\end{center}
+\qquad
+\begin{tikzpicture}[baseline=-0.4cm]
+\node (z) at (0,0) {$00$};
+\node (a) at (-1,1) {$10$};
+\node (b) at (1,1) {$01$};
+\draw (a)--(z)--(b);
+\end{tikzpicture}
+\caption{The two tests have different arities. The absent $11$ would
+be the only possible upper bound of $10$ and $01$.}\label{fig:fork}
+\end{figure}
 
 Indeed $\Omega\Omega$ is unsolvable, $I\Omega\red\Omega$ and $D_1\Omega\red I$. The last fact and~\eqref{eq:exclusive} force $P D_1$ to be 0. The same implication rules out $11$ for every closed input.
 
@@ -267,10 +393,7 @@ The inequalities $P\Omega\preceq P I$ and $P I\npreceq P\Omega$ follow from Sect
 
 Finally, $G\Omega\preceq GX$ for every $G$ and $X$. Two outputs without a common upper bound must be distinct from each other and from this least output. This proves the size bound without assuming global antisymmetry.
 
-\leanline{\file{valueOrder}, \file{Fork.meets}, \file{Fork.noUpper}, \file{sizeBound} and \file{notUniversalLattice}.}
-
-\clearpage
-\section{A two-valued term with separated arguments}\label{sec:spaced}
+\subsection{A two-valued term with separated arguments}\label{sec:spaced}
 We change the arguments on the live path of Polonsky's construction as verified in \cite{base}. Between consecutive constant functions we always supply at least one $\Omega$. Repeating the same block twice lets us impose that spacing without losing the two-value guarantee.
 
 For $n\geq 1$ and $k\geq 0$ define
@@ -281,15 +404,28 @@ For $n\geq 1$ and $k\geq 0$ define
 Here $\Omega^{[n]}$ denotes $n$ successive arguments. Each $A_n$ preserves $I$ and $\Omega$ modulo $\HH$. For $1\leq r\leq n$, $A_n(D_r)\eqh\Omega$. Indeed $D_r$ ignores $D_n$ and $r-1$ copies of $\Omega$, so at least one more $\Omega$ reaches $I$.
 
 The \emph{weight} of a term counts one for each variable, application and abstraction in its syntax tree.
-\begin{lemma}[Capture in two blocks]
+\begin{lemma}[Capture in two blocks]\label{lem:block}
 If a closed term $Y$ reduces to a head normal form of weight $k$, then $B'_k(Y)$ equals $I$ or $\Omega$ modulo $\HH$.
 \end{lemma}
 \begin{proof}
-Write the head form as $\lambda x_1\ldots x_\ell.x_i Q_1\ldots Q_m$. With $n=k+1$ we have $1\leq\ell\leq n$ and $m<n$. In the first block, $i>1$ puts $\Omega$ at the head. For $i=1$, the selected $D_n$ receives $m$ old arguments and $n-\ell+1$ more copies of $\Omega$. When $m\geq\ell$, the result is unsolvable. Otherwise it is $D_{\ell-1-m}$ up to beta conversion. The second block takes $D_0$ to $I$ and every remaining $D_r$ with $r>0$ to $\Omega$.
+Write the head form as $\lambda x_1\ldots x_\ell.x_i Q_1\ldots Q_m$. With $n=k+1$ we have $1\leq\ell\leq n$ and $m<n$. In the first block, $i>1$ puts $\Omega$ at the head. For $i=1$, the selected $D_n$ receives $m$ old arguments and $n-\ell+1$ more copies of $\Omega$. When $m\geq\ell$, the result is unsolvable. Otherwise it is $D_{\ell-1-m}$ up to $\beta$-conversion. The second block takes $D_0$ to $I$ and every remaining $D_r$ with $r>0$ to $\Omega$.
 \end{proof}
 
-\lead{Realizing the changed program.}
-Keep the guarded pair generator, enumeration $L_j$, complete development $d$ and watch list $W$ of \cite{base}. At configuration $(j,T,W)$ the challenge is $C=(\lambda x.T)L_j$. Initially $T=x$. A detected head form in $W$ erases both payloads. Otherwise use these updates on the two branches.
+\subsection{The guarded program}\label{sec:guard}
+
+For clarity we recall the mechanism of \cite{base}. A state $s$ supplies
+two successor states $s_i$ and two actions $a_i$, for $i=0,1$. With
+Church projections and a suitable coding of the state, put
+\[
+ R=\lambda r s x.\pr{r r s_0(a_0x)}{r r s_1(a_1x)},\qquad
+ \mathcal T(s,x)=R R s x .
+\]
+The pair is formed before either child is evaluated. A payload is the
+last argument $x$. The states depend only on the choices of branches,
+so two payloads can be compared along a common path.
+
+Use the enumeration $L_j$, complete development $d$ and watch list $W$ of \cite{base}. At configuration $(j,T,W)$ the challenge is $C=(\lambda x.T)L_j$. Here $T$ represents the current payload as a function of the initial
+variable $x$. Initially $T=x$ and the watch list is empty. A detected head form in $W$ erases both payloads. Otherwise use these updates on the two branches.
 
 \begin{itemize}
 \item On the left apply $B'_0$ and continue at $(j+1,B'_0(T),C::d(W))$.
@@ -298,15 +434,18 @@ Keep the guarded pair generator, enumeration $L_j$, complete development $d$ and
 
 Here $d$ acts pointwise on the old list. Both the quoted syntax $T$ and the actual input undergo the same update. To force the search, let $z$ be its original result, a pair of the numeral for the weight $k$ and the old action. Write $\pi_0,\pi_1$ for projections and $Q$ for the compiled map from numerals to the new actions. Use $((\pi_1 z)\,I)\,(Q(\pi_0 z))$ as the right action. On success the old action sends $I$ to $I$. On failure the entire action is unsolvable.
 
-\leanline{\file{intercept}, \file{quoteProbe}, \file{makeAction} and \file{compile} check capture and both uses of the probe.}
+Repeated complete development detects a head normal form exactly when
+one exists \cite{base}. The enumeration ranges over all terms, including
+open terms, so it reaches every closed input. The syntax operations,
+search and recursive state updates are implemented by closed terms.
+Solvability enters the proof of which branch to follow.
 
-\clearpage
-\section{Why the two tests cannot both pass}\label{sec:shift}
+\subsection{Why both tests cannot pass}\label{sec:shift}
+
 The program builds both branches. In the proof follow the right branch when $C$ is solvable and the left otherwise. This path depends only on the configurations. A wrong prediction of divergence puts a solvable challenge on the watch list. After finitely many passes that branch erases its input. Induction on the required number of passes gives equality of its subtrees for any two payloads. A wrong prediction of convergence forces a divergent search and hence equal payloads immediately.
 
-At the index $j$ of a closed input $X=L_j$, the challenge equals the current payload modulo $\HH$. If it is unsolvable, that payload already agrees with $\Omega$. Otherwise the next probe captures it. Equality at any stage lifts back to the root using independence of the other branch. This proves exhaustion. The finite descent of Section~\ref{sec:order} still proves strictness because the driver is unchanged and each live action preserves both labels. Call this classifier $P$. Lemma~\ref{lem:survival} applies to $P$.
+At the index $j$ of a closed input $X=L_j$, the challenge equals the current payload modulo $\HH$. If it is unsolvable, that payload already agrees with $\Omega$. Otherwise the next probe captures it. Equality at any stage lifts back to the root using independence of the other branch. This proves exhaustion. The finite descent of Section~\ref{sec:order} still proves strictness because the pair generator is unchanged and each live action preserves both labels. Call this classifier $P$. Lemma~\ref{lem:survival} applies to $P$.
 
-\lead{The one-argument shift.}
 Each live action appends two copies of the same list of arguments,
 \[
        B'_k(X)=X\,D_{k+1}\,\Omega^{[k+1]}\,D_{k+1}\,\Omega^{[k+1]} .
@@ -319,18 +458,12 @@ Suppose both $X$ and $X\Omega$ give label 1. Then $X$ is solvable by survival at
 \]
 Take enough whole stages to supply at least $\ell$ arguments. Starting from $X$, the selected argument is $s_i$. Starting from $X\Omega$, it is $s_{i-1}$. One evaluation therefore has an unsolvable head. The remaining arguments cannot restore solvability. This contradicts survival and proves~\eqref{eq:exclusive}, completing Theorem~\ref{thm:fork}.
 
-\lead{The invariant in Lean.}
-After $j$ stages let $a$ and $b$ be the two instantiated syntax terms. The shifted term ends in $\Omega$, so write $b=b'\Omega$. For some $m\geq j$ the proof maintains
-\[
-                     J(a,b',X\,\Omega^{[m]}).
-\]
-At stage zero take $a=b'=X$ and $m=0$. Each new block aligns a $D_n$ with $\Omega$, then $\Omega$ with $D_n$, and then only bottoms. The rules for $J$ in Section~\ref{sec:rows} allow bottom in every third position. If both sides survive, the third term is solvable for unbounded $m$. Once $m$ reaches the weight of a head form of $X$, substituting bottoms for its binders makes that impossible.
-
-\leanline{\file{Machine.complete}, \file{allBottom}, \file{Offset.next}, \file{tapes}, \file{exclusive} and \file{counterexample}.}
-
-\clearpage
 \section{Seven values without a meet}\label{sec:seven}
-A meet of two outputs is an output below both and above every other common lower bound. The three-element range in Section~\ref{sec:fork} has all meets. We first use the same classifier $P$ to disprove the general meet law. Section~\ref{sec:five} then gives the minimum size.
+
+The three-element range of \cref{thm:fork} has all binary meets. The
+same classifier $P$ also gives a range without a meet. The construction
+explains why treating several positions as separate tests introduces
+extra values.
 
 \begin{theorem}[Failure of binary meets]\label{thm:seven}
 There is a closed term with exactly seven output classes modulo $\HH$ on all closed inputs. Under $\preceq$ they form a partial order. In the labelling below, $1110$ and $1101$ have no meet. The pair $1000,0100$ has common upper bounds but no join.
@@ -342,8 +475,9 @@ Write $D=D_1=\lambda u.I$. Put $L=X\Omega I$ and $R=XD\Omega$. Two tests feed th
 \]
 Abstraction over $X$ gives a closed term. Write $A,B,C,E$ for the four labels in this order. As in Section~\ref{sec:order}, projections and strictness of $P\Omega\preceq P I$ give precisely the coordinatewise order. Equal labels are equivalent to equality in $\HH$.
 
-\begin{center}
-\begin{minipage}[c]{.57\linewidth}
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[c]{.56\linewidth}
 \centering\small
 \renewcommand{\arraystretch}{1.17}
 \setlength{\tabcolsep}{4pt}
@@ -361,42 +495,30 @@ $\lambda a b.b$       & $I$      & $I$      & $\Omega$ & $I$      & $1101$\\
 \bottomrule
 \end{tabular}
 \end{minipage}\hfill
-\begin{minipage}[c]{.42\linewidth}
+\begin{minipage}[c]{.43\linewidth}
 \centering
-\setlength{\unitlength}{.88pt}
-\begin{picture}(198,135)
-\small
-\put(99,7){\makebox(0,0){$0000$}}
-\put(59,47){\makebox(0,0){$1000$}}
-\put(139,47){\makebox(0,0){$0100$}}
-\put(19,87){\makebox(0,0){$1010$}}
-\put(179,87){\makebox(0,0){$0101$}}
-\put(59,127){\makebox(0,0){$1110$}}
-\put(139,127){\makebox(0,0){$1101$}}
-\color{ink}\linethickness{.7pt}
-\qbezier(89,17)(79,27)(69,37)
-\qbezier(109,17)(119,27)(129,37)
-\qbezier(49,57)(39,67)(29,77)
-\qbezier(149,57)(159,67)(169,77)
-\qbezier(29,97)(39,107)(49,117)
-\qbezier(169,97)(159,107)(149,117)
-\qbezier(69,57)(99,87)(129,117)
-\qbezier(129,57)(99,87)(69,117)
-\end{picture}
+\begin{tikzpicture}[x=0.92cm,y=0.95cm, every node/.style={font=\small}]
+\node (z) at (0,0) {$0000$};
+\node (a) at (-1,1) {$1000$};
+\node (b) at (1,1) {$0100$};
+\node (c) at (-2,2) {$1010$};
+\node (e) at (2,2) {$0101$};
+\node (u) at (-1,3) {$1110$};
+\node (v) at (1,3) {$1101$};
+\draw (u)--(c)--(a)--(z)--(b)--(e)--(v) (u)--(b) (v)--(a);
+\end{tikzpicture}
 \end{minipage}
+\caption{The seven outputs. The middle columns give representatives
+modulo $\HH$ for the four arguments to $P$. The crossing has no
+vertex. The label $1100$ is absent.}\label{fig:seven}
+\end{figure}
 
-{\small\color{muted}The middle columns give representatives modulo $\HH$. The crossing marks the absent $1100$.}
-\end{center}
-
+\Cref{fig:seven} gives a witness for every label.
 For example, on $X=\lambda a b.a D$, we have $R\red D D\red I$. The first argument to $P$ reduces to $D$ and the second to $D\Omega\red I$. Since $D\Omega$ passes, $D$ fails by~\eqref{eq:exclusive}. The output is $0100$.
 
-\lead{The missing value.}
-Section~\ref{sec:forced} proves that the table is exhaustive. The common lower bounds of $1110$ and $1101$ are $0000$, $1000$ and $0100$. To dominate the last two and lie below both upper values, an output must be $1100$. That row is absent. Thus the upper pair has no meet. The same argument rules out a join of $1000$ and $0100$, even though both upper values bound them. The ambient tuple with label $1100$ exists. The obstruction is its absence from the image.
+Section~\ref{sec:forced} proves that the list in \cref{fig:seven} is exhaustive. The common lower bounds of $1110$ and $1101$ are $0000$, $1000$ and $0100$. To dominate the last two and lie below both upper values, an output must be $1100$. That row is absent. Thus the upper pair has no meet. The same argument rules out a join of $1000$ and $0100$, even though both upper values bound them. The ambient tuple with label $1100$ exists. The obstruction is its absence from the image.
 
-\leanline{\file{MeetExample.lean} checks all 28 evaluations. \file{Seven.noInterpolation} excludes the missing value. See \file{sevenCounterexample} for the full theorem.}
-
-\clearpage
-\section{Why the list is exhaustive}\label{sec:forced}
+\subsection{Why the list is exhaustive}\label{sec:forced}
 First we extend the shift argument to tests with different initial arguments. Say that $Y$ passes if $P Y\eqh P I$.
 
 \begin{lemma}[Two initial arguments]\label{lem:two}
@@ -409,125 +531,68 @@ $\lambda x_1\ldots x_\ell.x_i Q_1\ldots Q_m$ for $X$. Use the same sequence $s_0
 
 This is also a direct way to see the role of the two inner calls. If the head is $x_1$, then $L=X\Omega I$ is unsolvable. If the head is $x_2$, then $R=XD\Omega$ is unsolvable. Either way, one of the two replacements in $G$ preserves its test.
 
-\lead{The four constraints.}
+\begin{proof}[Completion of the proof of \cref{thm:seven}]
 For arbitrary closed $X$, interpret each label as the assertion that its test passes. We claim
 \[
   C\Rightarrow A,\qquad E\Rightarrow B,\qquad
   A\land B\Rightarrow C\lor E,\qquad \neg(C\land E).
 \]
-The first two follow by compatibility of $\preceq$ and $P I\npreceq P\Omega$. For the third, suppose $A$ and $B$. Lemma~\ref{lem:two} applies. If $L$ and $R$ were both solvable, \file{Joint.run} from Section~\ref{sec:rows} would make $X\Omega\Omega$ solvable. Indeed the argument triples are $(\Omega,D,\Omega)$ and $(I,\Omega,\Omega)$. If $L$ is unsolvable then $X I L\eqh X I\Omega$, so $A$ gives $C$. Otherwise $R$ is unsolvable and $X R D\Omega\eqh X\Omega D\Omega$, so $B$ gives $E$.
+The first two follow by compatibility of $\preceq$ and $P I\npreceq P\Omega$. For the third, suppose $A$ and $B$. Lemma~\ref{lem:two} applies. If $L$ and $R$ were both solvable, the ternary convergence argument of Section~\ref{sec:rows} would make $X\Omega\Omega$ solvable. Indeed the argument triples are $(\Omega,D,\Omega)$ and $(I,\Omega,\Omega)$. If $L$ is unsolvable then $X I L\eqh X I\Omega$, so $A$ gives $C$. Otherwise $R$ is unsolvable and $X R D\Omega\eqh X\Omega D\Omega$, so $B$ gives $E$.
 
-Finally, if $C$ and $E$ both hold, Lemma~\ref{lem:two} again gives unsolvability. But $X I\Omega$ and $X\Omega D$ are solvable by survival at stage zero and removal of the last argument of $X\Omega D\Omega$. The same argument with \file{Joint.run} gives a contradiction.
+Finally, if $C$ and $E$ both hold, Lemma~\ref{lem:two} again gives unsolvability. But $X I\Omega$ and $X\Omega D$ are solvable by survival at stage zero and removal of the last argument of $X\Omega D\Omega$. The same ternary argument gives a contradiction.
 
-For $AB=00,10,01,11$ the four constraints leave respectively one, two, two and two choices of $CE$. These are exactly the seven rows. This proves Theorem~\ref{thm:seven}.
-
-\lead{How small could a counterexample be?}
-Every range has a least value, the output on $\Omega$. A comparable pair has a meet. With at most four values, an incomparable pair leaves room for only one other common lower bound besides the least value. If present, that bound is greatest. Otherwise the least value is the meet. Hence at least five values are necessary, even for a preorder.
-
-\leanline{\file{strictPrefix} allows two substitutions into one open term. \file{twoStrict} specializes it to the lemma. See \file{forced}, \file{incompatible}, \file{exhaust}, \file{notUniversalMeets} and \file{meetSizeBound}.}
-
-\clearpage
-\section{The minimum is five}\label{sec:five}
-The two intermediate rows $1010$ and $0101$ in Section~\ref{sec:seven} are unavoidable for those four tests. We can dispense with both by changing how the input uses its arguments.
-
-\begin{theorem}[Finite orders]\label{thm:all}
-A finite partial order is isomorphic to the entire range of a closed term on closed inputs modulo $\HH$, ordered by $\preceq$, if and only if it has a least element.
-\end{theorem}
-
-\begin{theorem}[Exact sizes for failure of meets]\label{thm:min}
-For each natural number $n$, there is a closed term with exactly $n$ output classes and a pair without a meet in the range if and only if $n\geq5$. For each such size we can choose an antisymmetric example where a bounded pair lacks a join.
-\end{theorem}
-
-\begin{proof}[Proof of Theorem~\ref{thm:min} from Theorem~\ref{thm:all}]
-Section~\ref{sec:forced} proves necessity. For $n\geq5$ take the indices $0,\ldots,n-1$. Make $0$ least. Put $1$ and $2$ below every index at least $3$. Make no further strict comparisons. Here are the five points when $n=5$.
-
-\begin{center}
-\begin{minipage}[c]{.54\linewidth}
-\centering\small
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}clc@{}}
-\toprule
-Point & Down-set & Label\\
-\midrule
-$0$ & $\{0\}$ & $0000$\\
-$1$ & $\{0,1\}$ & $1000$\\
-$2$ & $\{0,2\}$ & $0100$\\
-$3$ & $\{0,1,2,3\}$ & $1110$\\
-$4$ & $\{0,1,2,4\}$ & $1101$\\
-\bottomrule
-\end{tabular}
-\end{minipage}\hfill
-\begin{minipage}[c]{.43\linewidth}
-\centering
-\setlength{\unitlength}{.94pt}
-\begin{picture}(176,127)
-\small
-\put(88,8){\makebox(0,0){$0000$}}
-\put(38,58){\makebox(0,0){$1000$}}
-\put(138,58){\makebox(0,0){$0100$}}
-\put(38,118){\makebox(0,0){$1110$}}
-\put(138,118){\makebox(0,0){$1101$}}
-\color{ink}\linethickness{.8pt}
-\qbezier(78,18)(63,33)(48,48)
-\qbezier(98,18)(113,33)(128,48)
-\qbezier(38,68)(38,88)(38,108)
-\qbezier(138,68)(138,88)(138,108)
-\qbezier(53,67)(88,88)(123,109)
-\qbezier(123,67)(88,88)(53,109)
-\end{picture}
-\end{minipage}
-
-{\small\color{muted}Each label lists membership of $1,2,3,4$ in the down-set. The crossing has no vertex.}
-\end{center}
-
-The common lower bounds of $3$ and $4$ are $0,1,2$. None dominates both $1$ and $2$. Dually $1$ and $2$ have upper bounds $3$ and $4$, with no least upper bound. Adding more points at the upper level cannot change either conclusion. Apply Theorem~\ref{thm:all}.
+For $AB=00,10,01,11$ the four constraints leave respectively one, two, two and two choices of $CE$. These are exactly the seven rows.
 \end{proof}
 
-\lead{The change of construction.}
-Previously one input could pass several tests. Now it receives a tuple of marked arguments. Its only possible effects on the output class will be to select a single supplied mark or to lose the mark altogether. We can choose how the marks compare.
+\section{Selection by marked arguments}\label{sec:marks}
 
-Polonsky \cite[Remark 63]{thesis} already noted that a single tunnel can have $n-1$ survivors. We use that idea with a new action that keeps chosen data attached to each survivor. Sections~\ref{sec:marks}--\ref{sec:realize} give the construction and proof.
+In \cref{fig:seven} the four tests force the two intermediate rows
+$1010$ and $0101$ to occur. To obtain \cref{fig:five}, we change
+what the input receives. We give it a tuple of marked arguments.
+The only possible effects on the final class will be to select one
+of the supplied marks or to lose all marks. We can choose the order
+between the marks independently.
 
-\leanline{\file{orderSpectrum}, \file{diagramGap}, \file{Presents.failure}, \file{five} and \file{meetSpectrum}.}
+\subsection{A bound variable protects the data}
 
-\clearpage
-\section{A bound variable protects the data}\label{sec:marks}
 Choose a nonempty finite list of closed terms $T_1,\ldots,T_m$, called tags. Repetitions are allowed. For a fresh $z$ and closed $X$, put
 \[
   M_T=\lambda z.zT,\qquad
   F_X=\lambda z.X\langle zT_1,\ldots,zT_m\rangle,\qquad
   G X=\Gamma F_X .
 \]
-The tuple uses the nested pairs of Section~1. We will construct one closed $\Gamma$, independent of the list. The only possible outputs will be $\Gamma\Omega$ and the $\Gamma M_{T_i}$ modulo $\HH$. All occur. Input $\Omega$ gives the first, and tuple projections give the others.
+The tuple uses the nested pairs of \cref{sec:fixed}. We construct
+a closed $\Gamma$ independent of the list. On closed inputs $X$ the
+composite program $G$ will have precisely the values represented by
+$\Gamma\Omega$ and the $\Gamma M_{T_i}$. Input $\Omega$ gives the
+first, and tuple projections give the others.
 
-\lead{The action.}
-Use the guarded tree from Sections~\ref{sec:spaced}--\ref{sec:shift}. For $n\geq1$ write
+Use the guarded tree from \cref{sec:guard,sec:shift}. For $n\geq1$ write
 \[
  W_n(U)=\lambda a_1\ldots a_n y.yU,\qquad
  S_n(F)=\lambda z.F\,(\lambda t.W_n(zt))\,\Omega^{[n]}\,I .
 \]
 All new binders are fresh and $\Omega^{[n]}$ means $n$ successive arguments. A probe of size $k$ applies $S_{k+1}$ twice. Each $S_n$ fixes $\Omega$ modulo $\HH$ and preserves every $M_T$ by reduction. Indeed the initial call to $M_T$ produces $W_n(zT)$. This ignores the $n$ copies of $\Omega$ and passes $zT$ to $I$.
 
-\lead{Why no new tag can appear.}
 Choose distinct free variables $u_i$ for the positions of the tuple. For a term $U$ with free variables among these, write
 \[
   [U]=\lambda z.U[u_i:=zT_i],\qquad
-  A_n(U)=U[u_i:=W_n(u_i)]\,\Omega^{[n]}\,I .
+  E_n(U)=U[u_i:=W_n(u_i)]\,\Omega^{[n]}\,I .
 \]
 Use simultaneous capture-avoiding substitution. Initially $F_X=[X\langle u_1,\ldots,u_m\rangle]$. The invariant is the finite reduction
-\[
-                      S_n([U])\red [A_n(U)] .
-\]
+\begin{equation}\label{eq:advance}
+                       S_n([U])\red [E_n(U)] .
+\end{equation}
 To see this, apply the outer function in $[U]$ to $\lambda t.W_n(zt)$. Each occurrence of $zT_i$ with the old binder becomes $(\lambda t.W_n(zt))T_i$, which reduces to $W_n(zT_i)$ with the new binder. This argument acts at every occurrence, including under lambdas. It is valid for arbitrary $U$.
 
-Thus at every finite stage on the chosen path the symbolic payload reduces to some $[U]$. This alone does not exclude an application of a mark to extra arguments. The next page shows how a probe of sufficient size disposes of that case.
+Thus at every finite stage on the chosen path the symbolic payload
+reduces to some $[U]$. This fact alone does not exclude an application
+of a mark to extra arguments. We next show why a sufficiently large
+probe deals with this case.
 
-\leanline{\file{packageProgram}, \file{advanceRed}, \file{advanceTwice}, \file{probeToken}, \file{probeBot}, \file{Marked.probeNext} and \file{Machine.tapeMarked}.}
+\subsection{Capture of a marked input}\label{sec:mcapture}
 
-\clearpage
-\section{A mark, or no mark}\label{sec:mcapture}
-
-\begin{lemma}[Capture of a marked input]\label{lem:mcapture}
+\begin{lemma}\label{lem:mcapture}
 Suppose $F\red [U]$ and $F$ reduces to a head normal form of weight $k$. Put $n=k+1$. Then $S_n(S_n(F))$ equals $\Omega$ or some $M_{T_i}$ modulo $\HH$.
 \end{lemma}
 \begin{proof}
@@ -535,9 +600,18 @@ Solvability of $F$ gives solvability of $[U]$. Remove the binder and use reflect
 \[
                \lambda x_1\ldots x_\ell.h\,Q_1\ldots Q_d .
 \]
-Here $h$ is a local $x_j$ or a free $u_i$. Both $\ell$ and $d$ are less than $n$. To justify the bound, count the leading lambdas, the head variable and the applications on its spine. This count is unchanged by reduction from a head normal form. Replacing the free variables by $zT_i$ preserves the head form and cannot shrink its spine. Abstracting over $z$ adds one more binder. By confluence this marked head form and the one found for $F$ have a common reduct. The count for $U$ is therefore at most $k$.
+Here $h$ is a local $x_j$ or a free $u_i$. We need the bound
+$\ell+d+1\leq k$, hence $\ell,d<n$. The left side counts only
+the leading lambdas, the head variable and the applications on its
+spine. Reduction of a head normal form preserves this count, although
+it may change the total weight by reducing arguments. Replacing the
+free variables by $zT_i$ preserves the head form and cannot shrink
+its spine. Abstraction over $z$ adds another binder. By confluence
+this marked head form and the one found for $F$ have a common reduct.
+Their spine counts agree, and the latter count is at most the total
+weight $k$ of the form found for $F$.
 
-Consider the first action, using the reduction on the previous page. A local head $x_j$ receives $\Omega$. A free head $u_i$ becomes $W_n(zT_i)$ inside the fresh binder. It receives $d$ old arguments after substitution, then $n-\ell$ copies of $\Omega$, then $I$.
+Consider the first action, using \eqref{eq:advance}. A local head $x_j$ receives $\Omega$. A free head $u_i$ becomes $W_n(zT_i)$ inside the fresh binder. It receives $d$ old arguments after substitution, then $n-\ell$ copies of $\Omega$, then $I$.
 
 \begin{itemize}
 \item If $d=\ell$, precisely $n$ arguments precede $I$. The result under the binder is $zT_i$.
@@ -547,59 +621,179 @@ Consider the first action, using the reduction on the previous page. A local hea
 The second action preserves both the successful mark and the unsolvable class.
 \end{proof}
 
-\lead{A worked failure.}
+\begin{example}[A mark that is lost]
 Let the input project the first component and apply it to $I$. The initial payload reduces to $\lambda z.zT_1 I$. There is one old argument and no local binder in $U=u_1 I$. For $n\geq2$, the expression $W_n(zT_1)\,I\,\Omega^{[n]}\,I$ passes $\Omega$ to $y$. Merely finding a tag at the head does not guarantee that the tag survives.
+\end{example}
 
-\leanline{\file{markedSpan}, \file{feedLate}, \file{rejectShort}, \file{atHead} and \file{intercept}. The weight bound concerns the head spine only. The arguments $Q_i$ may still reduce.}
+\subsection{Exhaustion and order reflection}\label{sec:realize}
 
-\clearpage
-\section{Realising the order}\label{sec:realize}
-\lead{Exhaustion on all closed inputs.}
-Build $\Gamma$ with the enumeration, guarded tree and prediction checks of Sections~\ref{sec:spaced}--\ref{sec:shift}. Replace both the quoted syntax update and the executed action by two copies of $S_n$. On the left use $n=1$. On the right use $n=k+1$ after the scanner finds a head form of weight $k$. As before, the scanner's original action applied to $I$ forces the search on the right. Its role ends there. The new actions need only preserve marks and $\Omega$.
+Build $\Gamma$ with the enumeration, guarded tree and prediction checks of \cref{sec:guard,sec:shift}. Replace both the quoted syntax update and the executed action by two copies of $S_n$. On the left use $n=1$. On the right use $n=k+1$ after the scanner finds a head form of weight $k$. As before, the scanner's original action applied to $I$ forces the search on the right. Its role ends there. The new actions need only preserve marks and $\Omega$.
 
-For each closed $X$, the enumeration eventually reaches the whole term $F_X$. At this index the challenge beta reduces to the current symbolic payload. If the challenge is unsolvable, that payload already equals $\Omega$ in $\HH$. Otherwise Lemma~\ref{lem:mcapture} applies to the challenge itself by the invariant in Section~\ref{sec:marks}. The next probe gives a mark or $\Omega$. Agreement at a finite stage lifts to agreement at the root, since the other branches erase their input. This proves exhaustion for $G$. We impose no finite-range condition on $\Gamma$ on arbitrary inputs.
+For each closed $X$, the enumeration eventually reaches the whole term $F_X$. At this index the challenge $\beta$-reduces to the current symbolic payload. If the challenge is unsolvable, that payload already equals $\Omega$ in $\HH$. Otherwise Lemma~\ref{lem:mcapture} applies to the challenge itself by the invariant in Section~\ref{sec:marks}. The next probe gives a mark or $\Omega$. Agreement at a finite stage lifts to agreement at the root, since the other branches erase their input. This proves exhaustion for $G$. We impose no restriction on the range of $\Gamma$ on arbitrary inputs.
 
-\lead{Reflection of order.}
+\begin{lemma}[Order reflection]\label{lem:reflect}
 For closed $U,V$ fixed modulo $\HH$ by all actions on the chosen path,
 \[
                        \Gamma U\preceq\Gamma V
                        \quad\Longleftrightarrow\quad U\preceq V .
 \]
+\end{lemma}
+\begin{proof}
 Compatibility gives the reverse implication. For the forward direction use the directed certificate of Section~\ref{sec:order}. The two reducts either both retain the payload or both expose a pair. In the first case the argument comparison is a certificate for $U\preceq V$. In the second, take the comparison of the two children on the chosen path. Their states agree, their payloads still equal $U,V$ modulo $\HH$, and the first reduct has decreased in size. This finite descent proves the implication.
+\end{proof}
 
 Thus $\Gamma\Omega$ lies strictly below each $\Gamma M_T$, since $M_T$ is solvable. Also $M_T\preceq M_{T'}$ exactly when $T\preceq T'$. Apply both to $I$ for one direction and use compatibility for the other.
 
-\lead{Proof of Theorem~\ref{thm:all}.}
-Necessity follows from $G\Omega\preceq G X$. For sufficiency, a singleton needs only a constant term. Otherwise, for each nonleast point $a$ take the tag $T_a$ to be the tuple with entry $I$ at $b$ if $b\leq a$ and $\Omega$ elsewhere. Tuple comparison is down-set inclusion, which is equivalent to the given order. The preceding argument supplies the least point and every nonleast point. Antisymmetry makes distinct points inequivalent in $\HH$. This proves exactness.\hfill$\square$
+\begin{proof}[Proof of \cref{thm:all}]
+For every closed $F$ and every closed $X$, compatibility applied to
+$\Omega\preceq X$ gives $F\Omega\preceq FX$. Since $\Omega$ is closed,
+$[F\Omega]_{\HH}$ is a least element of $\mathcal R(F)$.
 
-\leanline{\file{family} proves exact coverage. See \file{reflect} and \file{finiteOrders} for the order. The formal list repeats a nonleast tag at the least index.}
+For sufficiency a singleton needs only a constant term. Otherwise fix
+an enumeration of the given finite partial order $L$ and denote its
+least point by $0$. For each $a\ne 0$ take
+\[
+ T_a=\langle t_{b,a}\rangle_{b\in L},\qquad
+ t_{b,a}=
+ \begin{cases}
+ I & \text{if } b\leq a,\\
+ \Omega & \text{otherwise}.
+ \end{cases}
+\]
+As $I$ is solvable and $\Omega$ is not, \cref{lem:directed} gives
+$I\npreceq\Omega$. By projection and compatibility,
+$T_a\preceq T_c$ is equivalent to inclusion of the two down-sets,
+hence to $a\leq c$. Use all these tags in $G$. The least point is
+represented by $\Gamma\Omega$. Every other point $a$ is represented
+by $\Gamma M_{T_a}$, and the exhaustion argument excludes every other
+class. By \cref{lem:reflect} the comparisons are exactly the prescribed
+ones. If two representatives were equal in $\HH$, both comparisons
+would hold, so antisymmetry of $L$ would force equality of the points.
+\end{proof}
 
-\clearpage
-\section{Scope and verification}
-Polonsky settled the original question about sizes \cite{thesis,jsl}. The same size can support different orders. The threshold example in \cite{base} gives a three-element chain, while Section~\ref{sec:fork} gives two incomparable points above a least point. Section~\ref{sec:five} identifies all finite partial orders that can occur and the exact sizes for failure of meets.
+\begin{remark}
+For \cref{fig:five} the first coordinate of every tag, corresponding
+to $0$, is $I$. Omitting this constant coordinate gives the four bits
+in the figure. The label $0000$ names the separate least output.
+No tag is needed for that point.
+\end{remark}
 
-\lead{What remains open here.}
-We assume antisymmetry only of the order to be realised. We do not know whether mutual comparison always implies $\HH$-equality on every finite image. We make no priority claim.
+\section{Scope and further questions}\label{sec:scope}
 
-\lead{Formal statements.}
-The \href{https://github.com/mhenglein/TLCA-3-range-property-h/tree/76bd3fae4a2101475d105cc3d51a771e5b871ecb/extension}{pinned Lean sources} use the closed-input convention throughout. A finite list covering the points witnesses finiteness. \file{sampledLattices} proves the fixed-row result. \file{NoLattice.lean} and \file{NoMeets.lean} retain the earlier examples with three and seven outputs.
+Polonsky settled the original question about sizes \cite{thesis,jsl}. The same size can support different orders. The threshold example in \cite{base} gives a three-element chain, while Section~\ref{sec:fork} gives two incomparable points above a least point. \Cref{thm:all,thm:min} identify all finite partial orders that can occur and the exact sizes for failure of meets.
 
-\file{checks/Five.lean} checks the full five-point diagram, the internal meet law, the partial order characterization and the reduction of the program to $\Gamma F_X$. \file{ExactRange} requires pairwise distinct, attained classes covering all closed inputs. The proof uses classical choices. Tags for the five-point order are finite tuples. The program never consults an order or solvability oracle.
+The characterization concerns partial orders prescribed in advance.
+We have not proved that every finite range is antisymmetric under
+$\preceq$. In particular, can two distinct output classes in one
+finite range lie below one another in both directions? The counting
+argument for the minimum does not depend on an answer to this question.
+The order results extend the verification of Polonsky's size theorem.
+We make no claim of priority for these results or their formalization.
 
-\lead{Reproduction.}
-Use Lean 4.33.1 with no external packages. From the repository root run
+\appendix
+\section{Formal verification}\label{sec:formal}
+
+\subsection{Statements and assumptions}
+The \href{https://github.com/mhenglein/TLCA-3-range-property-h/tree/76bd3fae4a2101475d105cc3d51a771e5b871ecb/extension}{pinned Lean sources}
+use the closed-input convention throughout. The declaration
+\file{ExactRange} requires distinct, attained classes covering all closed
+inputs. A list covering the points witnesses finiteness. The proof
+uses classical choices. The tags are finite terms, and the program
+never consults an order or solvability oracle.
+The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/checks/Five.lean}{expanded statements}
+check the full diagram of \cref{fig:five}, the internal meet law, the
+characterization among finite partial orders, and the reduction of
+the program to $\Gamma F_X$.
+
+\subsection{Correspondence with the proofs}
+\setlength{\emergencystretch}{2em}
+
+\paragraph{The main results.}
+\href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/extension/FiniteOrders.lean\#L128}{\file{orderSpectrum}} proves \cref{thm:all}
+in both directions. The construction uses \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/extension/FiniteOrders.lean\#L116}{\file{finiteOrders}}.
+In the list indexed by all points, the position for the least point
+repeats a nonleast tag. \Cref{thm:min} combines
+\href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/extension/MeetBound.lean\#L34}{\file{meetSizeBound}} with \file{diagramGap} and
+\file{Presents.failure}. See \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/extension/Five.lean\#L78}{\file{five}} and
+\href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/extension/Five.lean\#L83}{\file{meetSpectrum}} for the minimum and exact spectrum.
+
+\paragraph{Fixed rows.}
+The interpolation results are \file{survives}, \file{prefixProgram},
+\file{uniformAnswer}, \file{finiteSample} and \file{necessary}.
+Substitution and convergence for $J$ are \file{Joint.substAll} and
+\file{Joint.run}. The stability argument uses \file{jointYes}
+and \file{exactIntersection}. With \file{classify} these give \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/extension/OrderedRanges.lean\#L960}{\file{finitePatterns}}.
+For \cref{thm:order}, see \file{Below.directed}, \file{strict},
+\file{vectorOrder}, \file{familyJoin} and
+\href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/extension/OrderedRanges.lean\#L1220}{\file{sampledLattices}}.
+The last constructs a closed program reducing to the tuple of tests
+on nonleast positions, empty for a singleton.
+
+The declarations \file{M3.exactDiamond}, \file{M3.isMeet} and
+\file{M3.nondistributive} check the diamond. The proof of
+\file{beyondPairs} constructs both families in \cref{ex:rows}, and
+\file{triples} checks a separating pattern for three positions. The
+specific matrices are worked examples on paper. Lean proves existence
+of suitable rows.
+
+\paragraph{The three-value example.}
+\href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/extension/NoLattice.lean\#L295}{\file{sameArityTop}} in
+\file{RangeH.Spaced} constructs the program of \cref{thm:arity},
+checks its reduction and identifies the input attaining the top.
+In the same namespace, \file{intercept}, \file{quoteProbe},
+\file{makeAction} and \file{compile} handle capture and the two uses of
+the new action. Exhaustion and order are checked by
+\file{Machine.complete} and \file{valueOrder}. The proofs of
+\file{Fork.meets} and \file{Fork.noUpper} treat the two bounds.
+See also \file{sizeBound}, \file{notUniversalLattice} and
+\href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/extension/NoLattice.lean\#L240}{\file{counterexample}}.
+
+The formal proof of \eqref{eq:exclusive} uses a substitution invariant.
+After $j$ stages let $a$ and $b$ be the two instantiated syntax terms. The shifted term ends in $\Omega$, so write $b=b'\Omega$. For some $m\geq j$ the proof maintains
+\[
+                     J(a,b',X\,\Omega^{[m]}).
+\]
+At stage zero take $a=b'=X$ and $m=0$. Each new block aligns a $D_n$ with $\Omega$, then $\Omega$ with $D_n$, and then only bottoms. The rules for $J$ in Section~\ref{sec:rows} allow bottom in every third position. If both sides survive, the third term is solvable for unbounded $m$. Once $m$ reaches the weight of a head form of $X$, substituting bottoms for its binders makes that impossible.
+The relevant declarations are \file{allBottom}, \file{Offset.next},
+\file{tapes} and \file{exclusive}.
+
+\paragraph{The seven-value example.}
+All 28 entries in the four middle columns of \cref{fig:seven}
+are checked in \file{MeetExample.lean}.
+\file{strictPrefix} allows two substitutions into one open term.
+\file{twoStrict} specializes this result to \cref{lem:two}.
+The lemmas \file{forced} and \file{incompatible} establish the
+constraints on the four labels. The proof of \file{exhaust} uses these
+constraints. The missing label $1100$ is excluded by
+\file{Seven.noInterpolation}. The results are collected in
+\href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/extension/NoMeets.lean\#L106}{\file{sevenCounterexample}} and
+\file{notUniversalMeets}.
+
+\paragraph{Marked arguments.}
+In \file{RangeH.Marks}, \file{packageProgram}, \file{advanceRed},
+\file{advanceTwice}, \file{probeToken}, \file{probeBot},
+\file{Marked.probeNext} and \file{Machine.tapeMarked} check the
+invariant. The proof of \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/extension/MarkCapture.lean\#L92}{\file{intercept}} uses
+\file{markedSpan}, \file{feedLate}, \file{rejectShort} and \file{atHead}.
+The declarations \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/extension/MarkFamily.lean\#L89}{\file{family}} and
+\href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/extension/MarkOrder.lean\#L43}{\file{reflect}} give exact coverage and recovery of the order.
+
+\subsection{Reproduction}
+
+Use Lean~4.33.1 with no external packages. From the repository root run
 \begin{center}
 \file{python3 scripts/verify\_orders.py}
 \end{center}
-The script builds one import-free proof, checks 131 exact axiom sets and runs ordinary and fresh kernel replay. The main results use \file{propext}, \file{Classical.choice} and \file{Quot.sound}. Codex developed the proofs and checks. Separate AI reviewers examined the mathematics and the Lean argument. There has been no external peer review.
+The script builds one import-free proof, checks 131 exact axiom sets,
+and runs ordinary and fresh kernel replay. The main results use
+\file{propext}, \file{Classical.choice} and \file{Quot.sound}.
+The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/output/orders.json}{verification record}
+gives the source hashes and axiom sets.
 
-\begingroup\small
-\begin{thebibliography}{9}
-\bibitem{thesis} A. Polonsky. \href{https://www.skolemmachines.org/related/a.pdf\#page=109}{\emph{Proofs, Types, and Lambda Calculus}}, 2010 thesis copy, \S6.5, Theorem 61 and Remark 63.
-\bibitem{jsl} A. Polonsky. \href{https://doi.org/10.2178/jsl.7704080}{The range property fails for H}. \emph{Journal of Symbolic Logic} 77(4), 1195--1210, 2012. The thesis supplied the detailed proof.
-\bibitem{base} TLCA 3 verification project. \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/f866523471588aa19a9708d43c7f0b81977c6851/paper/TLCA3.pdf}{\emph{Verifying Polonsky's counterexample to the range property in $\HH$}}, companion verification, 2026.
-\bibitem{berry} H. Barendregt. \emph{The Lambda Calculus: Its Syntax and Semantics}, revised edition, 1984, \S14.4, Theorems 14.4.8 and 14.4.10 on Berry's sequentiality and stability.
-\bibitem{fca} B. Ganter, S. Rudolph and G. Stumme. \href{https://iccl.inf.tu-dresden.de/w/images/4/49/IntroFCA-RW2019.pdf}{Explaining Data with Formal Concept Analysis}, 2019, discussion of closure systems.
-\end{thebibliography}
-\endgroup
+Codex developed the proofs and checks. Separate AI reviewers examined
+the mathematics and the Lean argument. There has been no external peer
+review.
+
+\bibliographystyle{plain}
+\bibliography{references}
 \end{document}

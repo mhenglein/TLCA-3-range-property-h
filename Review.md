@@ -56,7 +56,7 @@ The [proof checkpoint](https://github.com/mhenglein/TLCA-3-range-property-h/comm
 
 ## Binary meets in unrestricted finite ranges
 
-The [proof checkpoint](https://github.com/mhenglein/TLCA-3-range-property-h/commit/5fecc72be4777c10fda19836364adce6e015b85a) answers the question for the same `Below` preorder. See [Theorem 11 and its diagram](paper/FinitePatterns.pdf#page=10). A meet must be an output. The seven outputs form a partial order, so the failure persists if values below one another are identified.
+The [proof checkpoint](https://github.com/mhenglein/TLCA-3-range-property-h/commit/5fecc72be4777c10fda19836364adce6e015b85a) answers the question for the same `Below` preorder. See [Theorem 4.1 and its diagram](paper/FinitePatterns.pdf#page=9). A meet must be an output. The seven outputs form a partial order, so the failure persists if values below one another are identified.
 
 - An independent mathematical reviewer checked the possible head variables, the seven inputs and the diagram. The review highlighted why `P D` gives zero and why monotonicity uses compatibility and strictness. The paper names the two pairs explicitly and spells out both cases where an unsolvable argument can be replaced by Ω.
 - A separate Lean reviewer traced the two aligned lists of arguments, the all-bottom substitution and the directions of the four implications. They checked the order on representatives and the passage from all closed inputs to the seven labels. A further check compared the table, the expanded meet law and the counting proof against Lean. The proof uses six complete developments only to check the seven specific witnesses. There is no search limit in the exhaustion proof.
@@ -75,3 +75,16 @@ The [proof checkpoint](https://github.com/mhenglein/TLCA-3-range-property-h/comm
 [verify_orders.py](scripts/verify_orders.py) checks the previous standalone source hash before adding the marked construction. All 131 axiom sets matched, including [30 additional checks](checks/orders.txt). Ordinary and fresh replay passed. The [receipt](output/orders.json) pins Lean 4.33.1 and records the input hashes. The standalone SHA-256 is `04fbb0dccb39e2539fcad5d5868ec37807a81de32eaa839a471592d61e22f323`. The minimum, spectrum and order theorems depend only on `propext`, `Classical.choice` and `Quot.sound`.
 
 These were internal AI reviews. The theorem concerns partial orders that can be realised. General antisymmetry on finite images is a separate question.
+
+## Journal manuscripts
+
+The [previous manuscript checkpoint](https://github.com/mhenglein/TLCA-3-range-property-h/tree/7a1f781f0989de1f074a843a4fe7854ab5bcc9f0/paper) preserves the working versions for comparison. The current papers retain both public PDF paths and the project credit. The [source package](paper/LaTeX.zip) contains both editable papers, their bibliography, the build script and instructions.
+
+- The companion keeps the two closed projections, the capture proof, the finite separation argument and the threshold construction for every positive size. The challenge may be open. The code representing it is closed. The quantifier over closed inputs applies to the entire equivalence.
+- The order paper moves the five-point diagram and minimum proof to [Theorems 1.2 and 1.3](paper/FinitePatterns.pdf#page=2). The proof of the order theorem is in [§5](paper/FinitePatterns.pdf#page=11). The three- and seven-point examples are separate proofs. The argument for the minimum uses neither example.
+- The proof of capture bounds the head spine by the weight found by the search. Reductions inside the arguments may change that weight. The order proof reflects both comparisons before applying antisymmetry of the specified finite partial order.
+- Both papers separate mathematical statements from the correspondence with Lean. The five-point diagram and all larger sizes use the proof checkpoint above. The two literal three-row matrices remain paper examples. Lean proves existence of suitable rows.
+
+An independent AI reader compared the two revisions with the previous manuscripts. The order proof now explains why the least-element argument applies to every closed program. The companion distinguishes the symmetric certificate for equality from the one-sided approximation used for monotonicity. These corrections affect the exposition. The Lean proofs were unchanged during typesetting.
+
+We checked the declaration links against pinned source lines, inspected every rendered page and reproduced both the standalone and modular verification records. The [build command](PUBLICATION.md) also runs from the extracted source package. The [permanent publication standard](AGENTS.md) covers future updates.

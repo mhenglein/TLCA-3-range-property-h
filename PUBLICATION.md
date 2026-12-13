@@ -1,10 +1,16 @@
 # Paper updates
 
-For every current TLCA 3 paper, keep the editable LaTeX and the matching compiled PDF together on the public default branch. Include any referenced local files and a reproducible build command. Link both files directly from the README.
+Follow the [permanent publication standard](AGENTS.md) for both papers and future companions. The public reading copies are [the verification](paper/TLCA3.pdf) and [the order paper](paper/FinitePatterns.pdf). Retain both paths.
 
-For each update, follow this checklist.
+1. Edit [TLCA3.tex](paper/TLCA3.tex), [FinitePatterns.tex](paper/FinitePatterns.tex) and the [shared bibliography](paper/references.bib) as needed. Both manuscripts draw their own figures. Include any new dependencies in the build script.
+2. Check the paper against the formal statements and the prior manuscript. Have an independent reader check mathematical fidelity and readability. Record the findings in [Review.md](Review.md).
+3. From a clean checkout run the following commands with Python 3.9 or newer, Lean 4.33.1 and Tectonic 0.17.0.
 
-- Identify which claims verify Andrew Polonsky’s prior results and which belong to a working extension. State the exact Lean coverage and remaining questions.
-- Build from a clean copy, check the log, inspect every page and verify the relevant Lean proofs and axiom reports.
-- Review the complete change. Exclude caches, private files and third-party documents.
-- Verify the public commit, source, PDF and README links after publication. Keep the publication task open until those checks pass.
+   ```sh
+   python3 scripts/verify_orders.py
+   python3 scripts/build_papers.py
+   ```
+
+   The paper command builds both PDFs sequentially and writes [LaTeX.zip](paper/LaTeX.zip). The first run may fetch TeX packages. Use `--only-cached` with a populated cache. The source package contains both manuscripts, the bibliography, the same build script and instructions. Unpack it into an empty directory and run the paper command there. Compare each rebuilt PDF byte for byte with the reading copy.
+4. Inspect the logs, render every page and resolve layout defects. Check internal citations, links to Lean declarations, section numbers, diagrams and README links. Repeat affected checks after any edits.
+5. Review the complete change. Exclude caches, credentials, private files and third-party documents. Publish only authorized changes. Verify the public commit, archive, PDFs, sources, README links and repository checks on the default branch.

@@ -2,7 +2,7 @@
 
 **Andrew Polonsky already solved this problem.** [TLCA Problem 3](https://tlca.di.unito.it/opltlca/opltlcasu10.html) asks whether a closed lambda term on all closed inputs must be constant or have infinitely many values. Equality is in ℋ, the least lambda theory equating all unsolvable terms. Polonsky proved that **every positive finite size occurs**. This project verifies his result in Lean 4. See [his thesis, §6.5](https://www.skolemmachines.org/related/a.pdf#page=109) and [his 2012 paper](https://doi.org/10.2178/jsl.7704080).
 
-**Five values suffice for a missing meet, and five is minimal.** The [working paper, pages 12–15](paper/FinitePatterns.pdf#page=12) and [Lean proof](extension/Five.lean) answer a separate question about order. A meet is the greatest common lower bound **among the outputs**. We compare ℋ-classes by the least preorder compatible with application and abstraction that contains ℋ and `Ω ≼ T` for every term.
+**Five values suffice for a missing meet, and five is minimal.** The [working paper, Theorems 1.2 and 1.3](paper/FinitePatterns.pdf#page=2) and [Lean proof](extension/Five.lean) answer a separate question about order. A meet is the greatest common lower bound **among the outputs**. We compare ℋ-classes by the least preorder compatible with application and abstraction that contains ℋ and `Ω ≼ T` for every term.
 
 The smallest example has exactly these five labels, ordered bit by bit with `0 < 1`.
 
@@ -32,6 +32,8 @@ Whether mutual comparison always implies ℋ-equality on finite images remains u
 | [Verifying Polonsky’s counterexample (PDF)](paper/TLCA3.pdf) | [LaTeX](paper/TLCA3.tex) | [Standalone verification](output/TLCA3.lean) |
 | [Which finite orders occur as ranges in ℋ? (PDF)](paper/FinitePatterns.pdf) | [LaTeX](paper/FinitePatterns.tex) | [Finite orders](extension/FiniteOrders.lean), [minimum and spectrum](extension/Five.lean) |
 
+[Download both papers as a standalone LaTeX package](https://raw.githubusercontent.com/mhenglein/TLCA-3-range-property-h/refs/heads/main/paper/LaTeX.zip). It includes the editable sources, all diagrams, [shared bibliography](paper/references.bib), build instructions and script.
+
 ## Reproduce
 
 Use [Lean 4.33.1](lean-toolchain) and Python 3.9 or later. No external Lean packages are required. Run from the repository root.
@@ -41,7 +43,9 @@ python3 scripts/verify_orders.py
 python3 scripts/build_papers.py
 ```
 
-The [proof checker](scripts/verify_orders.py) combines all proofs, checks the [expanded statements](checks/Five.lean) and 131 exact axiom sets, then runs ordinary and fresh kernel replay. It writes the standalone source to `.work/Orders.lean`. See the [receipt](output/orders.json). The [paper builder](scripts/build_papers.py) needs Tectonic 0.17.0. Add `--only-cached` for a populated offline cache.
+The [proof checker](scripts/verify_orders.py) combines all proofs, checks the [expanded statements](checks/Five.lean) and 131 exact axiom sets, then runs ordinary and fresh kernel replay. It writes the standalone source to `.work/Orders.lean`. See the [receipt](output/orders.json).
+
+To build just the papers, run `python3 scripts/build_papers.py` at the root of the checkout or extracted package. The [paper builder](scripts/build_papers.py) uses Tectonic 0.17.0. Add `--only-cached` for a populated offline cache.
 
 Earlier checks remain available for [Polonsky’s result](output/verified.json) (`scripts/verify.py`), [fixed rows](output/patterns.json) (`scripts/verify_patterns.py`), the [three-value example](output/counterexample.json) (`scripts/verify_counterexample.py`) and the [seven-value example](output/meets.json) (`scripts/verify_meets.py`).
 
