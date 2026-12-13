@@ -1,0 +1,642 @@
+{
+  "axioms": {
+    "RangeH.Code.enumProgram": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Code.enumeration_surj": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Code.passProg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Code.scanner": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Code.wire": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Doubleton.refutes": [
+      "propext"
+    ],
+    "RangeH.Frontier.Below.congr": [],
+    "RangeH.Frontier.Below.directed": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Frontier.Directed.below": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Frontier.M3.exactDiamond": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Frontier.M3.isMeet": [],
+    "RangeH.Frontier.M3.nondistributive": [],
+    "RangeH.Frontier.Realizes.antisymm": [],
+    "RangeH.Frontier.Table.hasMeet": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Frontier.beyondPairs": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Frontier.classify": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Frontier.coordinateImplication": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Frontier.everyFiniteLattice": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Frontier.exactIntersection": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Frontier.exactSample": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Frontier.familyJoin": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Frontier.finitePatterns": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Frontier.finiteSample": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Frontier.jointYes": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Frontier.leastOutput": [
+      "propext"
+    ],
+    "RangeH.Frontier.necessary": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Frontier.sampledLattices": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Frontier.strict": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Frontier.survives": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Frontier.testOrder": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Frontier.triples": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Frontier.vectorH": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Frontier.vectorOrder": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Guard.trace": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.H.join": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Machine.exhaustive": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Marked.probeNext": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Pointed.tagOrder": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Presents.exact": [],
+    "RangeH.Marks.Presents.failure": [],
+    "RangeH.Marks.aboveBottom": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.advanceRed": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.advanceTwice": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.atHead": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.compile": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.counterexamples": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.diagramGap": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.family": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.finiteOrders": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.five": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.imageOrder": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.intercept": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.markedSpan": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.meetSpectrum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.orderSpectrum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.packageMarked": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.packageProgram": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.probeBot": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.probeToken": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.quoteProbe": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.reflect": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.rejectShort": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.runProbe": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.stageProg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.waitProg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Meets.Seven.antisymmetric": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Meets.Seven.exact": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Meets.Seven.noInterpolation": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Meets.Seven.noJoins": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Meets.Seven.noMeets": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Meets.aligned": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Meets.common": [
+      "propext"
+    ],
+    "RangeH.Meets.construct": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Meets.exhaust": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Meets.forced": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Meets.headClash": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Meets.hit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Meets.incompatible": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Meets.longRuns": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Meets.lowerTests": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Meets.missing": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Meets.monoYes": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Meets.notUniversalMeets": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Meets.sevenCounterexample": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Meets.strictPrefix": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Meets.twoStrict": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Meets.valEq": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Meets.valOrder": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Meets.witnessReductions": [
+      "propext"
+    ],
+    "RangeH.Red.join": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Sol.found": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Spaced.Fork.antisymmetric": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Spaced.Fork.exactlyThree": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Spaced.Fork.meets": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Spaced.Fork.noUpper": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Spaced.Machine.complete": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Spaced.allBottom": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Spaced.compile": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Spaced.counterexample": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Spaced.exclusive": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Spaced.fork": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Spaced.intercept": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Spaced.meetSizeBound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Spaced.notUniversalLattice": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Spaced.sameArityTop": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Spaced.separated": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Spaced.sizeBound": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Spaced.tapes": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Spaced.valueEq": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Spaced.valueOrder": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Trail.distinct": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Trail.exhaustive": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Trail.monotone": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Trail.spectrum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Twin.copy": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Wiring.complete": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.capture": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.concreteTrail": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.correctTheory": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.endless": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.exactlyTwo": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.finiteSpectrum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.identityInfinite": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.noEmptyRange": [],
+    "RangeH.polonsky": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.problem3": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.red_iff_beta": [],
+    "RangeH.sol_iff_hnf": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.twoFromPrograms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.wadsworth": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.worked": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "fresh_replay": true,
+  "lean_commit": "819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
+  "replayed_module": "Orders",
+  "sha256": {
+    "checks/Counterexample.lean": "8ccb74067d297291bd6b829af9731555691fd2d85a4a74ae394ad81c199a331c",
+    "checks/Five.lean": "9c884c5e6bb65565a4eee275df562ab5f0ee1d7f67594934a426039914ebaf62",
+    "checks/Meets.lean": "20bab4fbd1845a0e92f09bf671df450c4f065924b6e2333fcdc23ede2f841069",
+    "checks/counterexample.txt": "d1ee089c1479ee1ea73103a3d3eeb3851a6f755b087ade1ca91e852df3bb8673",
+    "checks/expected.txt": "73bce9084d4009863762f06df63e40ff3302eb495055e17abffb2395281e7fc5",
+    "checks/meets.txt": "f5e77b530b35a84480261ec2c1dca7137ac529ae058ea61bdb87ad12615fdc2b",
+    "checks/orders.txt": "76b7f51ba612f8ad1f116b12048bc8c1305fc3705069a220e0da888b8a29799e",
+    "checks/patterns.txt": "e85a0116d13a98b9599cdc656295ad3950d29853bf7c4c42dd1fb8f54bd2f0b8",
+    "extension/FiniteOrders.lean": "c6b424991f8b62981e04dd4c761310e4754e6c9f38eff9f122bd7368742f0f06",
+    "extension/Five.lean": "77949a752174229e12a419a342b48c93049924a9a5c1fd3b579fed0f26e3d11c",
+    "extension/MarkArity.lean": "abbe687f8a19ac07eb0457960933d22d0981e4e84dad07426e62d58f37a05a4e",
+    "extension/MarkCapture.lean": "368c25e7e5718cdea8d6d9a656ed742b17a52bfa7c1cad3c5c9684501120fa07",
+    "extension/MarkCode.lean": "982b26498b43f487491f929170d456f84dc9fa5f2ea4ad0e040fc9da3720e3e5",
+    "extension/MarkDriver.lean": "192c618e6bb8560b5201367b6ee30736bfbf40ac4ed3a455edda1f63fac4eed1",
+    "extension/MarkFamily.lean": "7b20fa2447dafbaedb8e10efd57ab082473838104e77a3fffedf96deb362ebc9",
+    "extension/MarkOrder.lean": "000d5fb8e85f8adc40e368367788de83725abbbe411546b0d88fecaf83bf3a94",
+    "extension/MarkStep.lean": "14d17cc113479a6a304bb91e8b77b62afaef8cc055c9e744833fa45842072ca6",
+    "extension/MeetBound.lean": "a8a0419e5ab3d823d620ebcd99cb52c0f1bbdab88ff5b7ea0c554c3dde65db01",
+    "extension/MeetExample.lean": "5defdd55be7cfa646e61d37f01d80843206968b4e0b7a274aa9bb38f10fd51d5",
+    "extension/MeetShift.lean": "e781fd1e08ff8f13b9fad7c9636e03f92df93272f8c99ea8c2f67ea7c5c96eff",
+    "extension/NoLattice.lean": "2279a78e051a0c948159a1423defee9110c8a924cbe7204fec96cf5bddb46fcc",
+    "extension/NoMeets.lean": "0faa9f8605629d81b06e459f769e5b549e2a2d36fd1d62a69822e2f82992dde8",
+    "extension/OrderedRanges.lean": "e6defe4bfab82648760ab402b58a541a27ebad4b17377acc98baf18ebabb7cfb",
+    "extension/Spaced.lean": "4f12c2ab5cd9cebb4e99ae2936377815db5319f8e48615e01dd7759c6ff8d091",
+    "lean-toolchain": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71",
+    "output/TLCA3.lean": "88bc1cf2677c9ade16c087e070fffe00786f435b36ec612f128374220ad8cb04",
+    "output/meets.json": "72a4ef8d2e1b6d97c17f129b07836aa4cac4ebebf6a6a3e77324fef989fbb5ae",
+    "scripts/verify.py": "d881ad608bace21d3733059171b2fe2bbbdeb9dcfc2c3698f0c62f21a4a497ab",
+    "scripts/verify_orders.py": "773c132cae7e45adb8da236769b9148a92118dea0b0537edac3f56a6faa3f25c",
+    "scripts/verify_patterns.py": "b65440f53b30bbb00a0bcfda6aec6ba8586c3b86742b5063a4e4d8c308e7b1e6"
+  },
+  "standalone_sha256": "04fbb0dccb39e2539fcad5d5868ec37807a81de32eaa839a471592d61e22f323",
+  "status": "pass"
+}

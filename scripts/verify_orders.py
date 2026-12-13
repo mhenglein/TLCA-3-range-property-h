@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""Replay the marked construction, the finite-order theorem and the exact meet spectrum."""
+import hashlib
+import json
+import re
+import sys
+import tempfile
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+from verify import BANNED, COMMIT, REPORT, ROOT, require
+from verify_patterns import digest, run
+
+
+def check():
+    work = ROOT / ".work"
+    work.mkdir(exist_ok=True)
+    base = ROOT / "output/TLCA3.lean"
+    old = ROOT / "output/meets.json"
+    prior = json.loads(old.read_text())
+    require(prior["status"] == "pass" and prior["lean_commit"] == COMMIT and
+            prior["fresh_replay"], "Check the earlier proof first")
+    for f in [prior, json.loads((ROOT / "output/verified.json").read_text())]:
+        for name, sha in f["sha256"].items():
+            require(digest(ROOT / name) == sha, "Changed prior input " + name)
+    specs = [ROOT / "checks" / name for name in
+             ("expected.txt", "patterns.txt", "counterexample.txt", "meets.txt", "orders.txt")]
+    rows = [line.split() for f in specs for line in f.read_text().splitlines() if line.strip()]
+    expected = {r[0]: sorted(r[1:]) for r in rows}
+    require(len(rows) == len(expected) == 131 and
+            all(set(a) <= {"propext", "Classical.choice", "Quot.sound"} for a in expected.values()),
+            "Unexpected list of axiom sets")
+    earlier = ["extension/OrderedRanges", "extension/Spaced", "extension/NoLattice",
+               "checks/Counterexample", "extension/MeetShift", "extension/MeetExample",
+               "extension/NoMeets", "extension/MeetBound", "checks/Meets"]
+    added = ["extension/" + name for name in
+             ("MarkStep", "MarkArity", "MarkCapture", "MarkCode", "MarkDriver", "MarkOrder",
+              "MarkFamily", "FiniteOrders", "Five")] + ["checks/Five"]
+    files = [ROOT / (n + ".lean") for n in earlier + added]
+    inputs = [base, old, *specs, *files, ROOT / "scripts/verify.py",
+              ROOT / "scripts/verify_patterns.py", ROOT / "lean-toolchain", Path(__file__).resolve()]
+    hashes = {str(p.relative_to(ROOT)): digest(p) for p in inputs}
+    source = "section Polonsky\n" + base.read_text() + "\nend Polonsky\n"
+    included = {"RangeH"}
+    for i, path in enumerate(files):
+        if i == len(earlier):
+            require(hashlib.sha256(source.encode()).hexdigest() == prior["standalone_sha256"],
+                    "Earlier standalone source mismatch")
+        lines = path.read_text().splitlines(keepends=True)
+        while lines and lines[0].startswith("import "):
+            dep = lines.pop(0).removeprefix("import ").strip()
+            require(dep in included, "Unexpected dependency " + dep)
+        included.add(".".join(path.relative_to(ROOT).with_suffix("").parts))
+        source += "\nsection\n" + "".join(lines) + "\nend\n"
+    clean = re.sub(r"(?m)--[^\n]*", "", re.sub(r"/-.*?-/", "", source, flags=re.S))
+    require(not BANNED.search(clean) and not re.search(r"(?m)^\s*import\s", clean),
+            "Unexpected import or proof shortcut")
+    with tempfile.TemporaryDirectory(dir=work, prefix="orders-") as d:
+        cwd = Path(d)
+        require(run(cwd, "lean", "--githash").strip() == COMMIT, "Wrong Lean toolchain")
+        checker = Path(run(cwd, "lean", "--print-prefix").strip()) / "bin/leanchecker"
+        src = cwd / "Orders.lean"
+        src.write_text(source)
+        out = run(cwd, "lean", "-j2", "-o", "Orders.olean", src.name)
+        reports = REPORT.findall(out)
+        found = {name: sorted(a.strip() for a in deps.split(",") if a.strip())
+                 for name, deps in reports}
+        require(len(reports) == len(expected) and found == expected, "Axiom mismatch " +
+                str([n for n in set(found) | set(expected) if found.get(n) != expected.get(n)]))
+        print(len(found), "exact axiom sets matched", flush=True)
+        replay = run(cwd, checker, "--verbose", "Orders")
+        require("replaying Orders" in replay, "Missing module replay")
+        fresh = run(cwd, checker, "--fresh", "--verbose", "Orders")
+        require("replaying Orders with --fresh" in fresh, "Missing fresh replay")
+        result = {"status": "pass", "lean_commit": COMMIT, "replayed_module": "Orders",
+                  "fresh_replay": True, "standalone_sha256": digest(src), "sha256": hashes,
+                  "axioms": found}
+    for name, sha in hashes.items():
+        require(digest(ROOT / name) == sha, "Changed during replay " + name)
+    (work / "Orders.lean").write_text(source)
+    (ROOT / "output/orders.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+    print("Standalone proof and both replays passed.")
+
+
+if __name__ == "__main__":
+    check()

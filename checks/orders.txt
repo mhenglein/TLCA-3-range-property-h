@@ -1,0 +1,30 @@
+RangeH.Marks.markedSpan Quot.sound propext
+RangeH.Marks.advanceRed Quot.sound propext
+RangeH.Marks.advanceTwice Quot.sound propext
+RangeH.Marks.probeToken Classical.choice Quot.sound propext
+RangeH.Marks.probeBot Classical.choice Quot.sound propext
+RangeH.Marks.waitProg Classical.choice Quot.sound propext
+RangeH.Marks.stageProg Classical.choice Quot.sound propext
+RangeH.Marks.runProbe Classical.choice Quot.sound propext
+RangeH.Marks.quoteProbe Classical.choice Quot.sound propext
+RangeH.Marks.rejectShort Quot.sound propext
+RangeH.Marks.atHead Classical.choice Quot.sound propext
+RangeH.Marks.Marked.probeNext Quot.sound propext
+RangeH.Marks.intercept Classical.choice Quot.sound propext
+RangeH.Marks.compile Classical.choice Quot.sound propext
+RangeH.Marks.Machine.exhaustive Classical.choice Quot.sound propext
+RangeH.Marks.reflect Classical.choice Quot.sound propext
+RangeH.Marks.imageOrder Classical.choice Quot.sound propext
+RangeH.Marks.aboveBottom Classical.choice Quot.sound propext
+RangeH.Marks.packageProgram Quot.sound propext
+RangeH.Marks.packageMarked Classical.choice Quot.sound propext
+RangeH.Marks.family Classical.choice Quot.sound propext
+RangeH.Marks.Pointed.tagOrder Classical.choice Quot.sound propext
+RangeH.Marks.finiteOrders Classical.choice Quot.sound propext
+RangeH.Marks.Presents.exact
+RangeH.Marks.Presents.failure
+RangeH.Marks.diagramGap Classical.choice Quot.sound propext
+RangeH.Marks.counterexamples Classical.choice Quot.sound propext
+RangeH.Marks.five Classical.choice Quot.sound propext
+RangeH.Marks.meetSpectrum Classical.choice Quot.sound propext
+RangeH.Marks.orderSpectrum Classical.choice Quot.sound propext
