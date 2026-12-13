@@ -1,0 +1,31 @@
+RangeH.correctTheory propext Quot.sound
+RangeH.red_iff_beta
+RangeH.sol_iff_hnf propext Quot.sound
+RangeH.Red.join propext Quot.sound
+RangeH.Twin.copy propext Classical.choice Quot.sound
+RangeH.H.join propext Classical.choice Quot.sound
+RangeH.Guard.trace propext Classical.choice Quot.sound
+RangeH.capture propext Classical.choice Quot.sound
+RangeH.Sol.found propext Classical.choice Quot.sound
+RangeH.endless propext Quot.sound
+RangeH.Code.passProg propext Classical.choice Quot.sound
+RangeH.Code.scanner propext Classical.choice Quot.sound
+RangeH.Code.wire propext Classical.choice Quot.sound
+RangeH.Wiring.complete propext Classical.choice Quot.sound
+RangeH.Trail.exhaustive propext Classical.choice Quot.sound
+RangeH.Trail.distinct propext Classical.choice Quot.sound
+RangeH.Trail.monotone propext Classical.choice Quot.sound
+RangeH.twoFromPrograms propext Classical.choice Quot.sound
+RangeH.identityInfinite propext Classical.choice Quot.sound
+RangeH.noEmptyRange
+RangeH.Doubleton.refutes propext
+RangeH.Code.enumeration_surj propext Quot.sound
+RangeH.Code.enumProgram propext Classical.choice Quot.sound
+RangeH.polonsky propext Classical.choice Quot.sound
+RangeH.exactlyTwo propext Classical.choice Quot.sound
+RangeH.problem3 propext Classical.choice Quot.sound
+RangeH.concreteTrail propext Classical.choice Quot.sound
+RangeH.worked propext Classical.choice Quot.sound
+RangeH.Trail.spectrum propext Classical.choice Quot.sound
+RangeH.finiteSpectrum propext Classical.choice Quot.sound
+RangeH.wadsworth propext Classical.choice Quot.sound

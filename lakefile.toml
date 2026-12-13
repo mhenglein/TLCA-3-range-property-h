@@ -1,0 +1,6 @@
+name = "rangeH"
+version = "0.1.0"
+defaultTargets = ["RangeH"]
+
+[[lean_lib]]
+name = "RangeH"

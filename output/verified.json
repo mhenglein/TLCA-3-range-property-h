@@ -1,0 +1,212 @@
+{
+  "axioms": {
+    "RangeH.Code.enumProgram": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Code.enumeration_surj": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Code.passProg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Code.scanner": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Code.wire": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Doubleton.refutes": [
+      "propext"
+    ],
+    "RangeH.Guard.trace": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.H.join": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Red.join": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Sol.found": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Trail.distinct": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Trail.exhaustive": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Trail.monotone": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Trail.spectrum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Twin.copy": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Wiring.complete": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.capture": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.concreteTrail": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.correctTheory": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.endless": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.exactlyTwo": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.finiteSpectrum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.identityInfinite": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.noEmptyRange": [],
+    "RangeH.polonsky": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.problem3": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.red_iff_beta": [],
+    "RangeH.sol_iff_hnf": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.twoFromPrograms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.wadsworth": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.worked": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "commit": "819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
+  "contracts": "pass",
+  "dependencies": [],
+  "fresh_replay": "RangeH",
+  "lean": "4.33.1",
+  "replayed": [
+    "RangeH",
+    "RangeH.Beta",
+    "RangeH.Capture",
+    "RangeH.Control",
+    "RangeH.Data",
+    "RangeH.Delay",
+    "RangeH.Development",
+    "RangeH.Doubleton",
+    "RangeH.Example",
+    "RangeH.Generic",
+    "RangeH.Guard",
+    "RangeH.Head",
+    "RangeH.Listing",
+    "RangeH.Path",
+    "RangeH.Programs",
+    "RangeH.Recursion",
+    "RangeH.Runtime",
+    "RangeH.Search",
+    "RangeH.Solvability",
+    "RangeH.Spectrum",
+    "RangeH.Statement",
+    "RangeH.Syntax",
+    "RangeH.Theory",
+    "RangeH.Watch",
+    "RangeH.Wiring"
+  ],
+  "sha256": {
+    "RangeH.lean": "9474bb0f1cc8f87af728cbe064dfb31d4f604a5e58d48746c0a924ca2bdfe2fd",
+    "RangeH/Beta.lean": "fe3197d316cb1b98917ffe31b238411e4009b3ba46847929ac2dae79296a26ee",
+    "RangeH/Capture.lean": "68aaa5ec20243d2de26819498d3b76d6ee23d2756d519368f1db2dfc979b2230",
+    "RangeH/Control.lean": "2306d990690e7f86847109e54b506f28735981fefbca434d4f2aee46981c672c",
+    "RangeH/Data.lean": "9a0e72e73ab5db7d5ee3cc52f3904844b4f424c600b7787b8b110217ca917921",
+    "RangeH/Delay.lean": "a7bdca82288cc9d321c6f3c953eba24e735d331746c233fc6ac404885e4b19e0",
+    "RangeH/Development.lean": "13d4a8b7512adab47bd3efde7a1ac6ad4d21162d7be423788a029cc9e03c04ed",
+    "RangeH/Doubleton.lean": "6e9e8aefd0c7f84ebd9a66eae7dadea8a41d080aac073bca6492eacdecabdd16",
+    "RangeH/Example.lean": "bfa5ea650263d7221fbd4e855ec1487cbac00b3f89fa783221ccbd8e4ff3072c",
+    "RangeH/Generic.lean": "8fc6310642db3b04c0b0074f17e7265fd0d068451c3e5095126fbc2136d7ede2",
+    "RangeH/Guard.lean": "26504b91d2af488b176003ea82468990727eb306f480a1fb6d9186d18a6633f2",
+    "RangeH/Head.lean": "c14a2e86a294ba7387290e8341f0878c7730a5f074d1c4748c28bf3051f8bfb8",
+    "RangeH/Listing.lean": "6e8a6f293c06a3b3da7d487faac343fca00b874d6ad11419450a7809c32525b5",
+    "RangeH/Path.lean": "2d86db28fc23e85379a8919ea78e0a8a94de120582971e939210875d6381004a",
+    "RangeH/Programs.lean": "c75c36fa08527f5dcace1ca314d7fd57e36c1899f6eb3b1ac9206eef4a6aad5c",
+    "RangeH/Recursion.lean": "b6d4c915a08218bf997aaef03b12967d218c28a8e7ae0ff408f3c981c7b27fcc",
+    "RangeH/Runtime.lean": "b05ab28ac6311297837190c1a0ea5e5d471788ccf109b63f5e1fc28d322f5d2f",
+    "RangeH/Search.lean": "9f9676a545c295b84693cffbfa2f35780288f0dc552307cbfed04192c96dc75b",
+    "RangeH/Solvability.lean": "6d9faa0ade24eddf8ad7748ea0bc1e5ae775aaadbcdb8550523572827c7b39a0",
+    "RangeH/Spectrum.lean": "ee0e1fe86bda3bbafdcb98d1bced250b43a32a7ce5eb0b9448278e3044ec7ebe",
+    "RangeH/Statement.lean": "2fcf1a2a3db39aea40ab4532a7ce0e2ec7f7019efe2ccaf3c43802d8c57d17fe",
+    "RangeH/Syntax.lean": "bc7e608771c32f519c3b7b523b212d529506d1f105ba0130880d15fced83ff6d",
+    "RangeH/Theory.lean": "f63de047e85c250642b34cc716bbe087ac6bacb194df3e6cb1ce531d5a38f30e",
+    "RangeH/Watch.lean": "8614e6fef4dc9d52cc796745b3715d7b205c3e140e58bb18369fee0d1531df73",
+    "RangeH/Wiring.lean": "620e9722e24eb29da89eb2ca3d7a1c1f8ed5ea0b9c7f7ea77fe0be40d8eaed39",
+    "checks/Contracts.lean": "82d1528677cb3144888c9e6754cec4d1a59ad84928a03661c58fc9bbc7c4d953",
+    "checks/expected.txt": "73bce9084d4009863762f06df63e40ff3302eb495055e17abffb2395281e7fc5",
+    "lake-manifest.json": "2efd245ac7b22c7409e391dfe9d99b74d076402d07eacad32699b5d736a0f50a",
+    "lakefile.toml": "f499b0ad157bb9743e687f8be7621957308b4e840b0274e1b9680eed55f5c479",
+    "lean-toolchain": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71",
+    "scripts/verify.py": "d881ad608bace21d3733059171b2fe2bbbdeb9dcfc2c3698f0c62f21a4a497ab"
+  },
+  "source_only_rebuild": true,
+  "standalone_sha256": "88bc1cf2677c9ade16c087e070fffe00786f435b36ec612f128374220ad8cb04",
+  "status": "pass"
+}
