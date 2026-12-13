@@ -4,7 +4,7 @@
 
 ## Mathematical review
 
-The reviewer compared the [proof](Proof.md), Polonsky's thesis and the formal argument. The review found no blocking gap in capture, finite reduction modulo unsolvables, guarded-tree separation, path exhaustion or the representation of the search.
+The reviewer compared the [original exposition](https://github.com/mhenglein/TLCA-3-range-property-h/blob/9c3b5644f50634420b5b8880ad0e26691b51eae9/Proof.md), Polonsky's thesis and the formal argument. The review found no blocking gap in capture, finite reduction modulo unsolvables, guarded-tree separation, path exhaustion or the representation of the search.
 
 The review led to five clarifications.
 
@@ -39,3 +39,15 @@ Independent internal AI reviews examined the mathematical and Lean arguments. Th
 - A finite list and a partial order with least element and binary joins present the lattice. `Table.hasMeet` proves that binary meets exist. The first construction keeps the coordinate indexed by the least element fixed at 1. A second proof, `sampledLattices`, removes it and proves beta reduction to exactly the displayed tuple. The singleton case uses the empty tuple.
 - `exactSample` links the labels to actual tuple terms. `triples` checks that three positions suffice to separate joint behaviour from pairwise implications. The two small matrices and their counts in the paper are worked examples. The formal proofs use general constructions.
 - No claim of external peer review or mathematical priority is made.
+
+## The unrestricted lattice question
+
+The [new statement checks](checks/Counterexample.lean) use the original `RangeH.H`, `ExactRange` and `RangeH.Frontier.Below`. They expose the three closed outputs, their exact order, the absence of a common upper bound in the image and the actual lambda program. A second check exposes the classifier’s two distinct values and exclusion property. The final check expands the universal claim with closed inputs, antisymmetry modulo ℋ and the universal properties of joins and meets.
+
+- An independent mathematical review checked the head-variable argument and the residual count in the two-block test. It identified the need to update the stored syntax and the executed actions together and to justify completeness and strict comparison again. [Spaced.lean](extension/Spaced.lean) implements both updates. The quiet action repeats the block with one bottom argument twice. This is the same probe used on success with parameter zero.
+- An independent Lean review traced the compiled program, divergence, the offset invariant, the three-value enumeration and the use of projection. It checked the common-arity result and the expanded statements. It found no substantive logical gap. The lower bound of three concerns absence of a common upper bound. It makes no assertion about alternative ways a preorder might fail to be a lattice.
+- The [combined checker](scripts/verify_counterexample.py) compiles a fresh standalone source, checks [31 original](checks/expected.txt), [27 fixed-row](checks/patterns.txt) and [18 additional](checks/counterexample.txt) exact dependency sets and runs both forms of kernel replay. The [receipt](output/counterexample.json) records the Lean commit, source hashes and each axiom set. The main disproof uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+These were internal AI reviews. The verification proves existence of the object program by construction. It does not print its expanded syntax. No extension to a different order or lambda theory is claimed.
+
+The [proof checkpoint](https://github.com/mhenglein/TLCA-3-range-property-h/commit/055ab700c9394caf8d4879c532dc6f65113237c5) includes the 76-declaration receipt. The combined source has SHA-256 `824b6b83e7fe394f47715a7c20710fec3ea86a9bd24d7f64526a9b02bc8cdb91`. The 13 December review found only `main` and no open issues or pull requests. The working paper retains its existing PDF path. The former Markdown exposition now serves as a short program guide.

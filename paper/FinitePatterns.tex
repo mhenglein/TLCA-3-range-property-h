@@ -5,7 +5,7 @@
 \definecolor{ink}{HTML}{154E65}
 \definecolor{muted}{HTML}{455A63}
 \hypersetup{colorlinks=true,allcolors=ink,pdfauthor={TLCA 3 verification project},
-  pdftitle={Finite patterns from Polonsky's two-valued term},pdfsubject={Untyped lambda calculus and Lean 4}}
+  pdftitle={Finite patterns and a three-element range without a join},pdfsubject={Untyped lambda calculus and Lean 4}}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt plus 1pt minus 1pt}
 \setlength{\emergencystretch}{1em}
@@ -35,9 +35,9 @@
 \begin{document}
 \thispagestyle{plain}
 \kicker{TLCA PROBLEM 3 \enspace / \enspace WORKING PAPER}
-\bigtitle{Finite patterns from Polonsky's\\[3pt]two-valued term}
+\bigtitle{Finite patterns and a three-element\\[3pt]range without a join}
 
-\textbf{Status.} Andrew Polonsky solved TLCA Problem 3 and established every positive finite range size \cite{thesis,jsl}. We study simultaneous uses of a verified version of his term. The results below have Lean proofs. Their novelty remains unconfirmed. This working paper does not claim to classify arbitrary finite-range lambda terms.
+\textbf{Status.} Andrew Polonsky solved TLCA Problem 3 and established every positive finite range size \cite{thesis,jsl}. We study the order of the outputs. Tests on fixed rows give precisely the finite nonempty lattices. For general finite ranges the lattice condition fails. Lean checks both results. Priority is unconfirmed.
 
 \section{Which answers can occur together?}
 Let $\HH$ be the least beta theory equating all unsolvable terms. Write $I=\lambda x.x$ and $\Omega=(\lambda x.xx)(\lambda x.xx)$. Fix the term $\Xi$ from the accompanying verification \cite{base}. It has two values on closed inputs. Write 1 for the $\HH$-class of $\Xi I$ and 0 for that of $\Xi\Omega$. These labels are mathematical notation. A program need not inspect them.
@@ -63,8 +63,8 @@ Let $\preceq$ be the least preorder containing $\HH$ and $\Omega\preceq T$ for e
 
 Present a finite lattice by a list covering its elements, its partial order, a least element and binary joins. This is an existence theorem using classical choices. We assume no global antisymmetry of $\preceq$.
 
-\lead{Why keep the labels?}
-Counting outputs loses information. The same collection of pairwise implications can support different sets of joint outcomes. The next example shows the difference with just three positions.
+\lead{Beyond fixed rows.}
+Theorem~\ref{thm:fork} gives a closed $F$ with three outputs ordered as $00$ below $10$ and $01$. The latter two have no common upper bound in the range. The construction starts on page~\pageref{sec:fork}.
 
 \clearpage
 \section{Three tests, five answers or eight}
@@ -200,10 +200,147 @@ If the implication between positive positions fails, Lemma~\ref{lem:sample} give
 
 The two triples on page two have the same within-list implications, namely equality of indices. Nevertheless their joint patterns differ. The formal result \file{beyondPairs} constructs both the family consisting of the empty set, singletons and the full set, and the full power set. The theorem \file{triples} checks an explicit separating pattern for three positions.
 
-\lead{Scope and reproduction.}
-The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/67a3b9cd1fc660b31d3c47c6369f5671c78c0a06/extension/OrderedRanges.lean}{pinned proof} uses a finite list covering the index type. \file{exactSample} compiles the actual tuple as a closed term. \file{Table.hasMeet} derives meets from a finite join presentation with bottom. \file{Realizes.antisymm} applies only to the represented range. General finite ranges are outside the classification.
+\lead{A common number of arguments guarantees a top.}
+Theorem~\ref{thm:order} uses one argument at each position. Part of its conclusion extends to any fixed number of arguments, even when each position uses a different classifier.
 
-Run \file{python3 scripts/verify\_patterns.py} with Lean 4.33.1. The script compiles an import-free combined proof, checks 58 exact axiom sets and performs ordinary and fresh kernel replay. The main theorems use \file{propext}, \file{Classical.choice} and \file{Quot.sound}. Codex developed the proofs and checks. Separate AI reviewers examined the central arguments. There has been no external peer review.
+\begin{theorem}[Equal arities]\label{thm:arity}
+Let $P_i$ be closed terms such that $P_i I$ and $P_i\Omega$ are distinct and exhaust the values of $P_i$ on closed inputs. At each of finitely many positions choose a list of $k$ closed arguments, possibly different at different positions. For
+\[
+        G X=\big\langle P_i(X R_{i,1}\cdots R_{i,k})\big\rangle_i
+\]
+the range has a greatest element.
+\end{theorem}
+\begin{proof}
+Put $D_0=I$ and $D_{n+1}=\lambda u.D_n$ for a fresh $u$. At every position, $D_k$ discards precisely the supplied arguments and returns $I$. The other possible answer satisfies $P_i\Omega\preceq P_i I$ by compatibility. Pairing the comparisons gives $G X\preceq G D_k$ for every closed $X$. This includes $k=0$.
+\end{proof}
+
+This argument identifies a constraint on a possible counterexample. Changing the classifiers alone cannot remove the top in such a tuple. In the next section one position supplies zero arguments and the other supplies one. The change suffices even with a single classifier.
+
+\leanline{\file{RangeH.Spaced.sameArityTop} gives a closed program for $G$, proves its beta reduction to the displayed tuple, and identifies the input attaining the top.}
+
+\clearpage
+\section{When the lattice conclusion fails}\label{sec:fork}
+Write $\mathcal R(F)=\{[FX]_{\HH}:X\text{ closed}\}$. Throughout, upper bounds and lower bounds must be members of this image. A term in the ambient calculus need not be an output of $F$.
+
+\begin{theorem}[Three values without a join]\label{thm:fork}
+There is a closed term $F$ for which $\mathcal R(F)$ has exactly three elements. Under $\preceq$ they form a partial order with binary meets. Two elements have no common upper bound. Three is the smallest size at which this obstruction can occur.
+\end{theorem}
+
+The key is a two-valued term $P$ with an extra property. Label $P I$ by 1 and $P\Omega$ by 0. For all closed $X$ we will have
+\begin{equation}\label{eq:exclusive}
+        P X\eqh P I \quad\Longrightarrow\quad
+        P(X\Omega)\eqh P\Omega .
+\end{equation}
+Sections~\ref{sec:spaced} and~\ref{sec:shift} construct $P$ and prove this implication. Define the closed term
+\[
+       F=\lambda x.\pr{P x}{P(x\Omega)} .
+\]
+Let $D_0=I$ and $D_{n+1}=\lambda u.D_n$ for a fresh $u$. Three inputs suffice to read the whole answer.
+
+\begin{center}
+\begin{minipage}[c]{.62\linewidth}
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Input $X$ & $PX$ & $P(X\Omega)$ & $FX$\\
+\midrule
+$\Omega$ & 0 & 0 & $00$\\
+$I$ & 1 & 0 & $10$\\
+$D_1=\lambda u.I$ & 0 & 1 & $01$\\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfil
+\begin{minipage}[c]{.33\linewidth}
+\centering
+{\large\setlength{\arraycolsep}{2pt}
+$\begin{array}{ccccc}
+10&&&&01\\[2pt]
+&\color{ink}\diagdown&&\color{ink}\diagup&\\[2pt]
+&&00&&
+\end{array}$}
+\end{minipage}
+\end{center}
+
+Indeed $\Omega\Omega$ is unsolvable, $I\Omega\red\Omega$ and $D_1\Omega\red I$. The last fact and~\eqref{eq:exclusive} force $P D_1$ to be 0. The same implication rules out $11$ for every closed input.
+
+The inequalities $P\Omega\preceq P I$ and $P I\npreceq P\Omega$ follow from Section~\ref{sec:order} for the modified construction. Pair projections and compatibility now give exactly the displayed order. In particular mutual comparison implies equality in $\HH$. The meet of two distinct outputs is $00$. Any upper bound of $10$ and $01$ inside the image would have to be $11$.
+
+Finally, $G\Omega\preceq GX$ for every $G$ and $X$. Two outputs without a common upper bound must be distinct from each other and from this least output. This proves the size bound without assuming global antisymmetry.
+
+\leanline{\file{valueOrder}, \file{Fork.meets}, \file{Fork.noUpper}, \file{sizeBound} and \file{notUniversalLattice}.}
+
+\clearpage
+\section{A two-valued term with separated arguments}\label{sec:spaced}
+We change the arguments on the live path of Polonsky's construction as verified in \cite{base}. Between consecutive constant functions we always supply at least one $\Omega$. Repeating the same block twice lets us impose that spacing without losing the two-value guarantee.
+
+For $n\geq 1$ and $k\geq 0$ define
+\[
+ A_n(Y)=Y\,D_n\,\Omega^{[n]},\qquad
+ B'_k(Y)=A_{k+1}\bigl(A_{k+1}(Y)\bigr).
+\]
+Here $\Omega^{[n]}$ denotes $n$ successive arguments. Each $A_n$ preserves $I$ and $\Omega$ modulo $\HH$. For $1\leq r\leq n$, $A_n(D_r)\eqh\Omega$. Indeed $D_r$ ignores $D_n$ and $r-1$ copies of $\Omega$, so at least one more $\Omega$ reaches $I$.
+
+\begin{lemma}[Capture in two blocks]
+If a closed term $Y$ reduces to a head normal form of size $k$, then $B'_k(Y)$ equals $I$ or $\Omega$ modulo $\HH$.
+\end{lemma}
+\begin{proof}
+Write the head form as $\lambda x_1\ldots x_\ell.x_i Q_1\ldots Q_m$. Count variables, applications and abstractions. With $n=k+1$ we have $1\leq\ell\leq n$ and $m<n$. In the first block, $i>1$ puts $\Omega$ at the head. For $i=1$, the selected $D_n$ receives $m$ old arguments and $n-\ell+1$ more copies of $\Omega$. When $m\geq\ell$, the result is unsolvable. Otherwise it is $D_{\ell-1-m}$ up to beta conversion. The second block takes $D_0$ to $I$ and every remaining $D_r$ with $r>0$ to $\Omega$.
+\end{proof}
+
+\lead{Realizing the changed program.}
+Keep the guarded pair generator, enumeration $L_j$, complete development $d$ and watch list $W$ of \cite{base}. At configuration $(j,T,W)$ the challenge is $C=(\lambda x.T)L_j$. Initially $T=x$. A detected head form in $W$ erases both payloads. Otherwise use these updates on the two branches.
+
+\begin{itemize}
+\item On the left apply $B'_0$ and continue at $(j+1,B'_0(T),C::d(W))$.
+\item On the right search for a head form of $C$. If found with size $k$, apply $B'_k$ and continue at $(j+1,B'_k(T),d(W))$. A divergent search erases the payload modulo $\HH$.
+\end{itemize}
+
+Here $d$ acts pointwise on the old list. Both the quoted syntax $T$ and the actual input undergo the same update. To force the search, let $z$ be its original result, a pair of the numeral for $k$ and the old action. Write $\pi_0,\pi_1$ for projections and $Q$ for the compiled map from numerals to the new actions. Use $((\pi_1 z)\,I)\,(Q(\pi_0 z))$ as the right action. On success the old action sends $I$ to $I$. On failure the entire action is unsolvable.
+
+\leanline{\file{intercept}, \file{quoteProbe}, \file{makeAction} and \file{compile} check capture and both uses of the probe.}
+
+\clearpage
+\section{Why the two tests cannot both pass}\label{sec:shift}
+The program builds both branches. In the proof follow the right branch when $C$ is solvable and the left otherwise. This path depends only on the configurations. A wrong prediction of divergence puts a solvable challenge on the watch list. After finitely many passes that branch erases its input. Induction on the required number of passes gives equality of its subtrees for any two payloads. A wrong prediction of convergence forces a divergent search and hence equal payloads immediately.
+
+At the index $j$ of a closed input $X=L_j$, the challenge equals the current payload modulo $\HH$. If it is unsolvable, that payload already agrees with $\Omega$. Otherwise the next probe captures it. Equality at any stage lifts back to the root using independence of the other branch. This proves exhaustion. The finite descent of Section~\ref{sec:order} still proves strictness because the driver is unchanged and each live action preserves both labels. Call this classifier $P$. Lemma~\ref{lem:survival} applies to $P$.
+
+\lead{The one-argument shift.}
+Concatenate the argument lists of the live actions to obtain $s_1,s_2,\ldots$ and set $s_0=\Omega$. Every list is two copies of $D_n,\Omega,\ldots,\Omega$ with $n\geq1$ bottom arguments. Thus for every $i\geq1$ at least one of $s_{i-1},s_i$ is $\Omega$.
+
+Suppose both $X$ and $X\Omega$ give label 1. Then $X$ is solvable by survival at stage zero. As $X$ is closed, it reduces to
+\[
+          \lambda x_1\ldots x_\ell.x_i\,Q_1\ldots Q_m,\qquad 1\leq i\leq\ell .
+\]
+Take enough whole stages to supply at least $\ell$ arguments. Starting from $X$, the selected argument is $s_i$. Starting from $X\Omega$, it is $s_{i-1}$. One evaluation therefore has an unsolvable head. The remaining arguments cannot restore solvability. This contradicts survival and proves~\eqref{eq:exclusive}, completing Theorem~\ref{thm:fork}.
+
+\lead{The invariant in Lean.}
+After $j$ stages let $a$ and $b$ be the two instantiated syntax terms. The shifted term ends in $\Omega$, so write $b=b'\Omega$. For some $m\geq j$ the proof maintains
+\[
+                     J(a,b',X\,\Omega^{[m]}).
+\]
+At stage zero take $a=b'=X$ and $m=0$. Each new block aligns a $D_n$ with $\Omega$, then $\Omega$ with $D_n$, and then only bottoms. The rules for $J$ in Section~\ref{sec:rows} allow bottom in every third position. If both sides survive, the third term is solvable for unbounded $m$. Once $m$ reaches the size of a head form of $X$, substituting bottoms for its binders makes that impossible.
+
+\leanline{\file{Machine.complete}, \file{allBottom}, \file{Offset.next}, \file{tapes}, \file{exclusive} and \file{counterexample}.}
+
+\clearpage
+\section{Scope and verification}
+The original range problem asks about cardinality. Polonsky settled it, including the existence of ranges of all positive finite sizes \cite{thesis,jsl}. The present order question distinguishes two ranges of size three. The threshold example in \cite{base} is a chain $00\prec 01\prec 11$. Theorem~\ref{thm:fork} gives $00$ below the incomparable values $10,01$. In the latter example the ambient pair with label $11$ is an upper bound, but no output has that label.
+
+\lead{What remains open here.}
+The proof gives no classification of all finite images under $\preceq$. The example has all binary meets. Whether every finite image has internal meets, and whether mutual comparison always implies $\HH$-equality on such images, are separate questions. We make no priority claim for these questions or for the results of this working paper.
+
+\lead{Formal statements.}
+The \href{https://github.com/mhenglein/TLCA-3-range-property-h/tree/055ab700c9394caf8d4879c532dc6f65113237c5/extension}{pinned Lean sources} use the closed-input convention throughout. The proof of Theorem~\ref{thm:order} presents each finite lattice by a list, a partial order, a least element and binary joins. \file{Table.hasMeet} derives the meets. \file{exactSample} and \file{sampledLattices} certify the closed tuple programs.
+
+For Theorem~\ref{thm:fork}, \file{Spaced.lean} builds the classifier and \file{NoLattice.lean} proves the order statement. \file{ExactRange} requires pairwise distinct, attained classes covering all closed inputs. Comparisons descend to those classes because $\preceq$ contains $\HH$. A join must be an output whose upper bounds in the image are exactly the common upper bounds of the two outputs. The definition of a meet is dual.
+
+\lead{Reproduction.}
+Use Lean 4.33.1 with no external packages. From the repository root run
+\begin{center}
+\file{python3 scripts/verify\_counterexample.py}
+\end{center}
+The script builds one import-free proof, checks 76 exact axiom sets and runs ordinary and fresh kernel replay. The main results use \file{propext}, \file{Classical.choice} and \file{Quot.sound}. Codex developed the proofs and checks. Separate AI reviewers examined the mathematics and the Lean argument. There has been no external peer review.
 
 \begingroup\small
 \begin{thebibliography}{9}

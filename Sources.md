@@ -1,6 +1,6 @@
 # Source and claim record
 
-Checked on 13 December 2026. This project verifies Andrew Polonsky's solution to TLCA Problem 3 in Lean 4. It makes no claim to a new theorem or to the first formalization.
+Checked on 13 December 2026. This project verifies Andrew Polonsky's solution to TLCA Problem 3 in Lean 4. The original result is due to Polonsky. Priority for the separate order results and for the formalization is unconfirmed.
 
 ## Primary sources
 
@@ -35,5 +35,18 @@ The [working paper](paper/FinitePatterns.pdf) asks which joint outcomes occur fo
 
 - The stability argument is a direct proof for head convergence on compatible rows. Gérard Berry established classical stability results. See [Barendregt, §14.4, Theorems 14.4.8 and 14.4.10](https://pages.jh.edu/rrynasi1/FoundationsOFMath/Literature/LambdaCalculus/Barendregt1984TheLambdaCalculus.ItsSyntax%2BSemantics.RevisedEdition.pdf#page=200). [Sieber’s work on logical relations](https://www.cambridge.org/core/books/abs/applications-of-categories-in-computer-science/reasoning-about-sequential-functions-via-logical-relations/30985C5B8FF520E2808B3C9474C6087F) provides related background for typed PCF.
 - The representation of finite lattices by closed sets is standard. See [Ganter, Rudolph and Stumme, *Explaining Data with Formal Concept Analysis*](https://iccl.inf.tu-dresden.de/w/images/4/49/IntroFCA-RW2019.pdf#page=28). The working result connects a particular family of lambda terms to these systems. It also proves strict comparison of the two output classes under a specified syntactic preorder.
-- [Polonsky’s thesis, §6.6](https://www.skolemmachines.org/related/a.pdf#page=115) studies a general structural question conditional on the Scope Lemma. The proof here does not assume that conjecture. It leaves the structure of arbitrary finite ranges unsettled.
+- [Polonsky’s thesis, §6.6](https://www.skolemmachines.org/related/a.pdf#page=115) studies a general structural question conditional on the Scope Lemma. The proof here does not assume that conjecture. It classifies fixed rows. The counterexample below rules out a universal lattice restriction.
 - A bounded search on Polonsky, ordered finite ranges, stability, solvability, test patterns and closure systems found no direct statement of this classification. That search does not establish priority. The full journal paper and the detailed treatment in [*A Lambda Calculus Satellite*, §10.1](https://www.irif.fr/~gmanzone/papers/toc.pdf#page=5) remain important comparisons before making a novelty claim.
+
+## Does the lattice restriction extend to all finite ranges?
+
+The [working paper, §§6–10](paper/FinitePatterns.pdf#page=6) and [Lean proof](extension/NoLattice.lean) answer **no** for the least compatible preorder containing ℋ and Ω below every term. This question concerns the order on output classes, beyond the size question in TLCA 3. The counterexample uses a variation of Polonsky’s classifier. We use the thesis for the original construction, including the method of monitoring wrong predictions. The separation argument uses the finite certificates from the project’s independent reconstruction.
+
+Before formalizing this extension we checked the original statement, Polonsky’s construction and remarks on larger ranges, and the sources above. We also checked the following related work.
+
+- [Peter Selinger, *Order-Incompleteness and Finite Lambda Reduction Models*](https://www.mathstat.dal.ca/~selinger/papers/cmaa.pdf) studies restrictions on partially ordered models complete for β or βη. Here the theory is ℋ and we prove antisymmetry only on specific images.
+- [Giulio Manzonetto, Andrew Polonsky, Alexis Saurin and Jakob Grue Simonsen, *The Fixed Point Property and a Technique to Harness Double Fixed Point Combinators*](https://www.irif.fr/~gmanzone/papers/ManzonettoPSS18.pdf) treat the number of fixed points, including failure of the fixed point property in sensible theories. The present question concerns all outputs of a closed program. It does not require them to be fixed points.
+
+A bounded search for ordered finite ranges, upper bounds, lattices, solvability and related work after 2023 found no direct statement of this order obstruction. GitHub searches in Lean for `Polonsky unsolvable`, `sampledLattices` and `RangeProperty lattice lambda` found this project and an unrelated reference to Polonsky’s work on extensionality. No matching proof was identified to replay. The search has indexing and access limits, including the journal and book limitations above. Priority is unconfirmed.
+
+The proof uses two different numbers of arguments. Providing the same number at every position always permits the all-positive output, even for different classifiers with the required two-value law. The counterexample has all meets and its order is antisymmetric on output classes. The argument does not decide whether those properties hold on every finite image.
