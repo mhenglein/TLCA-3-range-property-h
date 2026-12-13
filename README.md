@@ -63,10 +63,10 @@ The proof exhibits closed object-language programs through existence theorems. I
 
 Fix a finite list of closed rows `Rᵢ`. For each closed input `X`, record which tests `Ξ (X Rᵢ)` equal `Ξ I` in ℋ. As the rows vary, the possible families of positive sets are exactly those containing the empty and full sets and closed under intersection. Three tests can give **five or eight** joint answers while every pair allows the same four answers.
 
-The [Lean extension](extension/OrderedRanges.lean) also realizes every nonempty finite lattice as a range. It uses the least compatible preorder containing ℋ and `Ω ≼ T` for every term `T`. The classification concerns the displayed tests. Whether arbitrary finite-range terms satisfy the same restriction remains outside the result. Novelty is unconfirmed.
+The [Lean extension](extension/OrderedRanges.lean) also realizes every nonempty finite lattice given by a list, a partial order, a least element and binary joins. The theorem `sampledLattices` uses exactly the displayed tests on the nonbottom positions. It uses the least compatible preorder containing ℋ and `Ω ≼ T` for every term `T`. The classification concerns the displayed tests. Whether arbitrary finite-range terms satisfy the same restriction remains outside the result. Novelty is unconfirmed.
 
 ```sh
 python3 scripts/verify_patterns.py
 ```
 
-The [extension checker](scripts/verify_patterns.py) joins the pinned standalone proof and the extension in a clean directory. It compares [31 base](checks/expected.txt) and [26 extension](checks/patterns.txt) axiom sets and runs both kernel replays. See the [combined receipt](output/patterns.json) and [research scope](Sources.md#working-extension).
+The [extension checker](scripts/verify_patterns.py) joins the pinned standalone proof and the extension in a clean directory. It compares [31 base](checks/expected.txt) and [27 extension](checks/patterns.txt) axiom sets and runs both kernel replays. See the [combined receipt](output/patterns.json) and [research scope](Sources.md#working-extension).

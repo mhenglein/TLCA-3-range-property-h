@@ -58,10 +58,10 @@ For one fixed $\Xi$ and every finite $D$, a family $\mathcal A\subseteq 2^D$ equ
 \end{theorem}
 
 \begin{theorem}[Ordered ranges]\label{thm:order}
-Let $\preceq$ be the least preorder containing $\HH$ and $\Omega\preceq T$ for every term $T$, compatible with application and abstraction. On the $\HH$-range of $F_R$ it coincides with inclusion of positive sets. Every finite nonempty lattice occurs as an entire ordered range of this form.
+Let $\preceq$ be the least preorder containing $\HH$ and $\Omega\preceq T$ for every term $T$, compatible with application and abstraction. On the $\HH$-equivalence classes of outputs of $F_R$, this relation is a partial order and coincides with inclusion of positive sets. Every finite nonempty lattice occurs as an entire ordered range of this form.
 \end{theorem}
 
-No identification of $\preceq$ with a semantic order is assumed. The order on the displayed range follows from a separation proof in Section~\ref{sec:order}.
+Present a finite lattice by a list covering its elements, its partial order, a least element and binary joins. This is an existence theorem using classical choices. We assume no global antisymmetry of $\preceq$.
 
 \lead{Why keep the labels?}
 Counting outputs loses information. The same collection of pairwise implications can support different sets of joint outcomes. The next example shows the difference with just three positions.
@@ -102,7 +102,7 @@ The least available upper bound of $100$ and $010$ is $111$, since their bitwise
 \lead{Why the comparison matters.}
 The two value classes are represented by infinite unfoldings with the same visible pair constructors. One cannot justify the diagram by reading off their Böhm trees. The proof will compare the finite witnesses for inequalities in $\preceq$.
 
-\leanline{\file{M3.exactDiamond}, \file{M3.isMeet}, \file{M3.nondistributive} and \file{triples}. The small matrices above give a direct example. The machine proofs use general constructions.}
+\leanline{\file{M3.exactDiamond}, \file{M3.isMeet}, \file{M3.nondistributive} and \file{triples}. The matrices above are worked examples. Lean proves existence of suitable rows, without fixing the literal matrices shown.}
 
 \clearpage
 \section{Finite interpolation}
@@ -150,7 +150,7 @@ If $J(A,B,C)$ and the first two terms converge at the head, so does the third. T
 For $U\cap V\subseteq W$, the three tuples are related. At a coordinate where both inputs are $I$, the third entry must be $I$. Everywhere else erasure applies. Applying the same $X$ and the same prefix actions preserves the relation. By Lemma~\ref{lem:survival}, the first two evaluations succeed at every depth. The third does too.
 \end{proof}
 
-This operational argument specializes the classical stability idea of Berry \cite{berry}. It needs only head convergence of the finite prefixes.
+This is an operational analogue of Berry’s stability theorem as presented by Barendregt \cite{berry}. It needs only head convergence of the finite prefixes.
 
 \lead{Sufficiency in Theorem~\ref{thm:patterns}.}
 Suppose the success set $A$ is nonempty. Intersect the finitely many positive rows. Its $I$ entries are the columns $B$ containing $A$. The intersection row succeeds by Lemma~\ref{lem:stable}. If $i$ belongs to every such $B$, row $i$ contains that intersection, hence succeeds. Therefore
@@ -181,7 +181,7 @@ We have $\Xi\Omega\preceq\Xi I$. Suppose $\Xi I\preceq\Xi\Omega$. Take a directe
 \lead{Proof of Theorem~\ref{thm:order}.}
 Pairing and projection now give comparison exactly by coordinatewise implication. Mutual comparison on these outputs is $\HH$-equality. Intersections are meets. A join is the intersection of the represented supersets of the union \cite{fca}. For a finite lattice $L$, represent $a$ by the set of nonbottom elements below $a$. The family contains the empty and full sets. This encoding preserves meets and reflects order. Apply Theorem~\ref{thm:patterns}.
 
-\leanline{\file{Below.directed}, \file{strict}, \file{vectorOrder}, \file{familyJoin} and \file{everyFiniteLattice}. The direct lattice construction keeps an extra constant positive coordinate for the bottom element.}
+\leanline{\file{Below.directed}, \file{strict}, \file{vectorOrder}, \file{familyJoin} and \file{sampledLattices}. The latter gives a closed program that beta reduces to the exact tuple of tests on nonbottom positions. For a singleton lattice the tuple is empty.}
 
 \clearpage
 \section{What the pairs reveal}
@@ -201,15 +201,15 @@ If the implication between positive positions fails, Lemma~\ref{lem:sample} give
 The two triples on page two have the same within-list implications, namely equality of indices. Nevertheless their joint patterns differ. The formal result \file{beyondPairs} constructs both the family consisting of the empty set, singletons and the full set, and the full power set. The theorem \file{triples} checks an explicit separating pattern for three positions.
 
 \lead{Scope and reproduction.}
-The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/3e6eaa299e5bf17f0e14b06d6c0d97a0c9a7c9c5/extension/OrderedRanges.lean}{pinned proof} uses a finite list covering the index type. \file{exactSample} compiles the actual tuple as a closed term. \file{Table.hasMeet} derives meets from a finite join presentation with bottom. \file{Realizes.antisymm} applies only to the represented range. General finite ranges are outside the classification.
+The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/67a3b9cd1fc660b31d3c47c6369f5671c78c0a06/extension/OrderedRanges.lean}{pinned proof} uses a finite list covering the index type. \file{exactSample} compiles the actual tuple as a closed term. \file{Table.hasMeet} derives meets from a finite join presentation with bottom. \file{Realizes.antisymm} applies only to the represented range. General finite ranges are outside the classification.
 
-Run \file{python3 scripts/verify\_patterns.py} with Lean 4.33.1. The script compiles an import-free combined proof, checks 57 exact axiom sets and performs ordinary and fresh kernel replay. The main theorems use \file{propext}, \file{Classical.choice} and \file{Quot.sound}. Codex developed the proofs and checks. Separate AI reviewers examined the central arguments. There has been no external peer review.
+Run \file{python3 scripts/verify\_patterns.py} with Lean 4.33.1. The script compiles an import-free combined proof, checks 58 exact axiom sets and performs ordinary and fresh kernel replay. The main theorems use \file{propext}, \file{Classical.choice} and \file{Quot.sound}. Codex developed the proofs and checks. Separate AI reviewers examined the central arguments. There has been no external peer review.
 
 \begingroup\small
 \begin{thebibliography}{9}
 \bibitem{thesis} A. Polonsky. \href{https://www.skolemmachines.org/related/a.pdf\#page=109}{\emph{Proofs, Types, and Lambda Calculus}}, 2010 thesis copy, \S6.5, Theorem 61 and Remark 63.
 \bibitem{jsl} A. Polonsky. \href{https://doi.org/10.2178/jsl.7704080}{The range property fails for H}. \emph{Journal of Symbolic Logic} 77(4), 1195--1210, 2012. The thesis supplied the detailed proof.
-\bibitem{base} TLCA 3 verification project. \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/main/paper/TLCA3.pdf}{\emph{Verifying Polonsky's counterexample to the range property in $\HH$}}, companion verification, 2026.
+\bibitem{base} TLCA 3 verification project. \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/f866523471588aa19a9708d43c7f0b81977c6851/paper/TLCA3.pdf}{\emph{Verifying Polonsky's counterexample to the range property in $\HH$}}, companion verification, 2026.
 \bibitem{berry} H. Barendregt. \emph{The Lambda Calculus: Its Syntax and Semantics}, revised edition, 1984, \S14.4, Theorems 14.4.8 and 14.4.10 on Berry's sequentiality and stability.
 \bibitem{fca} B. Ganter, S. Rudolph and G. Stumme. \href{https://iccl.inf.tu-dresden.de/w/images/4/49/IntroFCA-RW2019.pdf}{Explaining Data with Formal Concept Analysis}, 2019, discussion of closure systems.
 \end{thebibliography}

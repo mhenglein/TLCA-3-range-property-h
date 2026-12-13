@@ -108,6 +108,11 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Frontier.sampledLattices": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Frontier.strict": [
       "Classical.choice",
       "Quot.sound",
@@ -257,12 +262,12 @@
   "replayed_module": "OrderedRanges",
   "sha256": {
     "checks/expected.txt": "73bce9084d4009863762f06df63e40ff3302eb495055e17abffb2395281e7fc5",
-    "checks/patterns.txt": "e82a97a2df286d3e72680525f3979ef0fbca304e12881a222a4e5c5ae3d7ecc0",
-    "extension/OrderedRanges.lean": "f8b2e13c55d1382591fb371321e85fa05c852fee45e7737440fa4fe470fe578b",
+    "checks/patterns.txt": "e85a0116d13a98b9599cdc656295ad3950d29853bf7c4c42dd1fb8f54bd2f0b8",
+    "extension/OrderedRanges.lean": "e6defe4bfab82648760ab402b58a541a27ebad4b17377acc98baf18ebabb7cfb",
     "output/TLCA3.lean": "88bc1cf2677c9ade16c087e070fffe00786f435b36ec612f128374220ad8cb04",
     "output/verified.json": "59f70bb7117df88b7c2eebfd062ac06aa7265a41461ec5afdb2b4928630066bc",
-    "scripts/verify_patterns.py": "b8408d3f2eb18e6def1ac3fe7214a8902baf9e44a70805d269ce13fcf3980e2e"
+    "scripts/verify_patterns.py": "b65440f53b30bbb00a0bcfda6aec6ba8586c3b86742b5063a4e4d8c308e7b1e6"
   },
-  "standalone_sha256": "6c47282e0938af78571a2a1ad6eee7f6bf3f3aa8332e8a9e1a8bba8c294ae173",
+  "standalone_sha256": "ef84e75620986950e81749a434c04bd40fa43de91c1ef64353dc3fbcadc16eb2",
   "status": "pass"
 }
