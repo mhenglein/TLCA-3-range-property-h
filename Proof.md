@@ -48,6 +48,20 @@ G X = ⟨P (X I (L X)), P (X (R X) D Ω), P (X I Ω), P (X Ω D Ω)⟩
 
 [MeetShift](extension/MeetShift.lean) gives the reason one of the last two tests must pass whenever both first tests pass. [NoMeets](extension/NoMeets.lean) connects the four labels to the order on actual outputs. The six rounds of complete development in `witnessReductions` check the 28 entries for seven specific inputs. Exhaustion uses `exhaust` on an arbitrary closed input, without a bound on evaluation.
 
+## Marked arguments and the five-value construction
+
+Let `T₁, …, Tₘ` be closed tags. The term supplied to the new guarded program Γ is `F_X = λz. X ⟨z T₁, …, z Tₘ⟩`. Use `z` fresh. The Church tuple projections give all the marks `λz.z Tᵢ`. Input Ω gives the separate least payload Ω. The final outputs apply Γ to these payloads.
+
+```text
+Wₙ(U) = λa₁ … aₙ y. y U
+Sₙ(F) = λz. F (λt. Wₙ(z t)) Ω … Ω I
+probe k F = Sₖ₊₁ (Sₖ₊₁ F)
+```
+
+There are `n` copies of Ω in `Sₙ`. The left branch uses `probe 0`. The right uses `probe k` after finding a head normal form of weight `k`. [MarkCode](extension/MarkCode.lean) builds the runtime and syntax programs. [MarkStep](extension/MarkStep.lean) shows that a step delays each marked variable without changing its data. [MarkArity](extension/MarkArity.lean) and [MarkCapture](extension/MarkCapture.lean) show why the two steps suffice. [MarkDriver](extension/MarkDriver.lean) applies the search to the marked package.
+
+For the five points, a tag records the points below its index as a tuple of `I` and Ω. The [order proof](extension/MarkOrder.lean) shows that the programs preserve and reflect comparison. See the [diagram and proof](paper/FinitePatterns.pdf#page=12).
+
 ## Reading the original modules
 
 - [Syntax and substitution](RangeH/Syntax.lean), [head evaluation](RangeH/Head.lean) and [applicative solvability](RangeH/Solvability.lean) connect the de Bruijn representation to the usual closed-input question. In the reverse direction of head convergence, the evaluation budget charges each contracted redex and counts each use of its argument. This accounts for duplication.

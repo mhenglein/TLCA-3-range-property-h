@@ -59,4 +59,14 @@ Before attempting this proof we revisited the TLCA statement, Polonsky’s thesi
 
 A bounded literature search combined Polonsky, finite ranges, ordered term models, binary meets, greatest lower bounds and meet-semilattices, including recent work after 2022. GitHub code searches in Lean used `Polonsky HasMeets`, `unsolvable semilattice lambda`, `ExactRange Below` and `lattice Polonsky solvability`, with up to eight results per query. No matching theorem or Lean proof appeared in the material inspected. This leaves the access and indexing limits above in place.
 
-The example uses the two-block modification of Polonsky’s program from §§8–9, a shift with different initial arguments, and two calls with the input used inside its own argument list. The proof of the [lower bound of five](extension/MeetBound.lean) uses only a least output and counting. Whether five or six suffice remains unsettled here.
+The example uses the two-block modification of Polonsky’s program from §§8–9, a shift with different initial arguments, and two calls with the input used inside its own argument list. The proof of the [lower bound of five](extension/MeetBound.lean) uses only a least output and counting. The next section gives the sharp bound.
+
+## Is five the minimum?
+
+Yes. The [exact spectrum](extension/Five.lean) is all finite sizes at least five. The stronger [finite order theorem](extension/FiniteOrders.lean) characterizes the partial orders that occur. It leaves open here whether the induced preorder is antisymmetric on every finite range.
+
+We checked the original statement, the publisher’s record, [Polonsky’s Remark 63 on printed page 114](https://www.skolemmachines.org/related/a.pdf#page=115) and the conditional structure discussion in §6.6, including Theorem 85. Remark 63 explicitly mentions a single tunnel with multiple survivors. Polonsky deserves credit for that observation as well as the cardinalities. We use his guarded construction and an action on marked arguments. Our proof of the order result does not assume the Scope Lemma. We checked the discussion of infinite ranges in David and Nour and the later FSCD summary cited above.
+
+The literature search covered five- and six-element images, ordered term models, finite partial orders with a least element, binary meets and lower bounds. It included recent-result searches from 2023 onward and a further search for the one-tunnel construction. GitHub code searches in Lean, with up to eight matches per query, returned no results for `Polonsky finiteRange`, `meetSizeBound`, `HasMeets ExactRange`, `unsolvable leastOutput` and `Polonsky five`. Even a known identifier from this project was absent. This limits what can be inferred from search indexing.
+
+We did not find the order characterization or the sharp meet bound in the material inspected. The full journal article and the book chapter remain unchecked. We make no claim of priority for the mathematics or formalization.
