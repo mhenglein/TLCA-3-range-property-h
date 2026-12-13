@@ -1,0 +1,25 @@
+RangeH.Meets.aligned Classical.choice Quot.sound propext
+RangeH.Meets.longRuns Classical.choice Quot.sound propext
+RangeH.Meets.headClash Classical.choice Quot.sound propext
+RangeH.Meets.strictPrefix Classical.choice Quot.sound propext
+RangeH.Meets.twoStrict Classical.choice Quot.sound propext
+RangeH.Meets.monoYes Classical.choice Quot.sound propext
+RangeH.Meets.lowerTests Classical.choice Quot.sound propext
+RangeH.Meets.forced Classical.choice Quot.sound propext
+RangeH.Meets.incompatible Classical.choice Quot.sound propext
+RangeH.Meets.exhaust Classical.choice Quot.sound propext
+RangeH.Meets.witnessReductions propext
+RangeH.Meets.hit Classical.choice Quot.sound propext
+RangeH.Meets.common propext
+RangeH.Meets.missing Quot.sound propext
+RangeH.Meets.valOrder Classical.choice Quot.sound propext
+RangeH.Meets.valEq Classical.choice Quot.sound propext
+RangeH.Meets.construct Classical.choice Quot.sound propext
+RangeH.Meets.Seven.exact Classical.choice Quot.sound propext
+RangeH.Meets.Seven.antisymmetric Classical.choice Quot.sound propext
+RangeH.Meets.Seven.noInterpolation Classical.choice Quot.sound propext
+RangeH.Meets.Seven.noMeets Classical.choice Quot.sound propext
+RangeH.Meets.Seven.noJoins Classical.choice Quot.sound propext
+RangeH.Meets.sevenCounterexample Classical.choice Quot.sound propext
+RangeH.Meets.notUniversalMeets Classical.choice Quot.sound propext
+RangeH.Spaced.meetSizeBound Classical.choice Quot.sound propext
