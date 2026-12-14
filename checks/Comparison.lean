@@ -16,6 +16,7 @@ import extension.OneTurn
 import extension.RedexLadder
 import extension.Recurring
 import extension.Cofinal
+import extension.RunExamples
 
 open RangeH RangeH.Tm RangeH.Frontier RangeH.Marks
 
@@ -507,6 +508,78 @@ example {a b} (h : OneRedex.Normal a)
   (Copies.cofinal (normalCofinal frames h)).separate framesDown framesBounded l r
 
 end Restrictions
+
+section OrderedEvents
+open RangeH.Marks.Clock
+
+-- Positions count events from zero. At every chosen position
+-- the two components compare separately before contraction.
+example {x y} (l : Below x y) (r : Below y x) (e : ¬ H x y) :
+    ∃ u v, BetaStar x u ∧ BetaStar y v ∧ Shape false u v ∧ ∀ k : Nat,
+      ∃ a b, ∃ (p : Nat → Nat), ∃ s t : Nat → Tm,
+        Inside u a ∧ Inside v b ∧ Shape false a b ∧ Below b a ∧ (¬ H a b) ∧
+        Sol a ∧ Sol b ∧
+        (∃ side : Bool, ∀ i j, i < j → j ≤ k+1 → if side then p i < p j else p j < p i) ∧
+        (∀ i, i ≤ k+1 → Turns (p i) a (s i) ∧ Turns (p i) b (t i) ∧
+          (∃ u, Turn (s i) u) ∧ (∃ v, Turn (t i) v)) ∧
+        (∀ i, i ≤ k+1 → Shape false (s i) (t i)) ∧
+        (∀ i j, i < j → j ≤ k+1 → ∃ f g u v,
+          t i = ap f u ∧ s j = ap g v ∧ Below f g ∧ Below u v ∧ ¬ H f ident ∧ ¬ H g ident) ∧
+        ∀ i j, i ≤ k+1 → j ≤ k+1 → ¬ H (s i) (t j) := by
+  obtain ⟨_,_,u,v,w,h⟩ := strictSequencesOfBelow l r e
+  refine ⟨_,_,red_iff_beta.mp u,red_iff_beta.mp v,w,fun k => ?_⟩
+  obtain ⟨_,_,_,_,_,i,j,g,d,z,a,m,p,q⟩ := h k
+  refine ⟨_,_,_,_,_,i,j,g,d,z,a,g.sol a,m.order,m.positions,m.shape,?_,fun _ _ => m.distinct z⟩
+  intro i j l b
+  obtain ⟨_,_,_,_,s,t,x,y⟩ := m.between a l b
+  exact ⟨_,_,_,_,s,t,x,y,fun h => q.2 _ (Nat.le_trans (Nat.le_of_lt l) b) ⟨_,_,s,h⟩,
+    fun h => p.2 _ b ⟨_,_,t,h⟩⟩
+
+-- Any representative, including the original term of a fork.
+example {x y a} (l : Below x y) (r : Below y x) (e : ¬ H x y) (h : H x a) (k : Nat) :
+    ∃ t, ∃ (p : Nat → Nat), ∃ s : Nat → Tm, Inside a t ∧ Sol t ∧
+      (∃ side : Bool, ∀ i j, i < j → j ≤ k+1 → if side then p i < p j else p j < p i) ∧
+      (∀ i, i ≤ k+1 → Turns (p i) t (s i) ∧ ∃ u, Turn (s i) u) ∧
+      (∀ i j, i < j → j ≤ k+1 → ∃ f u g v,
+        s i = ap f u ∧ s j = ap g v ∧ Below f g ∧ Below u v) ∧
+      ∀ i, i ≤ k+1 → ¬ ∃ f v, s i = ap f v ∧ H f ident := by
+  obtain ⟨_,_,_,i,a,_,q,n⟩ := orderedRuns l r e h k
+  exact ⟨_,_,_,i,a,q.order,q.source,q.ordered,n⟩
+
+example {x u v} (h : ∃ k, ∀ t, Inside x t → Sol t → ∀ p s, ¬ ProperRun (k+1) t p s)
+    (a : BetaStar x u) (b : BetaStar x v) (l : Shape false v u) :
+    ∃ j, Shape true (passes j v) (passes j u) :=
+  ChainBound.agree h (red_iff_beta.mpr a) (red_iff_beta.mpr b) l
+
+example : ∃ x y, Closed x ∧ Closed y ∧ H x y ∧ ChainBound x ∧ (¬ ChainBound y) ∧
+    ∀ n, ∃ t, Inside x t ∧ Sol t ∧ Turns n t ident :=
+  ⟨_,_,Towers.closed true,Towers.closed false,Towers.same,Towers.bounded,Towers.unbounded,
+    fun n => by obtain ⟨_,h,k,d⟩ := Towers.many true n; exact ⟨_,h,k,d.1⟩⟩
+
+-- These selections occur on one nested path. Each new term itself
+-- has an H-distinct partner and the conclusion can be iterated.
+example {x y} (l : Below x y) (r : Below y x) (e : ¬ H x y) (d : Nat → Nat) :
+    ∃ f : Nat → Tm, f 0 = x ∧
+      (∀ i, ∃ z, Below (f i) z ∧ Below z (f i) ∧ ¬ H (f i) z) ∧
+      ∀ i, ∃ n m u v p s, (Turns n (f i) u ∧ ∀ t, ¬ Turn u t) ∧
+          Inside u (f (i+1)) ∧ (Turns m (f (i+1)) v ∧ ∀ t, ¬ Turn v t) ∧
+          n + d i + 1 < m ∧ OrderedRun (n+d i+1) (f (i+1)) p s ∧
+          ∀ j, j ≤ n+d i+1 → ¬ ∃ a b, s j = ap a b ∧ H a ident :=
+  Tied.nested ⟨_,l,r,e⟩ d
+
+example {x y} (l : Below x y) (r : Below y x) (e : ¬ H x y) :
+    ∃ u v, BetaStar x u ∧ BetaStar y v ∧ ∀ d : Nat → Nat,
+      ∃ f g : Nat → Tm, f 0 = u ∧ g 0 = v ∧
+        (∀ i, Shape false (f i) (g i) ∧ Below (g i) (f i) ∧ ¬ H (f i) (g i)) ∧
+        ∀ i, ∃ n a b p s t, Complete n (f i) a ∧ Complete n (g i) b ∧
+          Inside a (f (i+1)) ∧ Inside b (g (i+1)) ∧
+          Sequence (n+d i+1) (f (i+1)) (g (i+1)) p s t ∧
+          ProperRun (n+d i+1) (f (i+1)) p s ∧ ProperRun (n+d i+1) (g (i+1)) p t := by
+  obtain ⟨_,_,a,b,w⟩ := l.directed
+  refine ⟨_,_,red_iff_beta.mp a,red_iff_beta.mp b,Pair.nested ?_⟩
+  exact ⟨w,(Below.congr b.eqH a.eqH).mp r,fun h => e (a.eqH.trans (h.trans b.eqH.symm))⟩
+
+end OrderedEvents
 
 #print axioms RangeH.Marks.reflectH
 #print axioms RangeH.Marks.imageH
@@ -1226,3 +1299,98 @@ end Restrictions
 #print axioms RangeH.Marks.Clock.Copies.develop
 #print axioms RangeH.Marks.Clock.Copies.stage
 #print axioms RangeH.Marks.Clock.Copies.cofinal
+#print axioms RangeH.Marks.Clock.Flow.atVar
+#print axioms RangeH.Marks.Clock.Events.fired
+#print axioms RangeH.Marks.Clock.Events.after
+#print axioms RangeH.Marks.Clock.Events.here
+#print axioms RangeH.Marks.Clock.Events.later
+#print axioms RangeH.Marks.Clock.Events.stopped
+#print axioms RangeH.Marks.Clock.Events.get
+#print axioms RangeH.Marks.Clock.Events.located
+#print axioms RangeH.Marks.Clock.Events.compare
+#print axioms RangeH.Marks.Clock.Events.projection
+#print axioms RangeH.Marks.Clock.Events.Along.trans
+#print axioms RangeH.Marks.Clock.Events.Along.through
+#print axioms RangeH.Marks.Clock.Events.Chain.reverse
+#print axioms RangeH.Marks.Clock.Events.trace
+#print axioms RangeH.Marks.Clock.Events.traceEither
+#print axioms RangeH.Marks.Clock.Events.ends
+#print axioms RangeH.Marks.Clock.Events.finish
+#print axioms RangeH.Marks.Clock.Events.first
+#print axioms RangeH.Marks.Clock.Events.drift
+#print axioms RangeH.Marks.Clock.Parts.apps
+#print axioms RangeH.Marks.Clock.Parts.trans
+#print axioms RangeH.Marks.Clock.Parts.structural
+#print axioms RangeH.Marks.Clock.Events.reached
+#print axioms RangeH.Marks.Clock.Events.available
+#print axioms RangeH.Marks.Clock.Events.traceRange
+#print axioms RangeH.Marks.Clock.Events.readOff
+#print axioms RangeH.Marks.Clock.Events.together
+#print axioms RangeH.Marks.Clock.Sequence.same
+#print axioms RangeH.Marks.Clock.Sequence.between
+#print axioms RangeH.Marks.Clock.Sequence.both
+#print axioms RangeH.Marks.Clock.Sequence.distinct
+#print axioms RangeH.Marks.Clock.Pop.substitute
+#print axioms RangeH.Marks.Clock.Events.substitute
+#print axioms RangeH.Marks.Clock.Events.endsAtVariable
+#print axioms RangeH.Marks.Clock.Events.bypass
+#print axioms RangeH.Marks.Clock.Events.hop
+#print axioms RangeH.Marks.Clock.Events.hops
+#print axioms RangeH.Marks.Clock.Events.accessible
+#print axioms RangeH.Marks.Clock.Events.add
+#print axioms RangeH.Marks.Clock.Events.tail
+#print axioms RangeH.Marks.Clock.Events.extend
+#print axioms RangeH.Marks.Clock.comparableIdentity
+#print axioms RangeH.Marks.Clock.identityIff
+#print axioms RangeH.Marks.Clock.Parts.identity
+#print axioms RangeH.Marks.Clock.Events.jump
+#print axioms RangeH.Marks.Clock.Events.select
+#print axioms RangeH.Marks.Clock.OrderedRun.withoutIdentity
+#print axioms RangeH.Marks.Clock.Sequence.proper
+#print axioms RangeH.Marks.Clock.Turns.reflect
+#print axioms RangeH.Marks.Clock.Turns.inside
+#print axioms RangeH.Marks.Clock.Turns.between
+#print axioms RangeH.Marks.Clock.Events.identical
+#print axioms RangeH.Marks.Clock.Aim.undo
+#print axioms RangeH.Marks.Clock.Aim.abs
+#print axioms RangeH.Marks.Clock.Aim.app
+#print axioms RangeH.Marks.Clock.Aim.live
+#print axioms RangeH.Marks.Clock.Events.children
+#print axioms RangeH.Marks.Clock.Events.extract
+#print axioms RangeH.Marks.Clock.Witness.unbounded
+#print axioms RangeH.Marks.Clock.orderedCriterion
+#print axioms RangeH.Marks.Clock.strictSequences
+#print axioms RangeH.Marks.Clock.strictSequencesOfBelow
+#print axioms RangeH.Marks.Clock.ChainBound.targets
+#print axioms RangeH.Marks.Clock.ChainBound.agree
+#print axioms RangeH.Marks.Clock.ChainBound.separate
+#print axioms RangeH.Marks.Clock.Tied.congr
+#print axioms RangeH.Marks.Clock.Tied.live
+#print axioms RangeH.Marks.Clock.Tied.noBound
+#print axioms RangeH.Marks.Clock.Witness.tied
+#print axioms RangeH.Marks.Clock.Tied.next
+#print axioms RangeH.Marks.Clock.orderedRuns
+#print axioms RangeH.Marks.Clock.OrderedRun.length
+#print axioms RangeH.Marks.Clock.Tied.nested
+#print axioms RangeH.Marks.Clock.Towers.closed
+#print axioms RangeH.Marks.Clock.Towers.fires
+#print axioms RangeH.Marks.Clock.Towers.opens
+#print axioms RangeH.Marks.Clock.Towers.fixed
+#print axioms RangeH.Marks.Clock.Towers.inside
+#print axioms RangeH.Marks.Clock.Towers.run
+#print axioms RangeH.Marks.Clock.Towers.same
+#print axioms RangeH.Marks.Clock.Towers.Good.seedTerm
+#print axioms RangeH.Marks.Clock.Towers.Good.children
+#print axioms RangeH.Marks.Clock.Towers.Good.rename
+#print axioms RangeH.Marks.Clock.Towers.Good.next
+#print axioms RangeH.Marks.Clock.Towers.Good.inside
+#print axioms RangeH.Marks.Clock.Towers.Good.last
+#print axioms RangeH.Marks.Clock.Towers.bounded
+#print axioms RangeH.Marks.Clock.Towers.many
+#print axioms RangeH.Marks.Clock.Towers.prefixTower
+#print axioms RangeH.Marks.Clock.Towers.ordered
+#print axioms RangeH.Marks.Clock.Towers.proper
+#print axioms RangeH.Marks.Clock.Towers.unbounded
+#print axioms RangeH.Marks.Clock.Pair.live
+#print axioms RangeH.Marks.Clock.Pair.finish
+#print axioms RangeH.Marks.Clock.Pair.nested
