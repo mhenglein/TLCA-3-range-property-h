@@ -2,8 +2,8 @@ import extension.ReturnHole
 
 /- The masked test returns the free variable even in a live
    pruning. Supplying the original argument therefore gives
-   a positive prefix ending at a literal descendant, apart
-   from renaming, a root raise and two-sided erasure. -/
+   a positive prefix. Its endpoint has a common pruning with a
+   renamed, raised descendant of the auxiliary term. -/
 namespace RangeH.Marks.Clock
 open L Events Frontier
 
@@ -54,10 +54,12 @@ theorem Test.jump (h : Test m 0 y z t) (s : Sol z.raw) (k : y ≠ .v 0)
   have descent := (pos term).resolve_left (fun b => k b.1)
   exact ⟨_,_,lt,le,descent p,_,q,Link.raise stableEq l rfl,c⟩
 
-theorem Returns.bypass (h : Returns x) : Bypass x := by
+theorem Returns.bypass (h : Returns y) (p : Approx x y) : Bypass x := by
   rintro m a z t rs rfl l k s r _
   obtain ⟨_,_,e,g,b⟩ := h
-  exact (e.test l.raw k).jump s g b r
+  exact (e.test (approxTrans l.raw p) k).jump s g b r
+
+def NoReturn (x : Tm) := ∀ y, Approx x y → ¬ Returns y
 
 end Hole
 

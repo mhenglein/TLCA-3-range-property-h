@@ -1236,3 +1236,4 @@ RangeH.Marks.Clock.EtaRows.layerSize Classical.choice Quot.sound propext
 RangeH.Marks.Clock.EtaRows.layersSize Classical.choice Quot.sound propext
 RangeH.Marks.Clock.EtaRows.noTie Classical.choice Quot.sound propext
 RangeH.Marks.Clock.EtaRows.nested Classical.choice Quot.sound propext
+RangeH.Marks.Clock.EtaRows.rigidEntry Quot.sound propext

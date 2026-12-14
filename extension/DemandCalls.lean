@@ -8,7 +8,7 @@ open L Frontier Events
 
 def DemandSelection (k : Nat) (x y : Tm) (p : Nat → Nat) (s t : Nat → Tm) :=
   Sequence (k+k) x y p s t ∧ ActiveRun k x p s ∧ ProperRun (k+k) y p t ∧
-    DemandRows k s t ∧ ¬ Hole.Returns (s k)
+    DemandRows k s t ∧ Hole.NoReturn (s k)
 
 def DemandWitness (c : Aim) (k : Nat) (x y : Tm) :=
   ∃ u v a b p s t, Inside x u ∧ Inside y v ∧ Approx u v ∧
@@ -69,7 +69,7 @@ theorem demandAt (h : Link Eq x y) (s : Sol x.raw)
   obtain ⟨c',e'⟩ := seq.proper s ⟨k,by omega,ni⟩
   obtain ⟨_,pop⟩ := get u lt
   refine ⟨_,_,_,seq,⟨c',?_⟩,e',demandRows h s u l z r v t chain which hk,
-    fun cut => cannotBypass dC p q r.raw bad u lt reach cut.bypass⟩
+    fun _ a cut => cannotBypass dC p q r.raw bad u lt reach (cut.bypass a)⟩
   rcases which.active pop with g|g
   · exact .inl g
   exact .inr fun j b => (innerChain h s u l z r v t chain g hk j b).1

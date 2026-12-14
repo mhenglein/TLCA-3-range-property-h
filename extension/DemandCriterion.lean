@@ -6,7 +6,7 @@ namespace RangeH.Marks.Clock
 open Frontier Events
 
 def DemandRun (k : Nat) (x : Tm) (p : Nat → Nat) (s : Nat → Tm) :=
-  ActiveRun k x p s ∧ (∃ d z, DemandRow k d s z) ∧ ¬ Hole.Returns (s k)
+  ActiveRun k x p s ∧ (∃ d z, DemandRow k d s z) ∧ Hole.NoReturn (s k)
 
 variable {x y u v : Tm} {k n : Nat} {c : Aim}
 

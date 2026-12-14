@@ -91,12 +91,6 @@ theorem maskOperator (p : Mask a i (iter n) y) (s : Env) (u : Tm) :
       exact ih w (push u s)
     exact (boundVar w (by omega)).elim
 
-private theorem atVar (e : Red (v 0) y) : y = v 0 := by
-  generalize d : v 0 = t at e
-  induction e with
-  | refl => cases d; rfl
-  | step p _ h => cases d; cases p; exact h rfl
-
 theorem noReturn (n : Nat) (t) : ¬ Returns (ap (iter n) t) := by
   rintro ⟨_,_,p,h,d⟩
   rcases application p with ⟨_,_,_,_,_,rfl⟩|⟨g,w,rfl⟩|⟨u,_,rfl⟩
@@ -105,18 +99,56 @@ theorem noReturn (n : Nat) (t) : ¬ Returns (ap (iter n) t) := by
     rw [sub_id] at r
     obtain ⟨_,b,f⟩ := d.join r
     obtain ⟨_,_,e,_⟩ := splitNeutral (.var _) f
-    rw [atVar b] at e
+    rw [Rule.variableFixed b] at e
     cases e
   rw [(iterClosed n).weak] at d
   have r : Red (ap (iter n) u) (lam (ap (v 0) (wk u))) :=
     (iterRed n).apL.trans (.beta _ _)
   obtain ⟨_,b,f⟩ := d.join r
   obtain ⟨_,e,_⟩ := Guard.splitLam f
-  rw [atVar b] at e
+  rw [Rule.variableFixed b] at e
   cases e
 
+private def Fixed (x : Tm) := ∀ ⦃t⦄, Approx x t → t = x
+
+private theorem varFixed (i) : Fixed (v i) := by
+  intro t p
+  cases p with
+  | erase e => exact (e (.var _ _)).elim
+  | var => rfl
+
+private theorem fixedApp (e : Fixed f) (h : Fixed x) (s : Sol (ap f x)) : Fixed (ap f x) := by
+  intro t p
+  cases p with
+  | erase g => exact (g s).elim
+  | app p q => rw [e p,h q]
+
+private theorem fixedAbs (e : Fixed x) (s : Sol x) : Fixed (lam x) := by
+  intro t p
+  cases p with
+  | erase g => exact (g (.under s)).elim
+  | abs p => rw [e p]
+
+theorem rigidEntry (n i) : Hole.NoReturn (entry n i) := by
+  have fixed (m) : Fixed (iter m) := by
+    induction m with
+    | zero =>
+      have h : Sol (ap (v 0) (v 1)) := .app (.var _ _)
+      exact fixedAbs (fixedAbs (fixedApp (varFixed _) (varFixed _) h) h) (.under h)
+    | succ m ih =>
+      rw [iter,show wk (iter m) = iter m from (iterClosed m).weak _]
+      have r : Red (ap (iter m) (v 0)) (lam (ap (v 0) (v 1))) :=
+        (iterRed m).apL.trans (.beta _ _)
+      have s := Sol.back (.under (.app (.var _ _))) r
+      exact fixedAbs (fixedApp ih (varFixed _) s) s
+  have sol : Sol (entry n i) := ((live _).back (recover (n-i) (call (n+1)))).left
+  intro y p
+  cases p with
+  | erase e => exact (e sol).elim
+  | app h _ => rw [fixed _ h]; exact noReturn _ _
+
 theorem rowTest (h : i+i ≤ n) : DemandRun i (row n) id (entry n) :=
-  ⟨rowActive h,⟨_,_,rowDemand i n⟩,noReturn _ _⟩
+  ⟨rowActive h,⟨_,_,rowDemand i n⟩,rigidEntry _ _⟩
 
 theorem noBound : ¬ DemandBound (call 0) := by
   rintro ⟨k,_,h⟩
@@ -126,7 +158,7 @@ theorem repeated (h : i+i ≤ n) : DemandSelection i (row n) (row n) id (entry n
   have r := rowActive h
   have d := rowDemand i n
   refine ⟨⟨r.1.1.order,?_,fun _ _ => .refl _ _,fun _ _ => entries ..⟩,r,r.1,
-    ⟨_,_,_,d,d,fun _ _ => ⟨.refl _ _,entries ..⟩,fun _ _ => entries ..⟩,noReturn _ _⟩
+    ⟨_,_,_,d,d,fun _ _ => ⟨.refl _ _,entries ..⟩,fun _ _ => entries ..⟩,rigidEntry _ _⟩
   intro j e
   have v := r.1.1.source j e
   exact ⟨v.1,v.1,v.2,v.2⟩

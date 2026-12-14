@@ -745,7 +745,7 @@ example {t u v k} (p : Below t u) (q : Below u t) (r : ¬ H t u) (e : H t v) (h 
         ∃ f x, z i = ap f x ∧ ¬ H f ident ∧
           ¬ ∃ n, Twin (passes n (ap f bot)) (passes n (ap f x))) ∧
         ∀ i, i < k → Parts (z i) (z (i+1))) ∧
-      ¬ ∃ x y, Hole.Mask x 0 (s k) y ∧ y ≠ Tm.v 0 ∧ Red y (Tm.v 0) :=
+      ∀ b, Approx (s k) b → ¬ ∃ x y, Hole.Mask x 0 b y ∧ y ≠ Tm.v 0 ∧ Red y (Tm.v 0) :=
   (Tied.congr ⟨u,p,q,r⟩ e).demand h
 
 example {x y k} (l : Approx x y) (r : Below y x) (e : ¬ H x y) (h : 0 < k) :
@@ -753,7 +753,7 @@ example {x y k} (l : Approx x y) (r : Below y x) (e : ¬ H x y) (h : 0 < k) :
       Sequence (k+k) a b p s t ∧ ActiveRun k a p s ∧ ProperRun (k+k) b p t ∧
       (∃ d z w, DemandRow k d s z ∧ DemandRow k d t w ∧
         (∀ i, i ≤ k → Approx (z i) (w i) ∧ Parts (z i) (w i)) ∧
-        ∀ i, i < k → Parts (w i) (z (i+1))) ∧ ¬ Hole.Returns (s k) :=
+        ∀ i, i < k → Parts (w i) (z (i+1))) ∧ Hole.NoReturn (s k) :=
   Pair.demand ⟨l,r,e⟩ h
 
 example {x y} (p : Below x y) (q : Below y x)
@@ -2013,3 +2013,4 @@ end Middle
 #print axioms RangeH.Marks.Clock.EtaRows.layersSize
 #print axioms RangeH.Marks.Clock.EtaRows.noTie
 #print axioms RangeH.Marks.Clock.EtaRows.nested
+#print axioms RangeH.Marks.Clock.EtaRows.rigidEntry

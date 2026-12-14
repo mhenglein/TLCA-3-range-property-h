@@ -17,7 +17,7 @@ private theorem noArgument (h : H f (delay x)) : ¬ Required (ap f a) := by
   rw [inst_wk,inst_wk] at r
   exact r.sync.mpr (.refl _)
 
-private theorem noWrap (p : During d (wrap a x) z) : ¬ Required z := by
+private theorem noWrap (p : During d (RangeH.Marks.Thunk.wrap a x) z) : ¬ Required z := by
   cases p with
   | here => exact noArgument (.refl _)
   | inner r e =>
@@ -47,7 +47,7 @@ inductive Padded (b : Bool) : Tm → Prop where
   | var (i : Nat) : Padded b (v i)
   | abs {x : Tm} : Padded b x → Padded b (lam x)
   | app {f x : Tm} : Neutral f → Padded b f → Padded b x → Padded b (ap f x)
-  | drop {a x : Tm} : Padded b a → Padded b x → Padded b (wrap a x)
+  | drop {a x : Tm} : Padded b a → Padded b x → Padded b (RangeH.Marks.Thunk.wrap a x)
   | extra {x : Tm} : Padded b x → Padded b (pad (some b) x)
   | hold (n : Nat) {x : Tm} : Padded b x → Padded b (ap (iter (some b) n) x)
   | pair (n : Nat) : Padded b (dispatch (some b) (iter (some b) n))
