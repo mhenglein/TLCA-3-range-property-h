@@ -1011,10 +1011,104 @@ is bounded by $p(D_h D_h)$
 throughout. By \cref{thm:necessary}, $T\sim B$ implies $T\eqh B$.
 \end{example}
 
-In the open case of \cref{thm:interval}, neither $X$ nor $Z$
-$\beta$-reduces to the other. Must the two paths from $A$ to $W$
-and the intervening structural comparisons give a two-sided
-certificate for $X\eqh Y$? An apparent precedent is Selinger's
+\subsection{Counting parallel steps}\label{sec:counts}
+
+The test in \cref{thm:interval} needs only one reduction if we
+specify its target. Write $D T$ for one complete development of $T$,
+contracting all the redexes present at the start. Develop the body
+and argument of each redex before substituting, leaving newly
+created redexes for later passes. Write $T\Rightarrow^m U$ if $m$
+parallel steps suffice, each contracting any selection, possibly
+empty, of the redexes present at its start.
+
+We use three facts. A single step $T\Rightarrow U$ completes to
+$U\Rightarrow DT$ by developing the remaining redexes \cite{base}.
+Applying this twice gives $DT\Rightarrow DU$. Also
+$T\Rightarrow^m U$ gives $U\Rightarrow^m D^m T$ by induction,
+completing the steps in reverse order. Finally $D$ preserves
+$\sqsubseteq_0$ by induction on the comparison. An erased source
+remains unsolvable after development. In the application rule an
+erased lower function makes its entire application unsolvable.
+Otherwise the functions have matching outer constructors, and at
+matching redexes we use substitution.
+
+\begin{theorem}\label{thm:passes}
+Statement $\mathcal A$ is equivalent to the following assertion.
+For all closed $X,Y,Z$ and all $n\geq 0$,
+\[
+ X\sqsubseteq_0 Y\sqsubseteq_0 Z,\quad Z\red D^n X
+ \quad\Longrightarrow\quad X\eqh Y.
+\]
+If $A\sim B$ and $A\neqh B$, some $c>0$ satisfies
+\[
+   D^{kc} A\red W\quad\Longrightarrow\quad p(W)\geq 2k
+   \qquad\text{for every }k,W .
+\]
+\end{theorem}
+\begin{proof}
+The displayed hypothesis gives $X\eqh Z$. Conversely in the diagram
+of \cref{thm:interval}, take $n$ parallel steps from $X$ to $W$.
+Then $Z\red W\red D^n X$ as required.
+
+For the bound, take the interval from the same construction with
+$A\red X$, $B\red Y$ and $A\red Z$. Choose $c>0$ with
+$A\Rightarrow^c Z$, so $Z\red D^c A$. For each $i$ the interval
+$D^i X\sqsubseteq_0 D^i Y\sqsubseteq_0 D^i Z$ has top reducing to
+$D^{i+c}A$ and bottom a reduct of $D^i A$. Start at $W$ and use
+$i=(k-1)c,(k-2)c,\ldots,0$ when $k>0$. At each stage copy the
+reduction of the top backwards along both comparisons. The new
+bottom is a reduct of $D^i A$, ready for the next stage. This
+produces $2k$ alternating steps below $W$. The proof of
+\cref{thm:necessary} gives the bound.
+\end{proof}
+
+\begin{definition}
+For $X\sqsubseteq_0 Y\sqsubseteq_0 Z$ a \emph{return} with counts
+$(m,n)$ is either of the following diagrams.
+\[
+ \begin{aligned}
+ &Z\Rightarrow^m U\sqsubseteq_0 D^n X
+ &&\text{or}&
+ &D^n Z\sqsubseteq_0 V\mathrel{\Leftarrow^m}X .
+ \end{aligned}
+\]
+Each certifies $Z\preceq X$.
+\end{definition}
+
+\begin{theorem}\label{thm:short}
+A return with $n=0$ or $m\leq n$ gives $X\eqh Y$. If $\mathcal A$
+fails, there is a closed interval with $X\neqh Y$ and positive
+integers $i,j$ such that both
+\[
+   Z\Rightarrow^{i+j} U\sqsubseteq_0 D^i X,\qquad
+   D^j Z\sqsubseteq_0 V\mathrel{\Leftarrow^{i+j}}X .
+\]
+For every $k\geq0$, the interval after applying $D^k$ has no
+return with fewer than $i+j$ parallel steps, whatever the other
+count. In particular $D^k X\not\simeq_0 D^k Z$.
+\end{theorem}
+\begin{proof}
+For $n=0$ extend the interval at one end by $U$ or $V$ and use
+\cref{lem:clocks}. For $m\leq n$, we have $U\red D^n Z$ in the
+first case, or $V\red D^n X$ in the second. Extend the developed
+interval at that end and apply the same lemma.
+
+If $\mathcal A$ fails, \cref{thm:passes} supplies a closed interval
+with $X\neqh Y$ and a return. Minimize $m$ over all such closed
+intervals, both kinds of return and all $n$. We have $0<n<m$. Apply $D^n$ to the interval and
+the return. This preserves the counts and the inequality in $\HH$.
+There is also a return of the other kind. Indeed in the first
+case $U\Rightarrow^m D^m Z$. Copy this reduction from $U$ to
+$D^n X$ to reach a term above $D^m Z=D^{m-n}(D^n Z)$. In the
+second case copy $V\Rightarrow^m D^m X$ from $V$ to $D^n Z$ to
+reach a term below $D^m X$. Thus the counts for the new interval
+use $i,j$ equal to $n,m-n$ in some order. Minimality still applies
+after every further simultaneous development. A two-sided match
+would give a return with counts $(0,0)$.
+\end{proof}
+
+The question remains open. In \cref{thm:short} can both returns
+occur with $X\neqh Y$? An apparent precedent is Selinger's
 construction for $\beta$ and $\beta\eta$ \cite[Proposition~2.1 and
 \S4.4.2]{selinger}. There the recursive head call repeats without
 reaching a head variable. The terms it separates are unsolvable and
@@ -1113,9 +1207,8 @@ The declarations \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob
 \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/extension/MarkOrder.lean\#L43}{\file{reflect}} give exact coverage and recovery of the order.
 
 \paragraph{Mutual comparison.}
-The additional sources are pinned at local proof revision
-\file{ae90828a5c82c9d459aa048e679f83c698fa0845}. The following
-links are relative to a checkout of that revision. In
+The remaining links are relative to the local proof revision
+\file{51f94b47188985a5cf7e577bb99b99fe980fe1f6}. In
 \href{../extension/Comparison.lean}{\file{Comparison.lean}},
 \file{reflectH} and \file{imageH} give the equality part of
 \cref{lem:reflect}. We use it to separate outputs in
@@ -1129,24 +1222,26 @@ For \cref{thm:both}, \href{../extension/MeetShape.lean}{\file{MeetShape.lean}}
 proves \file{containsFive}, \file{fiveShape} and \file{sixShape}.
 \href{../extension/TiedMeets.lean}{\file{TiedMeets.lean}} gives
 \file{doubledNonleast} and \file{tiedMeetSpectrum}.
-The two reductions in \cref{thm:interval} are
-\href{../extension/FixedInputs.lean}{\file{reverseCriterion}} and
-\href{../extension/Comparison.lean}{\file{betaCriterion}}.
-The fresh-variable variant is \file{openTest}.
-\Cref{lem:clocks} uses
-\href{../extension/HeadClocks.lean}{\file{comparableTwin}}.
+See
+\href{../extension/FixedInputs.lean}{\file{reverseCriterion}, \file{openTest}},
+\href{../extension/Comparison.lean}{\file{betaCriterion}} and
+\href{../extension/HeadClocks.lean}{\file{comparableTwin}}
+(\cref{thm:interval,lem:clocks}).
 For \cref{thm:necessary} see
 \href{../extension/Antichain.lean}{\file{betaAntichains}},
 \href{../extension/Obstruction.lean}{\file{liveCompare}} and
 \href{../extension/FrontierSize.lean}{\file{pendingUnbounded}}.
 See \file{partialNormalCriterion} for normal forms with holes.
-In \href{../extension/BinaryTree.lean}{\file{BinaryTree.lean}},
-\file{treeUnfold}, \file{treeGrowth} and \file{treeCriterion} check
-one unfolding, unbounded live size and the equality conclusion of
-\cref{ex:binary}. The description of the infinite tree by iteration
-and the discussion of Selinger are informal. The expanded statements
-in \href{../checks/Comparison.lean}{\file{checks/Comparison.lean}}
-use the original $\HH$ and $\preceq$.
+For \cref{ex:binary} see
+\href{../extension/BinaryTree.lean}{\file{treeUnfold}, \file{treeGrowth} and
+\file{treeCriterion}}. For \cref{thm:passes} see
+\href{../extension/Rate.lean}{\file{passCriterion} and \file{pendingLinear}}.
+In \href{../extension/Rounds.lean}{\file{Rounds.lean}},
+\file{zeroReturn}, \file{shortReturn}, \file{tightCriterion} and
+\file{Tight.disagree} give \cref{thm:short}.
+The iteration in \cref{ex:binary} and the discussion of Selinger are
+informal. See \href{../checks/Comparison.lean}{\file{checks/Comparison.lean}}
+for expanded statements.
 
 \subsection{Reproduction}
 
@@ -1154,8 +1249,8 @@ Use Lean~4.33.1 with no external packages. From the repository root run
 \begin{center}
 \file{python3 scripts/verify\_orders.py}
 \end{center}
-The script builds one import-free proof, checks 175 exact axiom sets,
-and runs ordinary and fresh kernel replay. The main results use
+This checks 206 exact axiom sets and runs ordinary and fresh kernel
+replay on one import-free proof. The main results use
 \file{propext}, \file{Classical.choice} and \file{Quot.sound}.
 The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/output/orders.json}{earlier record}
 covers the first 131 checks. The
