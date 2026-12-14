@@ -1559,3 +1559,42 @@ RangeH.Marks.Clock.Tied.column Classical.choice Quot.sound propext
 RangeH.Marks.Clock.RepackedRows.entryFlat Classical.choice Quot.sound propext
 RangeH.Marks.Clock.RepackedRows.noCrossing Classical.choice Quot.sound propext
 RangeH.Marks.Clock.RepackedRows.repeated Classical.choice Quot.sound propext
+RangeH.Marks.Clock.RepackedRows.boxRed Quot.sound propext
+RangeH.Marks.Clock.RepackedRows.boxApprox Quot.sound propext
+RangeH.Marks.Clock.RepackedRows.trailDrop Quot.sound propext
+RangeH.Marks.Clock.RepackedRows.boxSol Quot.sound propext
+RangeH.Marks.Clock.RepackedRows.decode Quot.sound propext
+RangeH.Marks.Clock.RepackedRows.inputLive Quot.sound propext
+RangeH.Marks.Clock.RepackedRows.inputClosed Quot.sound propext
+RangeH.Marks.Clock.RepackedRows.pointEvent Quot.sound propext
+RangeH.Marks.Clock.RepackedRows.inputPure Classical.choice Quot.sound propext
+RangeH.Marks.Clock.RepackedRows.inputReverse Classical.choice Quot.sound propext
+RangeH.Marks.Clock.RepackedRows.iterDrop Quot.sound propext
+RangeH.Marks.Clock.RepackedRows.trailMap Quot.sound propext
+RangeH.Marks.Clock.RepackedRows.trailApprox Quot.sound propext
+RangeH.Marks.Clock.RepackedRows.Filled.forward Quot.sound propext
+RangeH.Marks.Clock.RepackedRows.Filled.backward Quot.sound propext
+RangeH.Marks.Clock.RepackedRows.inputReflect Quot.sound propext
+RangeH.Marks.Clock.RepackedRows.Filled.repeats Classical.choice Quot.sound propext
+RangeH.Marks.Clock.RepackedRows.Repeats.forward propext
+RangeH.Marks.Clock.RepackedRows.Repeats.backward Classical.choice Quot.sound propext
+RangeH.Marks.Clock.RepackedRows.pointNormal Quot.sound propext
+RangeH.Marks.Clock.Crosses.tied
+RangeH.Marks.Clock.RepackedRows.Repeats.failure propext
+RangeH.Marks.Clock.RepackedRows.uniform Classical.choice Quot.sound propext
+RangeH.Marks.Clock.RepackedRows.fixedLength Classical.choice Quot.sound propext
+RangeH.Marks.Clock.FixedOperator.closed propext
+RangeH.Marks.Clock.FixedOperator.normal
+RangeH.Marks.Clock.FixedOperator.notId Classical.choice Quot.sound propext
+RangeH.Marks.Clock.FixedOperator.noSend propext
+RangeH.Marks.Clock.FixedOperator.required Classical.choice Quot.sound propext
+RangeH.Marks.Clock.FixedOperator.gap Quot.sound propext
+RangeH.Marks.Clock.FixedOperator.reduceA Quot.sound propext
+RangeH.Marks.Clock.FixedOperator.reduceB
+RangeH.Marks.Clock.FixedOperator.expose Quot.sound propext
+RangeH.Marks.Clock.FixedOperator.recover Quot.sound propext
+RangeH.Marks.Clock.FixedOperator.criterion Classical.choice Quot.sound propext
+RangeH.Marks.Clock.firstInput
+RangeH.Marks.Clock.normalSeparate
+RangeH.Marks.Clock.adjacentNormal Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Crosses.gap Classical.choice Quot.sound propext
