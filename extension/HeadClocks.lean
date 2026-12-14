@@ -46,16 +46,23 @@ private theorem EvalN.copy (h : EvalN a xs n) (e : Approx a b) (s : Stack Approx
 /-- No root contraction can occur between applications of equal cost.
     In the second case of splitApp the first such contraction skips
     the application and substitution steps in the evaluator. -/
+private theorem EvalN.preserveApp {f x b}
+    (h : EvalN (ap f x) [] n) (k : EvalN b [] n)
+    (p : Red (ap f x) b) :
+    ∃ g y, b = ap g y ∧ Red f g ∧ Red x y := by
+  rcases Guard.splitApp p with s | ⟨w,r,t⟩
+  · exact s
+  obtain ⟨_,l,u⟩ := h.red (r.ap (.refl x))
+  obtain ⟨_,v,d⟩ := EvalN.root (b := w) (x := x) (xs := []) u
+  obtain ⟨_,j,w⟩ := v.red t
+  have := w.unique k
+  omega
+
 private theorem EvalN.split {f g x y}
     (h : EvalN (ap f x) [] n) (k : EvalN (ap g y) [] n)
     (p : Red (ap f x) (ap g y)) : Red f g ∧ Red x y := by
-  rcases Guard.splitApp p with ⟨_,_,e,r,t⟩ | ⟨b,r,t⟩
-  · cases e; exact ⟨r,t⟩
-  · obtain ⟨_,l,u⟩ := h.red (r.ap (.refl x))
-    obtain ⟨_,v,d⟩ := EvalN.root (b := b) (x := x) (xs := []) u
-    obtain ⟨_,j,w⟩ := v.red t
-    have := w.unique k
-    omega
+  obtain ⟨_,_,e,r,t⟩ := h.preserveApp k p
+  cases e; exact ⟨r,t⟩
 
 namespace Marks
 
@@ -84,6 +91,42 @@ theorem comparableTwin (e : Approx a b) (r : Red a b ∨ Red b a) : Twin a b := 
       · obtain ⟨l,t⟩ := v.split u r
         exact .app (ih (.inr l)) (ik (.inr t))
     exact unsTwin s r
+
+theorem forgetTwin (h : Twin a b) : Approx a b := by
+  induction h with
+  | var => exact .var _
+  | app _ _ f x => exact .app f x
+  | abs _ f => exact .abs f
+  | erase u _ => exact .erase u (by simp)
+
+/-- If a β-path begins and ends with matching live syntax, then it
+    preserves that syntax all the way. -/
+theorem twinBetween (e : Twin a c) (p : Red a b) (q : Red b c) : Twin a b := by
+  induction e generalizing b with
+  | var i =>
+    have same {u t} (r : Red u t) (h : u = v i) : t = v i := by
+      induction r with
+      | refl => exact h
+      | step s _ ih => subst_vars; cases s; exact ih rfl
+    rw [same p rfl]; exact .var _
+  | erase u _ => exact unsTwin u (.inl p)
+  | abs _ ih =>
+    obtain ⟨_,rfl,r⟩ := Guard.splitLam p
+    obtain ⟨_,h,t⟩ := Guard.splitLam q
+    cases h; exact .abs (ih r t)
+  | @app f g x y l r ih ik =>
+    by_cases s : Sol (ap f x)
+    · obtain ⟨_,u⟩ := s.toN
+      have v := u.copy (forgetTwin (.app l r)) .nil
+      obtain ⟨_,le,j⟩ := u.red p
+      obtain ⟨_,lt,h⟩ := j.red q
+      have := h.unique v
+      have eq := Nat.le_antisymm le (by omega)
+      cases eq
+      obtain ⟨_,_,rfl,k,d⟩ := u.preserveApp j p
+      obtain ⟨z,a⟩ := j.split v q
+      exact .app (ih k z) (ik d a)
+    exact unsTwin s (.inl p)
 
 theorem twinInterval (p : Approx a b) (q : Approx b c) (r : Twin a c) :
     Twin a b := by

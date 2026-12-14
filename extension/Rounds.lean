@@ -118,13 +118,6 @@ theorem savingCriterion (l : Below a b) (r : Below b a)
   rw [Nat.mul_succ] at e
   exact balanced ((h.iterate (i+k)).trans s) u (by omega)
 
-private theorem forgetTwin (h : Twin x y) : Approx x y := by
-  induction h with
-  | var => exact .var _
-  | app _ _ f x => exact .app f x
-  | abs _ f => exact .abs f
-  | erase u _ => exact .erase u (by simp)
-
 theorem passRounds (n) (a) : Rounds n a (passes n a) := by
   induction n generalizing a with
   | zero => exact .nil _
@@ -177,17 +170,51 @@ theorem Return.twin (e : Approx x z) (h : Return m n z x) (le : m ≤ n) :
     exact (twinInterval k p t).flip.trans t
   · exact twinInterval p k (comparableTwin (approxTrans p k) (.inr (afterPasses le r)))
 
+private theorem passesLe (h : m ≤ n) (t) : Red (passes m t) (passes n t) :=
+  afterPasses h (passRounds m t)
+
+/-- If m steps suffice with any target count n ≥ m, the
+    endpoints match after m complete developments already. -/
+theorem Return.early (e : Approx x z) (h : Return m n z x) (le : m ≤ n) :
+    Twin (passes m x) (passes m z) := by
+  have d := h.twin e le
+  have f := passesApprox e m
+  rcases h with ⟨_,r,k⟩ | ⟨_,r,k⟩
+  · have t := comparableTwin (approxTrans k (passesApprox e n)) (.inl (afterPasses le r))
+    have b := twinBetween t r.cofinal (passesLe le z)
+    have g := b.flip.trans (t.trans d.flip)
+    exact twinInterval f (forgetTwin g)
+      (comparableTwin (approxTrans f (forgetTwin g)) (.inl (passesLe le x)))
+  · have t := comparableTwin (approxTrans (passesApprox e n) k) (.inr (afterPasses le r))
+    have b := twinBetween t.flip r.cofinal (passesLe le x)
+    have g := d.flip.trans (t.trans b)
+    have a := comparableTwin (approxTrans (forgetTwin g) f) (.inr (passesLe le z))
+    exact g.flip.trans a
+
+theorem Return.initial (e : Approx x z) (h : Return m 0 z x) : Twin x z := by
+  rcases h with ⟨_,r,k⟩ | ⟨_,r,k⟩
+  · have t := comparableTwin (approxTrans k e) (.inr r.red)
+    exact (twinInterval k e t).flip.trans t
+  · exact twinInterval e k (comparableTwin (approxTrans e k) (.inl r.red))
+
+theorem Return.one (e : Approx x z) (h : Return m n z x) (le : m ≤ 1) :
+    Twin (pass x) (pass z) := by
+  obtain _ | m := m
+  · exact (h.develop 1).early (passesApprox e 1) (Nat.zero_le _)
+  have eq : m = 0 := by omega
+  subst m
+  cases n with
+  | zero => exact (h.develop 1).initial (passesApprox e 1)
+  | succ _ => exact h.early e (by omega)
+
 theorem shortReturn (e : Approx x y) (d : Approx y z)
     (r : Return m n z x) (le : m ≤ n) : H x y := by
   have u := twinInterval (passesApprox e n) (passesApprox d n)
     (r.twin (approxTrans e d) le)
   exact (passesRed x n).eqH.trans (u.eqH.trans (passesRed y n).eqH.symm)
 
-theorem zeroReturn (e : Approx x y) (d : Approx y z) (h : Return m 0 z x) : H x y := by
-  rcases h with ⟨_,r,k⟩ | ⟨_,r,k⟩
-  · exact (intervalOfRed k (approxTrans e d) (.inr r.red)).symm.trans
-      (intervalOfRed (approxTrans k e) d (.inr r.red))
-  · exact intervalOfRed e (approxTrans d k) (.inl r.red)
+theorem zeroReturn (e : Approx x y) (d : Approx y z) (h : Return m 0 z x) : H x y :=
+  (twinInterval e d (h.initial (approxTrans e d))).eqH
 
 /-- In a minimal counterexample both ways of counting the same
     comparison are realised with complementary positive offsets.

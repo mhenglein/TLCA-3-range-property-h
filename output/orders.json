@@ -198,6 +198,21 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Return.early": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Return.initial": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Return.one": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Return.twin": [
       "Classical.choice",
       "Quot.sound",
@@ -310,6 +325,16 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.delayedPeak": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.delayedShortcut": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.diagramGap": [
       "Classical.choice",
       "Quot.sound",
@@ -358,6 +383,9 @@
     "RangeH.Marks.fixedInputs": [
       "Classical.choice",
       "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.forgetTwin": [
       "propext"
     ],
     "RangeH.Marks.imageH": [
@@ -531,6 +559,11 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.shortcut": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.sixShape": [
       "Classical.choice",
       "Quot.sound",
@@ -603,6 +636,11 @@
     "RangeH.Marks.treeUnfold": [
       "propext"
     ],
+    "RangeH.Marks.twinBetween": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.twinInterval": [
       "Quot.sound",
       "propext"
@@ -619,6 +657,10 @@
     ],
     "RangeH.Marks.uniqueLeastSpectrum": [
       "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.valleyReturns": [
       "Quot.sound",
       "propext"
     ],
@@ -949,11 +991,11 @@
   "lean_commit": "819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
   "replayed_module": "Orders",
   "sha256": {
-    "checks/Comparison.lean": "84827a2b9deaebed4d1befd7b9cdeabdd3fe518a17f4c6f47ffc366f0472a9a0",
+    "checks/Comparison.lean": "703add722f24ac0c638e717bbef3a145bba738fb99c0406dc785cbd78929db31",
     "checks/Counterexample.lean": "8ccb74067d297291bd6b829af9731555691fd2d85a4a74ae394ad81c199a331c",
     "checks/Five.lean": "9c884c5e6bb65565a4eee275df562ab5f0ee1d7f67594934a426039914ebaf62",
     "checks/Meets.lean": "20bab4fbd1845a0e92f09bf671df450c4f065924b6e2333fcdc23ede2f841069",
-    "checks/comparison.txt": "078deecb24bdf9d98fde7ca23df4f46c0001370b4884c2eeb12ee3fa30a82b8d",
+    "checks/comparison.txt": "1e4434ff2bbd00bb1e90eb3011c3219e3885f3ecfd47a5ca9a907a8dc24a215f",
     "checks/counterexample.txt": "d1ee089c1479ee1ea73103a3d3eeb3851a6f755b087ade1ca91e852df3bb8673",
     "checks/expected.txt": "73bce9084d4009863762f06df63e40ff3302eb495055e17abffb2395281e7fc5",
     "checks/meets.txt": "f5e77b530b35a84480261ec2c1dca7137ac529ae058ea61bdb87ad12615fdc2b",
@@ -966,7 +1008,7 @@
     "extension/Five.lean": "77949a752174229e12a419a342b48c93049924a9a5c1fd3b579fed0f26e3d11c",
     "extension/FixedInputs.lean": "1d598ca601add14a5a6ec93b776864c6cd8ef0e9cbe550256afc73ee9369b5a4",
     "extension/FrontierSize.lean": "0ab061f404b9928fbeea4090b00682b73c145ada90bb32d93fe4b8725e433f8e",
-    "extension/HeadClocks.lean": "36cafba7d0b5b5fd2e238314e5e3de6910e6c5f9de69f2d59e0e902037e4c3d6",
+    "extension/HeadClocks.lean": "c0363a6ba1c534fac05c0e2052dd7d62403d3a3f80566020c66947ae12f58582",
     "extension/MarkArity.lean": "abbe687f8a19ac07eb0457960933d22d0981e4e84dad07426e62d58f37a05a4e",
     "extension/MarkCapture.lean": "368c25e7e5718cdea8d6d9a656ed742b17a52bfa7c1cad3c5c9684501120fa07",
     "extension/MarkCode.lean": "982b26498b43f487491f929170d456f84dc9fa5f2ea4ad0e040fc9da3720e3e5",
@@ -982,18 +1024,19 @@
     "extension/NoMeets.lean": "0faa9f8605629d81b06e459f769e5b549e2a2d36fd1d62a69822e2f82992dde8",
     "extension/Obstruction.lean": "09bd28feaefb28b7b425c654d7b1baf6833d1dedc49de93a25d0ccbb2a2f04df",
     "extension/OrderedRanges.lean": "e6defe4bfab82648760ab402b58a541a27ebad4b17377acc98baf18ebabb7cfb",
+    "extension/ParallelPeak.lean": "4a7164f416db9a5281be28803ba2b09a0a2c404d16ced41c7b320587998607de",
     "extension/Preorders.lean": "1a27fce903c1b7c0bc240c03fc93c9c952027dc3c61a942b3d1fae2ac10cc049",
     "extension/Rate.lean": "efee921998569f587669026b648fcb53125f7823c13b123521d740c67be029d4",
-    "extension/Rounds.lean": "7210874578163c5f917a7f046f3afecd9eabdc140a32dcdc4dc67da0e2ba63cf",
+    "extension/Rounds.lean": "63f9c36e11fd5ca9a3d72f4e7079bbbf9d60072657afeaf60e492b97f2328336",
     "extension/Spaced.lean": "4f12c2ab5cd9cebb4e99ae2936377815db5319f8e48615e01dd7759c6ff8d091",
     "extension/TiedMeets.lean": "3c6e7571e5f862a7970739e6d344f66986bf45c61f5883ef85c66b1d386c789e",
     "lean-toolchain": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71",
     "output/TLCA3.lean": "88bc1cf2677c9ade16c087e070fffe00786f435b36ec612f128374220ad8cb04",
     "output/meets.json": "72a4ef8d2e1b6d97c17f129b07836aa4cac4ebebf6a6a3e77324fef989fbb5ae",
     "scripts/verify.py": "d881ad608bace21d3733059171b2fe2bbbdeb9dcfc2c3698f0c62f21a4a497ab",
-    "scripts/verify_orders.py": "104cb74b3cef3d7a0dba977e5bb07e97137fb1c5f7dfde018b09af6b17de2a76",
+    "scripts/verify_orders.py": "c4a3cdf8633999b70d0d1a7642ffe7447bce0bc68a5737896c8654552946dfd0",
     "scripts/verify_patterns.py": "b65440f53b30bbb00a0bcfda6aec6ba8586c3b86742b5063a4e4d8c308e7b1e6"
   },
-  "standalone_sha256": "08e5b6384b51fdbbdafa60e00122978a3af661f24e8023ece9cba0cc35da486d",
+  "standalone_sha256": "9394e52469e646c98054ddb187351b7afc5c0df5ab5dddf45c5776856f82bf87",
   "status": "pass"
 }

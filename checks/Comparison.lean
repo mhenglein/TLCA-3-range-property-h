@@ -4,7 +4,7 @@ import extension.Preorders
 import extension.Antichain
 import extension.BinaryTree
 import extension.TiedMeets
-import extension.Rounds
+import extension.ParallelPeak
 
 open RangeH RangeH.Tm RangeH.Frontier RangeH.Marks
 
@@ -71,6 +71,24 @@ example : (∀ a b, Below a b → Below b a → H a b) ↔
     exact h x y z n p a b c e d ⟨i,j,l,r,f⟩
   · intro h x y z n p a b c e d t
     exact h x y z n p a b c e d t.pos t.other t.down t.up t.minimal
+
+-- No fixed finite horizon suffices, even with a one-step fork and join.
+example (n : Nat) :
+    ∃ t x z w, Closed t ∧ Par t x ∧ Par t z ∧ Par x w ∧ Par z w ∧
+      Shape false x z ∧ (∀ k, k < n+3 → ¬ Shape true (passes k x) (passes k z)) ∧
+      passes (n+3) x = passes (n+3) z ∧
+      passes (n+4) x = ident ∧ passes (n+4) z = ident ∧
+      ∀ y, Shape false x y → passes (n+4) y = ident :=
+  delayedPeak n
+
+example (n : Nat) :
+    ∃ x z, Closed x ∧ Closed z ∧ Approx x z ∧
+      (∃ u, Rounds 2 z u ∧ Approx u (pass x)) ∧
+      (∃ v, Rounds 2 x v ∧ Approx (pass z) v) ∧
+      (∀ k, (∃ m q, m < 2 ∧ (Timed m q (passes k z) (passes k x) ∨
+        Dual m q (passes k z) (passes k x))) ↔ n+2 ≤ k) ∧
+      ∀ y, Approx x y → Approx y z → H y ident :=
+  delayedShortcut n
 
 -- This program need not have finite range.
 example : (∀ a b, Below a b → Below b a → H a b) ↔
@@ -222,3 +240,12 @@ example (n : Nat) :
 #print axioms RangeH.Marks.zeroReturn
 #print axioms RangeH.Marks.Tight.disagree
 #print axioms RangeH.Marks.tightCriterion
+#print axioms RangeH.Marks.forgetTwin
+#print axioms RangeH.Marks.twinBetween
+#print axioms RangeH.Marks.Return.early
+#print axioms RangeH.Marks.Return.initial
+#print axioms RangeH.Marks.Return.one
+#print axioms RangeH.Marks.valleyReturns
+#print axioms RangeH.Marks.shortcut
+#print axioms RangeH.Marks.delayedPeak
+#print axioms RangeH.Marks.delayedShortcut

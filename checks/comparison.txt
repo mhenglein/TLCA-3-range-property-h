@@ -73,3 +73,12 @@ RangeH.Marks.shortReturn Classical.choice Quot.sound propext
 RangeH.Marks.zeroReturn Classical.choice Quot.sound propext
 RangeH.Marks.Tight.disagree propext
 RangeH.Marks.tightCriterion Classical.choice Quot.sound propext
+RangeH.Marks.forgetTwin propext
+RangeH.Marks.twinBetween Classical.choice Quot.sound propext
+RangeH.Marks.Return.early Classical.choice Quot.sound propext
+RangeH.Marks.Return.initial Classical.choice Quot.sound propext
+RangeH.Marks.Return.one Classical.choice Quot.sound propext
+RangeH.Marks.valleyReturns Quot.sound propext
+RangeH.Marks.shortcut Classical.choice Quot.sound propext
+RangeH.Marks.delayedPeak Classical.choice Quot.sound propext
+RangeH.Marks.delayedShortcut Classical.choice Quot.sound propext
