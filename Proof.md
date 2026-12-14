@@ -92,6 +92,8 @@ Z ⇒ᵐ U ⊑₀ Dⁿ X          Dⁿ Z ⊑₀ V ⇐ᵐ X
 
 A return with `n = 0` or `m ≤ n` forces equality throughout the interval. In a shortest failure there would be a closed interval with **both** kinds of return, one with counts (i+j,i), the other with (i+j,j), for positive i,j. No simultaneous development of that interval could admit a shorter return, or even match the endpoints by two-sided erasure. [Theorem 6.10](paper/FinitePatterns.pdf#page=18) proves these necessary conditions. No such failure is known here.
 
+A [checked family of examples](extension/ParallelPeak.lean) shows why a fixed cutoff on the stages cannot decide that minimality condition. For any h ≥ 3 both endpoints can come from one parallel step each and join in one more. Both returns with counts (2,1) exist. The first shorter return appears at stage h−1 and the first simultaneous two-sided match at h. Nevertheless every term above the lower endpoint in ⊑₀ reaches I after h+1 complete developments. [Example 6.12](paper/FinitePatterns.pdf#page=19) gives the construction. The syntax grows with h, so this leaves term-dependent bounds open.
+
 Three other consequences help locate the problem.
 
 - [`fixedInputs`](extension/FixedInputs.lean) realizes a comparison with a closed upper term at Ω and I. At every erasure replace the upper subterm T by `s T` for a single fresh variable s and abstract it. Testing the reverse comparison at I suffices for the whole question. The resulting program need not have finite range.

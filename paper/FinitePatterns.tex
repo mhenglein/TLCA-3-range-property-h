@@ -910,8 +910,8 @@ closed. Substitution for $s$ then makes $F$ constant.
 
 \begin{lemma}\label{lem:clocks}
 If $X\sqsubseteq_0 Z$ and either $X\red Z$ or $Z\red X$, then
-$X\simeq_0 Z$. In particular every $Y$ between them in
-$\sqsubseteq_0$ satisfies $X\eqh Y$.
+$X\simeq_0 Z$. Whenever $X\sqsubseteq_0 Y\sqsubseteq_0 Z$
+and $X\simeq_0 Z$, we have $X\simeq_0 Y$ and hence $X\eqh Y$.
 \end{lemma}
 \begin{proof}
 Count the transitions of the head evaluator with an argument stack
@@ -1107,6 +1107,91 @@ after every further simultaneous development. A two-sided match
 would give a return with counts $(0,0)$.
 \end{proof}
 
+\subsection{No uniform cutoff for the minimality test}\label{sec:delay}
+
+The first possible counts in \cref{thm:short} have $i=j=1$.
+Even there the minimality condition cannot be checked by testing
+an initial segment of the stages $k$ of fixed length.
+
+\begin{lemma}\label{lem:shortcut}
+For $X\sqsubseteq_0 Z$, a return with $m<2$ and some $n$ exists
+if and only if $DX\simeq_0 DZ$.
+\end{lemma}
+\begin{proof}
+A match gives the first kind of return with $m=n=1$. Conversely
+$n=0$ already gives $X\simeq_0 Z$ by \cref{lem:clocks}, and $D$
+preserves two-sided matches by structural comparison in both
+directions. For $m\le n$ we show that $D^m X\simeq_0 D^m Z$.
+
+First observe that if $S\red T\red W$ and $S\simeq_0 W$, then
+$S\simeq_0 T$. In the proof of \cref{lem:clocks}, equality of the
+endpoint costs forces the same cost at $T$. Thus both reductions
+split at a solvable application, and the same induction applies.
+
+In the first kind of return,
+\[
+ U\red D^m Z\red D^n Z,\qquad
+ U\sqsubseteq_0 D^n X\sqsubseteq_0 D^n Z .
+\]
+By \cref{lem:clocks} and the observation, all four terms match up to
+two-sided erasure. Hence $D^m X\sqsubseteq_0 D^m Z\simeq_0 D^n X$,
+and $D^m X\red D^n X$ gives the claim by the same lemma.
+In the other case use $V\red D^m X\red D^n X$ and
+$D^n X\sqsubseteq_0 D^n Z\sqsubseteq_0 V$. Now
+$D^n Z\simeq_0 D^m X\sqsubseteq_0 D^m Z$ and $D^m Z\red D^n Z$.
+\end{proof}
+
+\begin{example}\label{ex:delay}
+For each $h\geq 3$ there are closed $X\sqsubseteq_0 Z$ with a
+common source and a common reduct, all four arrows single parallel
+steps. Both returns with counts $(2,1)$ exist. Yet $D^kX\simeq_0 D^kZ$
+first holds at $k=h$, and a return with $m<2$ first appears at
+$k=h-1$. Every $Y$ with $X\sqsubseteq_0 Y$ satisfies $D^{h+1}Y=I$.
+
+To see the delay, put $C_0^d=I$ and, for $r>0$, let
+\[
+ C_r^d=\underbrace{I\cdots I}_{r-1}\,(\lambda w.I)\,d,
+ \qquad d\in\{\Omega,I\}.
+\]
+Application associates to the left. Thus $D C_r^d=C_{r-1}^d$.
+Nest these delayed identities in opposite orders, starting with
+$L_0(t)=t$ and $R_0=I$.
+\[
+ L_{r+1}(t)=L_r(C_r^\Omega t),\qquad R_{r+1}=C_r^I R_r .
+\]
+Then $D(L_{r+1}(t))=L_r(Dt)$ and $D R_{r+1}=R_r$ by induction.
+Define
+\[
+ \begin{aligned}
+ C&=\lambda v.L_h(v), & B&=\lambda u.C(C_h^\Omega u),\\
+ F_d(T)&=\lambda u.(\lambda x.x(C_h^d u))T, & A&=F_\Omega(B),\\
+ S_d&=F_d(B)R_{h+1}, & U&=F_I(A)R_{h+1}.
+ \end{aligned}
+\]
+We have $DB=C$, so $A\Rightarrow B$ by contracting the inner
+application and developing $B$ while leaving $C_h^\Omega u$
+untouched. Using just this step in $U$ gives $Z=S_I$. Instead
+contract the two outer redexes of $U$, keeping $A$ and $C_h^I$
+unchanged and developing $R_{h+1}$. This gives
+$A(C_h^I R_h)=A R_{h+1}=S_\Omega=X$. The two sides differ only at
+the marker $\Omega$ versus $I$. Both reduce to $DU$ in one step.
+From $DU$ one more step reaches either $DX$ or $DZ$, giving both
+returns.
+
+Directly, $D S_d=C(C_{h-1}^d R_h)$. Induction from the next pass gives
+\[
+ D^k S_d=L_{h-k+1}\bigl(C_{h-k}^d R_{h-k+1}\bigr)
+ \qquad (2\leq k\leq h).
+\]
+At $k=h-1$ the two markers are still opposite each other in
+$C_1^d=(\lambda w.I)d$. All enclosing subterms are solvable, so
+two-sided erasure cannot match the markers. There was no earlier
+match, since $D$ preserves matches. At $k=h$ the terms are
+identical, and the next pass yields $I$. This also holds for $Y$
+since $I\sqsubseteq_0 D^{h+1}Y$ forces literal equality.
+\Cref{lem:shortcut} gives the first stage admitting a shorter return.
+\end{example}
+
 The question remains open. In \cref{thm:short} can both returns
 occur with $X\neqh Y$? An apparent precedent is Selinger's
 construction for $\beta$ and $\beta\eta$ \cite[Proposition~2.1 and
@@ -1208,7 +1293,7 @@ The declarations \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob
 
 \paragraph{Mutual comparison.}
 The remaining links are relative to the local proof revision
-\file{51f94b47188985a5cf7e577bb99b99fe980fe1f6}. In
+\file{3a0e4e6eff6946f75928187cee0e7c4f5cfbc4e7}. In
 \href{../extension/Comparison.lean}{\file{Comparison.lean}},
 \file{reflectH} and \file{imageH} give the equality part of
 \cref{lem:reflect}. We use it to separate outputs in
@@ -1227,18 +1312,26 @@ See
 \href{../extension/Comparison.lean}{\file{betaCriterion}} and
 \href{../extension/HeadClocks.lean}{\file{comparableTwin}}
 (\cref{thm:interval,lem:clocks}).
+
 For \cref{thm:necessary} see
 \href{../extension/Antichain.lean}{\file{betaAntichains}},
 \href{../extension/Obstruction.lean}{\file{liveCompare}} and
 \href{../extension/FrontierSize.lean}{\file{pendingUnbounded}}.
-See \file{partialNormalCriterion} for normal forms with holes.
+The special case for normal forms with holes is \file{partialNormalCriterion}.
 For \cref{ex:binary} see
 \href{../extension/BinaryTree.lean}{\file{treeUnfold}, \file{treeGrowth} and
-\file{treeCriterion}}. For \cref{thm:passes} see
+\file{treeCriterion}}.
+
+The two conclusions of \cref{thm:passes} are
 \href{../extension/Rate.lean}{\file{passCriterion} and \file{pendingLinear}}.
 In \href{../extension/Rounds.lean}{\file{Rounds.lean}},
 \file{zeroReturn}, \file{shortReturn}, \file{tightCriterion} and
 \file{Tight.disagree} give \cref{thm:short}.
+For \cref{lem:shortcut,ex:delay} see
+\href{../extension/HeadClocks.lean}{\file{twinBetween}} and
+\href{../extension/Rounds.lean}{\file{Return.early}}, then
+\href{../extension/ParallelPeak.lean}{\file{ParallelPeak.lean}} for
+\file{shortcut}, \file{delayedPeak} and \file{delayedShortcut}.
 The iteration in \cref{ex:binary} and the discussion of Selinger are
 informal. See \href{../checks/Comparison.lean}{\file{checks/Comparison.lean}}
 for expanded statements.
@@ -1249,7 +1342,7 @@ Use Lean~4.33.1 with no external packages. From the repository root run
 \begin{center}
 \file{python3 scripts/verify\_orders.py}
 \end{center}
-This checks 206 exact axiom sets and runs ordinary and fresh kernel
+This checks 215 exact axiom sets and runs ordinary and fresh kernel
 replay on one import-free proof. The main results use
 \file{propext}, \file{Classical.choice} and \file{Quot.sound}.
 The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/output/orders.json}{earlier record}
