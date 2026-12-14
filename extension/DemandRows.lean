@@ -8,14 +8,18 @@ open L Frontier
 
 variable {k d : Nat} {t : Tm}
 
-def DemandRow (k d : Nat) (s z : Nat → Tm) :=
-  (∀ i, i ≤ k → During d (s (k+i)) (z i) ∧ Required (z i)) ∧
+def RowFrom (l k d : Nat) (s z : Nat → Tm) :=
+  (∀ i, i ≤ k → During d (s (l+i)) (z i) ∧ Required (z i)) ∧
   ∀ i, i < k → Parts (z i) (z (i+1))
 
-def DemandRows (k : Nat) (s t : Nat → Tm) :=
-  ∃ d z w, DemandRow k d s z ∧ DemandRow k d t w ∧
+def RowsFrom (l k : Nat) (s t : Nat → Tm) :=
+  ∃ d z w, RowFrom l k d s z ∧ RowFrom l k d t w ∧
     (∀ i, i ≤ k → Approx (z i) (w i) ∧ Parts (z i) (w i)) ∧
     ∀ i, i < k → Parts (w i) (z (i+1))
+
+def DemandRow (k d : Nat) (s z : Nat → Tm) := RowFrom k k d s z
+
+def DemandRows (k : Nat) (s t : Nat → Tm) := RowsFrom k k s t
 
 namespace Events
 
@@ -57,22 +61,22 @@ private theorem thread {P : Nat → Tm → Prop} {Q : Nat → Tm → Tm → Prop
     have e : i = k := by omega
     rwa [e]
 
-theorem demandRows (h : Link Eq x y) (s : Sol x.raw) (r : Run x rs)
-    (u : Kept n rs.length ps.length x a f) (v : Kept n rs.length ps.length y b g)
+theorem Chart.demandRows {offset : Nat} (h : Link Eq x y) (s : Sol x.raw) (r : Run x rs)
+    (u : Chart n rs.length ps.length x a f) (v : Chart n rs.length ps.length y b g)
     (e : Link (Spread d) b a) (q : Run b ps) (t : Sol b.raw)
-    (c : Chain g f ps.length (k+k) p) (fire : Charge (n+k*(d+d)) (state x (p k)))
-    (hk : 0 < k) :
-    DemandRows k (fun i => (state x (p i)).raw) (fun i => (state y (p i)).raw) := by
+    (c : Chain g f ps.length (offset+k) p) (fire : Charge (n+k*(d+d)) (state x (p offset)))
+    (hk : 0 < offset+k) :
+    RowsFrom offset k (fun i => (state x (p i)).raw) (fun i => (state y (p i)).raw) := by
   obtain ⟨j,z,ns,rq⟩ := fire
-  let X (i : Nat) := state x (p (k+i))
-  let Y (i : Nat) := state y (p (k+i))
+  let X (i : Nat) := state x (p (offset+i))
+  let Y (i : Nat) := state y (p (offset+i))
   let M (i : Nat) := n+(k-i)*(d+d)
   let P (i : Nat) (z : Tm) := Nest (M i) j (X i) z ∧ Required z
   let Q (i : Nat) (z w : Tm) := Nest (M i) j (Y i) w ∧ Required w ∧ Approx z w ∧ Parts z w
-  have valid (i : Nat) (l : i ≤ k) : p (k+i) < rs.length := by
-    have pos : k+k=k+k-1+1 := by omega
+  have valid (i : Nat) (l : i ≤ k) : p (offset+i) < rs.length := by
+    have pos : offset+k=offset+k-1+1 := by omega
     rw [pos] at c
-    exact traceRange u v c (by omega)
+    exact Chain.traceBounds u.bound v.bound c (by omega)
   have src (i : Nat) (l : i ≤ k) : Sol (X i).raw :=
     s.fwd (located r (Nat.le_of_lt (valid i l)))
   have along (i : Nat) (l : i ≤ k) : Link Eq (X i) (Y i) :=
@@ -81,7 +85,7 @@ theorem demandRows (h : Link Eq x y) (s : Sol x.raw) (r : Run x rs)
     obtain ⟨_,p,l',b⟩ := a.1.same (along _ l) (src _ l)
     exact ⟨_,p,a.2.mono (a.1.live (src _ l)) b,l',b⟩
   have across {i z w} (l : i < k) (a : Q i z w) : ∃ t, P (i+1) t ∧ Parts w t := by
-    obtain ⟨b',l',i',j'⟩ := c.edge (k+i) (by omega)
+    obtain ⟨b',l',i',j'⟩ := c.edge (offset+i) (by omega)
     have sg := v.split _ l'
     have sf := u.split _ l'
     rw [i'] at sg
@@ -117,6 +121,13 @@ theorem demandRows (h : Link Eq x y) (s : Sol x.raw) (r : Run x rs)
     ⟨fun i l => ⟨(pw i l).1.during,(pw i l).2.1⟩,
     fun i l => (qw i l).trans (pw (i+1) l).2.2.2⟩,fun i l => (pw i l).2.2,qw⟩
 
+theorem demandRows (h : Link Eq x y) (s : Sol x.raw) (r : Run x rs)
+    (u : Kept n rs.length ps.length x a f) (v : Kept n rs.length ps.length y b g)
+    (e : Link (Spread d) b a) (q : Run b ps) (t : Sol b.raw)
+    (c : Chain g f ps.length (k+k) p) (fire : Charge (n+k*(d+d)) (state x (p k)))
+    (hk : 0 < k) :
+    DemandRows k (fun i => (state x (p i)).raw) (fun i => (state y (p i)).raw) :=
+  Chart.demandRows h s r u.chart v.chart e q t c fire (by omega)
 
 /-- A call can always be bypassed if every live labelled pruning
     can advance against every extension of that pruning. -/
@@ -124,20 +135,27 @@ def Bypass (x : Tm) := ∀ ⦃m : Nat⦄ ⦃a z t : L⦄ ⦃rs : List Rank⦄, a
   Link Eq z a → Link Eq z t → Sol z.raw → Run z rs → 0 < rs.length →
   ∃ i u, 0 < i ∧ i ≤ rs.length ∧ Relation.TransGen (Skip m) u t ∧ Shadow id (state z i) u
 
-theorem cannotBypass {C : Tm → Tm} {c : Aim} {t : L} {i : Nat}
-    (s : Slot C) (p : Flow n x a) (q : Flow n y b)
+theorem cannotBypassRed {C : Tm → Tm} {c : Aim} {t : L} {i : Nat}
+    (s : Slot C) (p : Red x.raw a.raw) (q : Red y.raw b.raw)
     (r : Approx b.raw a.raw) (h : ¬ Focus c C x.raw y.raw a.raw b.raw)
     (g : Run x rs) (l : i < rs.length) (w : LastAt m C x t rs.length i) :
     ¬ Bypass (state x i).raw := by
   intro skip
   obtain ⟨_,v,z,a,k,j⟩ := w.1.2
-  have sz := beforeCut s p q r h (located g w.1.1) j
+  have sz := beforeCutRed s p q r h (located g w.1.1) j
   obtain ⟨_,e,o⟩ := tail g w.1.1
   obtain ⟨_,u⟩ := runExists sz
   cases (a.equalRun sz u).unique e
   obtain ⟨t',_,c,f,y,z⟩ := skip (m := m) rfl a k sz u (by omega)
   exact w.2 (i+t') (by omega) (by omega)
     ⟨_,.inr (v.extend y),by rw [add]; exact Shadow.along s a sz j u f z⟩
+
+theorem cannotBypass {C : Tm → Tm} {c : Aim} {t : L} {i : Nat}
+    (s : Slot C) (p : Flow n x a) (q : Flow n y b)
+    (r : Approx b.raw a.raw) (h : ¬ Focus c C x.raw y.raw a.raw b.raw)
+    (g : Run x rs) (l : i < rs.length) (w : LastAt m C x t rs.length i) :
+    ¬ Bypass (state x i).raw :=
+  cannotBypassRed s p.raw q.raw r h g l w
 
 end Events
 

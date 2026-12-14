@@ -25,6 +25,7 @@ import extension.MaskedRows
 import extension.EtaRowsLimit
 import extension.EtaForward
 import extension.SharedArgument
+import extension.PaddedTest
 
 open RangeH RangeH.Tm RangeH.Frontier RangeH.Marks
 
@@ -807,6 +808,43 @@ example : ForwardBound (EtaRows.call 0) ∧ ¬ DemandBound (EtaRows.call 0) :=
 example : ∃ f g, Turn (ap f ident) (ap g ident) ∧ Forwards 1 (ap f ident) ∧
     Below g f ∧ ¬ Below f g ∧ Required (ap f ident) ∧ Required (ap g ident) :=
   ⟨_,_,Shared.step,Shared.passesOn,Shared.lower,Shared.strict,Shared.required⟩
+
+-- Chronological tests include both ends of the comparison.
+example {x y k} (p : Below x y) (q : Below y x) (e : ¬ H x y) (h : 0 < k) :
+    ∃ a r s l i j, Inside x a ∧ Tied a ∧ ProperRun k a r s ∧ (l = 0 ∨ l = k) ∧
+      (∀ t, t ≤ k → t ≠ l → r l < r t) ∧ NextEdge k l r i j ∧
+      (Sends (r j-r l) (s l) →
+        ∃ u, Below (operatorOf (s i)) u ∧ Below u (operatorOf (s (i+1))) ∧
+          ¬ H (operatorOf (s i)) u) ∧
+      (SeparateReturn (r j-r l) (s l) → Tied (operatorOf (s l))) ∧
+      (Unshared (r j-r l) (s l) → ¬ ∃ b u, s l = ap (lam b) u) := by
+  obtain ⟨_,_,_,_,a,t,w⟩ := Tied.sent ⟨_,p,q,e⟩ h
+  obtain ⟨_,_,b⟩ := w.1.nextEdge h
+  exact ⟨_,_,_,_,_,_,a,t,w.2.1,w.1.1,w.1.2,b,w.different b,w.transfer b,w.notDirect b⟩
+
+example {x y k} (p : Approx x y) (q : Below y x) (e : ¬ H x y) (h : 0 < k) :
+    ∃ a b r s t l i j, Inside x a ∧ Inside y b ∧ Pair a b ∧ SentSelection k l a b r s t ∧
+      NextEdge k l r i j ∧ (Sends (r j-r l) (s l) →
+        ¬ H (operatorOf (s l)) (operatorOf (t l)) ∧
+        ((i = l ∧ SeparateReturn (r j-r l) (s l) ∨ i+1 = l ∧ SeparateReturn (r j-r l) (t l)) →
+          Pair (operatorOf (s l)) (operatorOf (t l)))) ∧
+      (DirectCall (s l) →
+        ¬ (i = l ∧ Unshared (r j-r l) (s l) ∨ i+1 = l ∧ Unshared (r j-r l) (t l))) := by
+  obtain ⟨_,_,_,_,_,_,f,g,z,d,w⟩ := Pair.sent ⟨p,q,e⟩ h
+  obtain ⟨_,_,b⟩ := d.2.1.nextEdge h
+  have u := w _ _ b.1 b.2.1 b.2.2
+  exact ⟨_,_,_,_,_,_,_,_,f,g,z,d,b,fun v => ⟨u.1 v,w.pair b d.1 z.live v⟩,u.2⟩
+
+example (g : Nat → Nat) : ∃ x, Closed x ∧ SentBound x ∧ ¬ ForwardBound x ∧ ¬ Tied x ∧
+    ∃ f : Nat → Tm, f 0 = x ∧ (∀ i, Sol (f i)) ∧
+      ∀ i, ∃ n u p s, Complete n (f i) u ∧ Inside u (f (i+1)) ∧
+        ForwardRun (n + g i + 1) (f (i+1)) p s :=
+  ⟨_,PaddedRows.callClosed 0,PaddedRows.sentBound,PaddedRows.noBound,
+    fun ⟨_,p,q,d⟩ => d (PaddedRows.sentBound.separate p q),PaddedRows.nested g⟩
+
+example : ∃ x y, Closed x ∧ Closed y ∧ Red x y ∧ ¬ ForwardBound x ∧ ForwardBound y :=
+  ⟨_,_,PaddedRows.callClosed 0,EtaRows.callClosed 0,PaddedRows.callRed 0,
+    PaddedRows.noBound,EtaRows.forwardBound⟩
 
 end Middle
 
@@ -2111,3 +2149,134 @@ end Middle
 #print axioms RangeH.Marks.Clock.Events.forwardAt
 #print axioms RangeH.Marks.Clock.Events.extractForward
 #print axioms RangeH.Marks.Clock.forwardFailure
+#print axioms RangeH.Marks.Clock.Events.Kept.chart
+#print axioms RangeH.Marks.Clock.Events.Chain.traceBounds
+#print axioms RangeH.Marks.Clock.Events.Chart.readOff
+#print axioms RangeH.Marks.Clock.Events.Chart.drift
+#print axioms RangeH.Marks.Clock.Events.shadowChildrenSame
+#print axioms RangeH.Marks.Clock.Events.Chart.demandRows
+#print axioms RangeH.Marks.Clock.Events.cannotBypassRed
+#print axioms RangeH.Marks.Clock.Events.fillAt
+#print axioms RangeH.Marks.Clock.Events.Chart.innerChain
+#print axioms RangeH.Marks.Clock.Events.beforeCutRed
+#print axioms RangeH.Marks.Clock.Events.chooseDemandRed
+#print axioms RangeH.Marks.Clock.Turns.followAbove
+#print axioms RangeH.Marks.Clock.Events.Segment.red
+#print axioms RangeH.Marks.Clock.Events.Segment.trans
+#print axioms RangeH.Marks.Clock.Events.Segment.forward
+#print axioms RangeH.Marks.Clock.Events.Segment.backward
+#print axioms RangeH.Marks.Clock.Events.Segment.project
+#print axioms RangeH.Marks.Clock.Events.Route.red
+#print axioms RangeH.Marks.Clock.Events.simple
+#print axioms RangeH.Marks.Clock.Events.fullWindow
+#print axioms RangeH.Marks.Clock.Events.Window.source
+#print axioms RangeH.Marks.Clock.Events.Window.target
+#print axioms RangeH.Marks.Clock.Events.Segment.source
+#print axioms RangeH.Marks.Clock.Events.Segment.target
+#print axioms RangeH.Marks.Clock.Events.Route.window
+#print axioms RangeH.Marks.Clock.Sends.above
+#print axioms RangeH.Marks.Clock.Events.Segment.run
+#print axioms RangeH.Marks.Clock.Events.Segment.fillWith
+#print axioms RangeH.Marks.Clock.Events.sendsAt
+#print axioms RangeH.Marks.Clock.Events.sendsLater
+#print axioms RangeH.Marks.Clock.Pop.raised
+#print axioms RangeH.Marks.Clock.Events.Segment.raised
+#print axioms RangeH.Marks.Clock.Events.routes
+#print axioms RangeH.Marks.Clock.Events.Routes.red
+#print axioms RangeH.Marks.Clock.Events.Lands.live
+#print axioms RangeH.Marks.Clock.Events.delayed
+#print axioms RangeH.Marks.Clock.Events.ReturnsTo.live
+#print axioms RangeH.Marks.Clock.Events.ReturnsTo.matchUp
+#print axioms RangeH.Marks.Clock.Events.Skip.flex
+#print axioms RangeH.Marks.Clock.Events.Flex.body
+#print axioms RangeH.Marks.Clock.Events.flexAccessible
+#print axioms RangeH.Marks.Clock.Events.leftDelay
+#print axioms RangeH.Marks.Clock.Events.rightDelay
+#print axioms RangeH.Marks.Clock.Events.ReturnsTo.undo
+#print axioms RangeH.Marks.Clock.Events.delayedRight
+#print axioms RangeH.Marks.Clock.Events.fromHere
+#print axioms RangeH.Marks.Clock.Events.riseEither
+#print axioms RangeH.Marks.Clock.Events.atEnd
+#print axioms RangeH.Marks.Clock.Events.laterShift
+#print axioms RangeH.Marks.Clock.Events.Routes.windows
+#print axioms RangeH.Marks.Clock.Events.rawAdjust
+#print axioms RangeH.Marks.Clock.Events.adjustFlow
+#print axioms RangeH.Marks.Clock.Events.adjustLink
+#print axioms RangeH.Marks.Clock.Events.bodyRoute
+#print axioms RangeH.Marks.Clock.Events.laterBody
+#print axioms RangeH.Marks.Clock.Events.Arms.align
+#print axioms RangeH.Marks.Clock.Events.bodyCut
+#print axioms RangeH.Marks.Clock.Events.sendEdge
+#print axioms RangeH.Marks.Clock.Events.Charge.weaken
+#print axioms RangeH.Marks.Clock.Events.sentAt
+#print axioms RangeH.Marks.Clock.Events.Descent.flex
+#print axioms RangeH.Marks.Clock.Events.extractSent
+#print axioms RangeH.Marks.Clock.sentFailure
+#print axioms RangeH.Marks.Clock.Tied.sent
+#print axioms RangeH.Marks.Clock.Pair.sent
+#print axioms RangeH.Marks.Clock.SentBound.separate
+#print axioms RangeH.Marks.Clock.Earliest.nextEdge
+#print axioms RangeH.Marks.Clock.SeparateReturn.sends
+#print axioms RangeH.Marks.Clock.SeparateReturn.operators
+#print axioms RangeH.Marks.Clock.OrderedRun.sentOp
+#print axioms RangeH.Marks.Clock.SentRun.different
+#print axioms RangeH.Marks.Clock.SentRun.transfer
+#print axioms RangeH.Marks.Clock.SendTest.pair
+#print axioms RangeH.Marks.Clock.SentRun.notDirect
+#print axioms RangeH.Marks.Clock.PaddedRows.wrapRen
+#print axioms RangeH.Marks.Clock.PaddedRows.wrapSub
+#print axioms RangeH.Marks.Clock.PaddedRows.wrapTurn
+#print axioms RangeH.Marks.Clock.PaddedRows.iterClosed
+#print axioms RangeH.Marks.Clock.PaddedRows.seedClosed
+#print axioms RangeH.Marks.Clock.PaddedRows.callClosed
+#print axioms RangeH.Marks.Clock.PaddedRows.wrapRed
+#print axioms RangeH.Marks.Clock.PaddedRows.iterRed
+#print axioms RangeH.Marks.Clock.PaddedRows.seedRed
+#print axioms RangeH.Marks.Clock.PaddedRows.callRed
+#print axioms RangeH.Marks.Clock.PaddedRows.noTie
+#print axioms RangeH.Marks.Clock.PaddedRows.trailFront
+#print axioms RangeH.Marks.Clock.PaddedRows.trailRed
+#print axioms RangeH.Marks.Clock.PaddedRows.dispatch
+#print axioms RangeH.Marks.Clock.PaddedRows.beginRun
+#print axioms RangeH.Marks.Clock.PaddedRows.opens
+#print axioms RangeH.Marks.Clock.PaddedRows.live
+#print axioms RangeH.Marks.Clock.PaddedRows.peel
+#print axioms RangeH.Marks.Clock.PaddedRows.finish
+#print axioms RangeH.Marks.Clock.PaddedRows.rowLive
+#print axioms RangeH.Marks.Clock.PaddedRows.tail
+#print axioms RangeH.Marks.Clock.PaddedRows.visit
+#print axioms RangeH.Marks.Clock.PaddedRows.enters
+#print axioms RangeH.Marks.Clock.PaddedRows.exposes
+#print axioms RangeH.Marks.Clock.PaddedRows.noReturn
+#print axioms RangeH.Marks.Clock.PaddedRows.rigid
+#print axioms RangeH.Marks.Clock.PaddedRows.noMask
+#print axioms RangeH.Marks.Clock.PaddedRows.notId
+#print axioms RangeH.Marks.Clock.PaddedRows.recover
+#print axioms RangeH.Marks.Clock.PaddedRows.required
+#print axioms RangeH.Marks.Clock.PaddedRows.entries
+#print axioms RangeH.Marks.Clock.PaddedRows.used
+#print axioms RangeH.Marks.Clock.PaddedRows.rowActive
+#print axioms RangeH.Marks.Clock.PaddedRows.rowDemand
+#print axioms RangeH.Marks.Clock.PaddedRows.noLiteral
+#print axioms RangeH.Marks.Clock.PaddedRows.oldTest
+#print axioms RangeH.Marks.Clock.PaddedRows.selection
+#print axioms RangeH.Marks.Clock.PaddedRows.noBound
+#print axioms RangeH.Marks.Clock.PaddedRows.exampleClosed
+#print axioms RangeH.Marks.Clock.PaddedRows.nested
+#print axioms RangeH.Marks.Clock.PaddedRows.Tower.rename
+#print axioms RangeH.Marks.Clock.PaddedRows.Tower.remove
+#print axioms RangeH.Marks.Clock.PaddedRows.Tower.single
+#print axioms RangeH.Marks.Clock.PaddedRows.Piece.rename
+#print axioms RangeH.Marks.Clock.PaddedRows.Piece.atTower
+#print axioms RangeH.Marks.Clock.PaddedRows.Piece.seedTerm
+#print axioms RangeH.Marks.Clock.PaddedRows.Piece.atOpened
+#print axioms RangeH.Marks.Clock.PaddedRows.Piece.sides
+#print axioms RangeH.Marks.Clock.PaddedRows.Piece.turn
+#print axioms RangeH.Marks.Clock.PaddedRows.Piece.inside
+#print axioms RangeH.Marks.Clock.PaddedRows.Tower.follow
+#print axioms RangeH.Marks.Clock.PaddedRows.Piece.follow
+#print axioms RangeH.Marks.Clock.PaddedRows.Piece.positions
+#print axioms RangeH.Marks.Clock.PaddedRows.Piece.edge
+#print axioms RangeH.Marks.Clock.PaddedRows.bound
+#print axioms RangeH.Marks.Clock.PaddedRows.sentBound
+#print axioms RangeH.Marks.Clock.PaddedRows.separates

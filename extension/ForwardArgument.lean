@@ -11,17 +11,17 @@ def Forwards (n : Nat) (x : Tm) :=
 
 variable {x y z : Tm} {n : Nat}
 
+theorem Turns.followAbove {x y z : Tm} (p : Turns n x z) (l : Approx x y) (s : Sol x) :
+    ∃ u, Turns n y u ∧ Approx z u := by
+  induction p generalizing y with
+  | nil => exact ⟨_,.nil _,l⟩
+  | next h _ ih =>
+    obtain ⟨_,k,q,_⟩ := h.matching l s
+    obtain ⟨_,t,e⟩ := ih q (s.fwd h.red)
+    exact ⟨_,.next k t,e⟩
+
 theorem Forwards.above (w : Forwards n x) (l : Approx x y) (s : Sol x) :
     Forwards n y := by
-  have follow {x y z : Tm} (p : Turns n x z) (l : Approx x y) (s : Sol x) :
-      ∃ u, Turns n y u ∧ Approx z u := by
-    clear w
-    induction p generalizing y with
-    | nil => exact ⟨_,.nil _,l⟩
-    | next h _ ih =>
-      obtain ⟨_,k,q,_⟩ := h.matching l s
-      obtain ⟨_,t,e⟩ := ih q (s.fwd h.red)
-      exact ⟨_,.next k t,e⟩
   obtain ⟨f,a,g,rfl,w⟩ := w
   have live : Sol (.ap (wk f) (.v 0)) := by
     apply Sol.pull (s := push a Tm.v)
@@ -30,7 +30,7 @@ theorem Forwards.above (w : Forwards n x) (l : Approx x y) (s : Sol x) :
   cases l with
   | erase h => exact (h s).elim
   | app k _ =>
-    obtain ⟨_,t,e⟩ := follow w (.app (k.mapRen Nat.succ) (.var 0)) live
+    obtain ⟨_,t,e⟩ := w.followAbove (.app (k.mapRen Nat.succ) (.var 0)) live
     cases e with
     | erase h => exact (h (live.fwd w.red)).elim
     | app _ l =>
@@ -42,7 +42,7 @@ open L
 namespace Events
 variable {x y a f : L} {p : Rank} {i j : Nat} {rs : List Rank}
 
-private theorem feed {u : Tm} (h : Turns n x.raw u) (s : MapL) (r : Run (fill s x) rs) :
+theorem fillAt {u : Tm} (h : Turns n x.raw u) (s : MapL) (r : Run (fill s x) rs) :
     ∃ y, y.raw = u ∧ state (fill s x) n = fill s y := by
   generalize eq : x.raw = t at h
   induction h generalizing x rs with
@@ -72,7 +72,7 @@ theorem forwardsAt (r : Run (ap p f a) rs)
     change Turns _ (.ap (liftL Nat.succ f).raw (.v 0)) _
     rwa [rawLift]
   rw [← eq] at r ⊢
-  obtain ⟨y,e,w⟩ := feed d s r
+  obtain ⟨y,e,w⟩ := fillAt d s r
   cases y with
   | v | lam => cases e
   | ap q u b =>

@@ -28,7 +28,7 @@ def check():
               "comparison.txt")]
     rows = [line.split() for f in specs for line in f.read_text().splitlines() if line.strip()]
     expected = {r[0]: sorted(r[1:]) for r in rows}
-    require(len(rows) == len(expected) == 1432 and
+    require(len(rows) == len(expected) == 1563 and
             all(set(a) <= {"propext", "Classical.choice", "Quot.sound"} for a in expected.values()),
             "Unexpected list of axiom sets")
     earlier = ["extension/OrderedRanges", "extension/Spaced", "extension/NoLattice",
@@ -88,7 +88,14 @@ def check():
                   "extension/GrowingDemand", "extension/DemandExamples", "extension/EtaRows",
                   "extension/MaskedRows", "extension/EtaRowsLimit",
                   "extension/ForwardCriterion", "extension/EtaPieces", "extension/EtaForward",
-                  "extension/ForwardTransfer", "extension/SharedArgument", "checks/Comparison"]
+                  "extension/ForwardTransfer", "extension/SharedArgument",
+                  "extension/RunWindow", "extension/SentArgument", "extension/ArgumentRoute",
+                  "extension/VariableDescent", "extension/DelayedCut", "extension/LaterShift",
+                  "extension/BodyRoute", "extension/BodyArms", "extension/BodyCut",
+                  "extension/SentEdge", "extension/SentSelection", "extension/SentCriterion",
+                  "extension/SentTransfer", "extension/PaddedRows", "extension/PaddedMasks",
+                  "extension/PaddedSelection", "extension/PaddedPieces", "extension/PaddedBound",
+                  "extension/PaddedTest", "checks/Comparison"]
     files = [ROOT / (n + ".lean") for n in earlier + added + comparison]
     inputs = [base, old, *specs, *files, ROOT / "scripts/verify.py",
               ROOT / "scripts/verify_patterns.py", ROOT / "lean-toolchain", Path(__file__).resolve()]

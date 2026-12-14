@@ -46,6 +46,16 @@ private theorem joinAt
   rw [right _ (by omega),right _ (by omega),show i+1-k = i-k+1 by omega]
   exact w _ (by omega)
 
+theorem Chart.drift (h : Link Eq x y) (s : Sol x.raw) (r : Run x rs)
+    (u : Chart n rs.length m x a f) (v : Chart n rs.length m y b g)
+    (e : ∀ t, t < m → Spread d (score b t) (score a t)) (t) (a : t < m) :
+    height (score x (g t)) ≤ height (score x (f t)) + (d+d) ∧
+      height (score x (f t)) ≤ height (score x (g t)) + (d+d) := by
+  have same : score x (g t) = score y (g t) :=
+    (compare stableEq h s r (Nat.le_of_lt (v.bound _ a))).2 (v.bound _ a)
+  rw [same,v.rank _ a,u.rank _ a]
+  exact (e t a).heights
+
 theorem centredShift (h : Link Eq x y) (s : Sol x.raw) (r : Run x rs)
     (u : Kept n rs.length m x a f) (v : Kept n rs.length m y b g)
     (e : ∀ t, t < m → Spread d (score b t) (score a t))
@@ -56,9 +66,7 @@ theorem centredShift (h : Link Eq x y) (s : Sol x.raw) (r : Run x rs)
   have same (t) (d : t < rs.length) : score x t = score y t :=
     (compare stableEq h s r (Nat.le_of_lt d)).2 d
   have edge (t) (a : t < m) : c (g t) ≤ c (f t) + (d+d) ∧ c (f t) ≤ c (g t) + (d+d) := by
-    unfold c
-    rw [same _ (v.bound _ a),v.rank _ a,u.rank _ a]
-    exact (e t a).heights
+    exact Chart.drift h s r u.chart v.chart e t a
   have forward (t) (b : t < m) (z : n ≤ c (f t)) :=
     v.all _ (u.bound _ b) (by rwa [← same _ (u.bound _ b)])
   have back (t) (b : t < m) (z : n ≤ c (g t)) :=
