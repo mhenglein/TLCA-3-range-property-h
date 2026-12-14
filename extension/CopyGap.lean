@@ -19,16 +19,16 @@ private theorem runParts (x y t d) :
   ((Red.beta _ _).ap (.refl _)).trans (Red.beta _ _)
 
 private theorem partVar {d} (e : Approx a (v 1)) (s : Sol (part t d a)) :
-    part t d a = t := by
+    a = v 1 := by
   cases e with
   | erase h _ => exact (h (Sol.pull (Sol.pull s))).elim
-  | var => exact inst_wk t d
+  | var => rfl
 
 /-- In a pruning before duplication, if both projections are
-    solvable they must give the very same argument. -/
-theorem sharedPruning (e : Approx p (duplicate t))
+    solvable the two variable occurrences are intact. -/
+theorem sharedShape (e : Approx p (duplicate t))
     (l : Sol (ap p (pick false))) (r : Sol (ap p (pick true))) :
-    ∃ x, Approx x t ∧ Red (ap p (pick false)) x ∧ Red (ap p (pick true)) x := by
+    ∃ x, Approx x t ∧ p = duplicate x := by
   unfold duplicate box wk at e
   cases e with
   | erase u _ => exact (u l.left).elim
@@ -53,9 +53,14 @@ theorem sharedPruning (e : Approx p (duplicate t))
             | var =>
               have a := (runParts x y w (pick false)).trans (chooseL _ _)
               have b := (runParts x y w (pick true)).trans (chooseR _ _)
-              rw [partVar i (l.fwd a)] at a
-              rw [partVar q (r.fwd b)] at b
-              exact ⟨_,k,a,b⟩
+              exact ⟨_,k,by rw [partVar i (l.fwd a),partVar q (r.fwd b)]; rfl⟩
+
+theorem sharedPruning (e : Approx p (duplicate t))
+    (l : Sol (ap p (pick false))) (r : Sol (ap p (pick true))) :
+    ∃ x, Approx x t ∧ Red (ap p (pick false)) x ∧ Red (ap p (pick true)) x := by
+  obtain ⟨x,k,rfl⟩ := sharedShape e l r
+  exact ⟨x,k,((duplicateRed x).ap (.refl _)).trans (projL _ _),
+    ((duplicateRed x).ap (.refl _)).trans (projR _ _)⟩
 
 theorem boxApprox (e : Approx a b) (f : Approx t p) :
     Approx (box a t) (box b p) :=

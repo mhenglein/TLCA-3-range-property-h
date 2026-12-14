@@ -34,7 +34,7 @@ theorem passesApprox (e : Approx a b) (n) : Approx (passes n a) (passes n b) := 
   | zero => exact e
   | succ n ih => exact ih (passApprox e)
 
-private theorem passesMono (p : Red a b) (n) : Red (passes n a) (passes n b) := by
+theorem passesMono (p : Red a b) (n) : Red (passes n a) (passes n b) := by
   induction p with
   | refl => exact .refl _
   | step s _ ih => exact .step (passPar s n) ih

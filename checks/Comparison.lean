@@ -7,6 +7,9 @@ import extension.TiedMeets
 import extension.ParallelPeak
 import extension.Mixed
 import extension.CopyRate
+import extension.CopySupport
+import extension.SupportHeight
+import extension.Demand
 
 open RangeH RangeH.Tm RangeH.Frontier RangeH.Marks
 
@@ -216,6 +219,39 @@ example : (∀ a b, Below a b → Below b a → H a b) ↔
       Below (f (box a a)) (f (box x y)) → H (f (box a a)) (f (box x y)) :=
   boundaryCriterion
 
+-- A least structural pruning agrees after the same finite number
+-- of complete developments. No converse to Sync.eqH is assumed.
+example (t) : ∃ s, Approx s t ∧ (∃ n, Twin (passes n s) (passes n t)) ∧
+    ∀ ⦃u⦄, Approx u t → (∃ n, Twin (passes n u) (passes n t)) → Approx s u :=
+  supportExists t
+
+example {x y t a b c d} (p : Approx x t) (q : Approx y t)
+    (i : Support a x) (j : Support b y) {ss}
+    (u : Support c (runPlan ss x)) (v : Support d (runPlan ss y)) :
+    (Sync x y ↔ Twin a b) ∧ (Approx a b ↔ Approx c d) :=
+  ⟨supportSync p q i j,supportEmbedding p q i j u v⟩
+
+example {f a x y} (k : Slot f) (p : Protected (f (duplicate a)))
+    (m : Merge x y a) (l : Sol x) (r : Sol y)
+    (h : Boundary (f (box a a)) (f (box x y)))
+    (b : Below (f (box a a)) (f (box x y))) (d : ¬ H (f (box a a)) (f (box x y))) :
+    Support (f (duplicate a)) (f (duplicate a)) ∧ Support (f (box x y)) (f (box x y)) ∧
+      Support a a ∧ Support x x ∧ Support y y :=
+  copySupport k p m l r h b d
+
+example {a b} (l : Below a b) (r : Below b a) (d : ¬ H a b) :
+    ∃ c, 0 < c ∧ ∀ n w, BetaStar (passes (n+c) a) w →
+      supportHeight (passes n a) + 2 ≤ supportHeight w := by
+  simp only [← red_iff_beta]
+  exact heightRate l r d
+
+-- Monotonicity for Below concerns a pruning of the open template.
+example {a b} (l : Below a b) (r : Below b a) (t) :
+    ∃ x y, Demand a x t ∧ Demand b y t ∧ Twin x y := by
+  obtain ⟨_,p⟩ := demandExists a t
+  obtain ⟨_,q⟩ := demandExists b t
+  exact ⟨_,_,p,q,p.matching q l r⟩
+
 #print axioms RangeH.Marks.reflectH
 #print axioms RangeH.Marks.imageH
 #print axioms RangeH.Marks.Family.exact
@@ -347,3 +383,81 @@ example : (∀ a b, Below a b → Below b a → H a b) ↔
 #print axioms RangeH.Marks.Boundary.abs
 #print axioms RangeH.Marks.Slot.twin
 #print axioms RangeH.Marks.boundaryCriterion
+#print axioms RangeH.Marks.sharedShape
+#print axioms RangeH.Marks.commonExists
+#print axioms RangeH.Marks.jointLower
+#print axioms RangeH.Marks.jointPasses
+#print axioms RangeH.Marks.Common.passes
+#print axioms RangeH.Marks.reciprocal
+#print axioms RangeH.Marks.twinPasses
+#print axioms RangeH.Marks.Sync.trans
+#print axioms RangeH.Marks.Sync.eqH
+#print axioms RangeH.Marks.Sync.interval
+#print axioms RangeH.Marks.commonStage
+#print axioms RangeH.Marks.Common.sync
+#print axioms RangeH.Marks.Common.eqH
+#print axioms RangeH.Marks.pruningMinimum
+#print axioms RangeH.Marks.supportExists
+#print axioms RangeH.Marks.Support.mono
+#print axioms RangeH.Marks.Support.unique
+#print axioms RangeH.Marks.Support.test
+#print axioms RangeH.Marks.Support.fixed
+#print axioms RangeH.Marks.Support.minimal
+#print axioms RangeH.Marks.supportCriterion
+#print axioms RangeH.Marks.Paired.par
+#print axioms RangeH.Marks.Paired.shape
+#print axioms RangeH.Marks.Paired.mapRen
+#print axioms RangeH.Marks.Paired.mapSub
+#print axioms RangeH.Marks.Paired.plug
+#print axioms RangeH.Marks.Paired.finish
+#print axioms RangeH.Marks.Paired.passes
+#print axioms RangeH.Marks.Paired.twin
+#print axioms RangeH.Marks.Paired.sync
+#print axioms RangeH.Marks.pairRefl
+#print axioms RangeH.Marks.pairDevelop
+#print axioms RangeH.Marks.Sync.context
+#print axioms RangeH.Marks.Sync.abs
+#print axioms RangeH.Marks.Sync.app
+#print axioms RangeH.Marks.Sync.subst
+#print axioms RangeH.Marks.Support.parts
+#print axioms RangeH.Marks.Selection.par
+#print axioms RangeH.Marks.selected
+#print axioms RangeH.Marks.Selection.pair
+#print axioms RangeH.Marks.Selection.joint
+#print axioms RangeH.Marks.planRed
+#print axioms RangeH.Marks.redPlan
+#print axioms RangeH.Marks.planApprox
+#print axioms RangeH.Marks.planSync
+#print axioms RangeH.Marks.planCommon
+#print axioms RangeH.Marks.supportSync
+#print axioms RangeH.Marks.Support.reduce
+#print axioms RangeH.Marks.supportEmbedding
+#print axioms RangeH.Marks.Slot.sync
+#print axioms RangeH.Marks.Support.hole
+#print axioms RangeH.Marks.Support.boxParts
+#print axioms RangeH.Marks.Merge.support
+#print axioms RangeH.Marks.Boundary.support
+#print axioms RangeH.Marks.copySupport
+#print axioms RangeH.Marks.Climb.bound
+#print axioms RangeH.Marks.Climb.support
+#print axioms RangeH.Marks.Climb.above
+#print axioms RangeH.Marks.Climb.plan
+#print axioms RangeH.Marks.climbMax
+#print axioms RangeH.Marks.heightSpec
+#print axioms RangeH.Marks.heightBound
+#print axioms RangeH.Marks.heightMono
+#print axioms RangeH.Marks.heightRed
+#print axioms RangeH.Marks.Support.height
+#print axioms RangeH.Marks.heightGain
+#print axioms RangeH.Marks.heightCriterion
+#print axioms RangeH.Marks.heightShift
+#print axioms RangeH.Marks.heightRate
+#print axioms RangeH.Marks.syncRate
+#print axioms RangeH.Marks.demandApprox
+#print axioms RangeH.Marks.demandSteps
+#print axioms RangeH.Marks.demandBelow
+#print axioms RangeH.Marks.demandExists
+#print axioms RangeH.Marks.Demand.mono
+#print axioms RangeH.Marks.Demand.matching
+#print axioms RangeH.Marks.Demand.support
+#print axioms RangeH.Marks.passesMono

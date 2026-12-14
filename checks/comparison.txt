@@ -129,3 +129,81 @@ RangeH.Marks.Boundary.congr Quot.sound propext
 RangeH.Marks.Boundary.abs Classical.choice Quot.sound propext
 RangeH.Marks.Slot.twin
 RangeH.Marks.boundaryCriterion Classical.choice Quot.sound propext
+RangeH.Marks.sharedShape Quot.sound propext
+RangeH.Marks.commonExists propext
+RangeH.Marks.jointLower Quot.sound propext
+RangeH.Marks.jointPasses Quot.sound propext
+RangeH.Marks.Common.passes Quot.sound propext
+RangeH.Marks.reciprocal Quot.sound propext
+RangeH.Marks.twinPasses Quot.sound propext
+RangeH.Marks.Sync.trans Quot.sound propext
+RangeH.Marks.Sync.eqH propext
+RangeH.Marks.Sync.interval Quot.sound propext
+RangeH.Marks.commonStage Quot.sound propext
+RangeH.Marks.Common.sync Quot.sound propext
+RangeH.Marks.Common.eqH Quot.sound propext
+RangeH.Marks.pruningMinimum Classical.choice Quot.sound propext
+RangeH.Marks.supportExists Classical.choice Quot.sound propext
+RangeH.Marks.Support.mono Quot.sound propext
+RangeH.Marks.Support.unique Quot.sound propext
+RangeH.Marks.Support.test Quot.sound propext
+RangeH.Marks.Support.fixed Quot.sound propext
+RangeH.Marks.Support.minimal Quot.sound propext
+RangeH.Marks.supportCriterion Classical.choice Quot.sound propext
+RangeH.Marks.Paired.par
+RangeH.Marks.Paired.shape Quot.sound propext
+RangeH.Marks.Paired.mapRen Quot.sound propext
+RangeH.Marks.Paired.mapSub Quot.sound propext
+RangeH.Marks.Paired.plug Quot.sound propext
+RangeH.Marks.Paired.finish Quot.sound propext
+RangeH.Marks.Paired.passes Quot.sound propext
+RangeH.Marks.Paired.twin Quot.sound propext
+RangeH.Marks.Paired.sync Quot.sound propext
+RangeH.Marks.pairRefl
+RangeH.Marks.pairDevelop Quot.sound propext
+RangeH.Marks.Sync.context Quot.sound propext
+RangeH.Marks.Sync.abs Quot.sound propext
+RangeH.Marks.Sync.app Quot.sound propext
+RangeH.Marks.Sync.subst Quot.sound propext
+RangeH.Marks.Support.parts Quot.sound propext
+RangeH.Marks.Selection.par propext
+RangeH.Marks.selected propext
+RangeH.Marks.Selection.pair Quot.sound propext
+RangeH.Marks.Selection.joint Quot.sound propext
+RangeH.Marks.planRed propext
+RangeH.Marks.redPlan propext
+RangeH.Marks.planApprox Quot.sound propext
+RangeH.Marks.planSync Quot.sound propext
+RangeH.Marks.planCommon Quot.sound propext
+RangeH.Marks.supportSync Quot.sound propext
+RangeH.Marks.Support.reduce Quot.sound propext
+RangeH.Marks.supportEmbedding Quot.sound propext
+RangeH.Marks.Slot.sync Quot.sound propext
+RangeH.Marks.Support.hole Quot.sound propext
+RangeH.Marks.Support.boxParts Quot.sound propext
+RangeH.Marks.Merge.support Classical.choice Quot.sound propext
+RangeH.Marks.Boundary.support propext
+RangeH.Marks.copySupport Classical.choice Quot.sound propext
+RangeH.Marks.Climb.bound Classical.choice Quot.sound propext
+RangeH.Marks.Climb.support Classical.choice Quot.sound propext
+RangeH.Marks.Climb.above Quot.sound propext
+RangeH.Marks.Climb.plan Quot.sound propext
+RangeH.Marks.climbMax Classical.choice Quot.sound propext
+RangeH.Marks.heightSpec Classical.choice Quot.sound propext
+RangeH.Marks.heightBound Classical.choice Quot.sound propext
+RangeH.Marks.heightMono Classical.choice Quot.sound propext
+RangeH.Marks.heightRed Classical.choice Quot.sound propext
+RangeH.Marks.Support.height Classical.choice Quot.sound propext
+RangeH.Marks.heightGain Classical.choice Quot.sound propext
+RangeH.Marks.heightCriterion Classical.choice Quot.sound propext
+RangeH.Marks.heightShift Classical.choice Quot.sound propext
+RangeH.Marks.heightRate Classical.choice Quot.sound propext
+RangeH.Marks.syncRate Classical.choice Quot.sound propext
+RangeH.Marks.demandApprox Quot.sound propext
+RangeH.Marks.demandSteps Quot.sound propext
+RangeH.Marks.demandBelow Classical.choice Quot.sound propext
+RangeH.Marks.demandExists Classical.choice Quot.sound propext
+RangeH.Marks.Demand.mono Classical.choice Quot.sound propext
+RangeH.Marks.Demand.matching Classical.choice Quot.sound propext
+RangeH.Marks.Demand.support Quot.sound propext
+RangeH.Marks.passesMono Quot.sound propext
