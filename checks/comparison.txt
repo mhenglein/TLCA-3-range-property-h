@@ -207,3 +207,55 @@ RangeH.Marks.Demand.mono Classical.choice Quot.sound propext
 RangeH.Marks.Demand.matching Classical.choice Quot.sound propext
 RangeH.Marks.Demand.support Quot.sound propext
 RangeH.Marks.passesMono Quot.sound propext
+RangeH.Marks.Register.hideClosed propext
+RangeH.Marks.Register.start
+RangeH.Marks.Register.unfold
+RangeH.Marks.Register.develop propext
+RangeH.Marks.Register.reflect Classical.choice Quot.sound propext
+RangeH.Marks.Register.equal Classical.choice Quot.sound propext
+RangeH.Marks.Register.order Classical.choice Quot.sound propext
+RangeH.Marks.Register.shape Quot.sound propext
+RangeH.Marks.Register.passRen Quot.sound propext
+RangeH.Marks.Register.stages Quot.sound propext
+RangeH.Marks.Register.sync Quot.sound propext
+RangeH.Marks.Register.passSub Quot.sound propext
+RangeH.Marks.Register.head Quot.sound propext
+RangeH.Marks.Register.template Quot.sound propext
+RangeH.Marks.Register.demands Quot.sound propext
+RangeH.Marks.Register.gap Classical.choice Quot.sound propext
+RangeH.Marks.Register.cone Quot.sound propext
+RangeH.Marks.Register.criterion Classical.choice Quot.sound propext
+RangeH.Marks.OneRedex.codeClosed
+RangeH.Marks.OneRedex.sourceClosed propext
+RangeH.Marks.OneRedex.codeNormal
+RangeH.Marks.OneRedex.driverNormal
+RangeH.Marks.OneRedex.step
+RangeH.Marks.OneRedex.run Quot.sound propext
+RangeH.Marks.OneRedex.check Quot.sound propext
+RangeH.Marks.OneRedex.executes Quot.sound propext
+RangeH.Marks.OneRedex.represents Quot.sound propext
+RangeH.Marks.OneRedex.checkExact Quot.sound propext
+RangeH.Marks.OneRedex.rigid Quot.sound propext
+RangeH.Marks.OneRedex.safe Classical.choice Quot.sound propext
+RangeH.Marks.OneRedex.punctureClosed Quot.sound propext
+RangeH.Marks.OneRedex.mixedClosed Quot.sound propext
+RangeH.Marks.OneRedex.punctureApprox Quot.sound propext
+RangeH.Marks.OneRedex.mixedApprox Quot.sound propext
+RangeH.Marks.OneRedex.punctureRun Quot.sound propext
+RangeH.Marks.OneRedex.mixedRun Quot.sound propext
+RangeH.Marks.OneRedex.topRun Quot.sound propext
+RangeH.Marks.OneRedex.testSeparates Quot.sound propext
+RangeH.Marks.OneRedex.criterion Classical.choice Quot.sound propext
+RangeH.Marks.OneRedex.protection Classical.choice Quot.sound propext
+RangeH.Marks.OneRedex.twoPrunings Quot.sound propext
+RangeH.Marks.OneRedex.lowerPrunings Quot.sound propext
+RangeH.Marks.OneRedex.simpleCriterion Classical.choice Quot.sound propext
+RangeH.Marks.OneRedex.twoCriterion Classical.choice Quot.sound propext
+RangeH.Marks.OneRedex.reindexRun Quot.sound propext
+RangeH.Marks.OneRedex.reindexExact Quot.sound propext
+RangeH.Marks.OneRedex.probeCriterion Classical.choice Quot.sound propext
+RangeH.Marks.OneRedex.simpleVar
+RangeH.Marks.OneRedex.simpleAbs
+RangeH.Marks.OneRedex.simpleI
+RangeH.Marks.OneRedex.simplePrunings Quot.sound propext
+RangeH.Marks.OneRedex.probePrunings Quot.sound propext

@@ -10,6 +10,8 @@ import extension.CopyRate
 import extension.CopySupport
 import extension.SupportHeight
 import extension.Demand
+import extension.Register
+import extension.TwoProbes
 
 open RangeH RangeH.Tm RangeH.Frontier RangeH.Marks
 
@@ -252,6 +254,59 @@ example {a b} (l : Below a b) (r : Below b a) (t) :
   obtain ⟨_,q⟩ := demandExists b t
   exact ⟨_,_,p,q,p.matching q l r⟩
 
+-- All terms, even open ones, embed in a fixed structural upper cone
+-- on which every template test gives the same answer at every stage.
+example (x y) : (H (Register.hide x) (Register.hide y) ↔ H x y) ∧
+    (Below (Register.hide x) (Register.hide y) ↔ Below x y) ∧
+    (∀ u t, Demand (Register.hide x) u t ↔ Demand (Register.hide y) u t) ∧
+    (∀ u t n, Approx u t →
+      (Twin (passes n (inst u (Register.hide x))) (passes n (inst t (Register.hide x))) ↔
+       Twin (passes n (inst u (Register.hide y))) (passes n (inst t (Register.hide y))))) :=
+  ⟨Register.equal,Register.order,fun _ _ => Register.demands x y,
+    fun _ _ n p => ⟨Register.template p x y n,Register.template p y x n⟩⟩
+
+example : ∃ b, Closed b ∧ (∀ x y, Approx b x → Approx b y →
+    ∀ u t, Demand x u t ↔ Demand y u t) ∧
+    ((∀ a c, Below a c → Below c a → H a c) ↔
+      ∀ a c, Approx b a → Approx b c → Below a c → Below c a → H a c) := by
+  refine ⟨_,Register.hideClosed co,?_,Register.criterion⟩
+  intro x y p q u t
+  obtain ⟨a,rfl⟩ := Register.cone.mp p
+  obtain ⟨b,rfl⟩ := Register.cone.mp q
+  exact Register.demands a b
+
+-- The root is the only redex. Any solvable pruning must be literally
+-- the same syntax. The source itself may be unsolvable.
+example {t} (p : Closed t) :
+    ∃ b x, Closed (ap (lam b) x) ∧ OneRedex.Normal (lam b) ∧ OneRedex.Normal x ∧
+      BetaStar (inst b x) t ∧ (∀ u, Approx u (ap (lam b) x) → Sol u → u = ap (lam b) x) :=
+  ⟨_,_,OneRedex.sourceClosed p,OneRedex.driverNormal,OneRedex.codeNormal t,
+    red_iff_beta.mp (OneRedex.executes p),fun _ e s => OneRedex.rigid p e s⟩
+
+example : (∀ a b, Below a b → Below b a → H a b) ↔
+    ∀ a b, Closed a → Closed b → Shape false a b → Sol a → (¬ Shape true a b) →
+      (∀ u, Shape false u b → Sol u → Shape true u a ∨ u = b) → Below b a → H b a :=
+  OneRedex.twoCriterion
+
+-- Only the second use of the code loses the bound variable of I.
+example : (∀ a b, Below a b → Below b a → H a b) ↔
+    ∀ f, Closed f →
+      let a := lam (ap (OneRedex.enc 0 f) (ap (v 0) (lam (v 0))))
+      let b := lam (ap (OneRedex.enc 0 f) (ap (v 0) (lam bot)))
+      let t := ap (ap a OneRedex.test) (ap a ident)
+      let m := ap (ap a OneRedex.test) (ap b ident)
+      Below t m → H t m :=
+  OneRedex.criterion
+
+-- The pair of inputs in this finite-range test is fixed independently
+-- of the program and the size. The range itself counts ALL closed inputs.
+example (n) (hn : 3 ≤ n) : (∀ a b, Below a b → Below b a → H a b) ↔
+    ∀ t, Closed t → ExactRange (OneRedex.source t) n →
+      let a := ap (OneRedex.source t) (lam (lam (v 1)))
+      let b := ap (OneRedex.source t) (lam (lam (v 0)))
+      Below a b → Below b a → H a b :=
+  OneRedex.probeCriterion n hn
+
 #print axioms RangeH.Marks.reflectH
 #print axioms RangeH.Marks.imageH
 #print axioms RangeH.Marks.Family.exact
@@ -461,3 +516,55 @@ example {a b} (l : Below a b) (r : Below b a) (t) :
 #print axioms RangeH.Marks.Demand.matching
 #print axioms RangeH.Marks.Demand.support
 #print axioms RangeH.Marks.passesMono
+#print axioms RangeH.Marks.Register.hideClosed
+#print axioms RangeH.Marks.Register.start
+#print axioms RangeH.Marks.Register.unfold
+#print axioms RangeH.Marks.Register.develop
+#print axioms RangeH.Marks.Register.reflect
+#print axioms RangeH.Marks.Register.equal
+#print axioms RangeH.Marks.Register.order
+#print axioms RangeH.Marks.Register.shape
+#print axioms RangeH.Marks.Register.passRen
+#print axioms RangeH.Marks.Register.stages
+#print axioms RangeH.Marks.Register.sync
+#print axioms RangeH.Marks.Register.passSub
+#print axioms RangeH.Marks.Register.head
+#print axioms RangeH.Marks.Register.template
+#print axioms RangeH.Marks.Register.demands
+#print axioms RangeH.Marks.Register.gap
+#print axioms RangeH.Marks.Register.cone
+#print axioms RangeH.Marks.Register.criterion
+#print axioms RangeH.Marks.OneRedex.codeClosed
+#print axioms RangeH.Marks.OneRedex.sourceClosed
+#print axioms RangeH.Marks.OneRedex.codeNormal
+#print axioms RangeH.Marks.OneRedex.driverNormal
+#print axioms RangeH.Marks.OneRedex.step
+#print axioms RangeH.Marks.OneRedex.run
+#print axioms RangeH.Marks.OneRedex.check
+#print axioms RangeH.Marks.OneRedex.executes
+#print axioms RangeH.Marks.OneRedex.represents
+#print axioms RangeH.Marks.OneRedex.checkExact
+#print axioms RangeH.Marks.OneRedex.rigid
+#print axioms RangeH.Marks.OneRedex.safe
+#print axioms RangeH.Marks.OneRedex.punctureClosed
+#print axioms RangeH.Marks.OneRedex.mixedClosed
+#print axioms RangeH.Marks.OneRedex.punctureApprox
+#print axioms RangeH.Marks.OneRedex.mixedApprox
+#print axioms RangeH.Marks.OneRedex.punctureRun
+#print axioms RangeH.Marks.OneRedex.mixedRun
+#print axioms RangeH.Marks.OneRedex.topRun
+#print axioms RangeH.Marks.OneRedex.testSeparates
+#print axioms RangeH.Marks.OneRedex.criterion
+#print axioms RangeH.Marks.OneRedex.protection
+#print axioms RangeH.Marks.OneRedex.twoPrunings
+#print axioms RangeH.Marks.OneRedex.lowerPrunings
+#print axioms RangeH.Marks.OneRedex.simpleCriterion
+#print axioms RangeH.Marks.OneRedex.twoCriterion
+#print axioms RangeH.Marks.OneRedex.reindexRun
+#print axioms RangeH.Marks.OneRedex.reindexExact
+#print axioms RangeH.Marks.OneRedex.probeCriterion
+#print axioms RangeH.Marks.OneRedex.simpleVar
+#print axioms RangeH.Marks.OneRedex.simpleAbs
+#print axioms RangeH.Marks.OneRedex.simpleI
+#print axioms RangeH.Marks.OneRedex.simplePrunings
+#print axioms RangeH.Marks.OneRedex.probePrunings
