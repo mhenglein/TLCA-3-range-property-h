@@ -195,6 +195,14 @@ To see where the order comes from, match the surviving events of the two reducti
 
 A [pair of examples](extension/RunExamples.lean) shows the limit of the test. The same ℋ-class has one representative with at most one selectable event per run and another with arbitrarily long selections. The latter selections occur on finite stacks of erasing applications, whose operators all equal λu.I in ℋ. Finding long selections in a single term therefore cannot establish a tie.
 
+### The middle call
+
+[Theorem 6.52](paper/FinitePatterns.pdf#page=45) gives a [stronger test](extension/ActiveCriterion.lean) that can also skip erasing calls when the cost of exposing the binder is low. Choose any k ≥ 1 and any representative of a class with a tie. Some descendant with a tie has an ordered selection of 2k+1 calls, still excluding I. Look at the call F A in the middle. Run F to its leading lambda λx.B. Either x occurs free in B or **every** selected operator takes at least one root event to expose its lambda. This selection can be made repeatedly on a single path. Failure of the test anywhere in the class rules out a tie.
+
+To skip an unused binder, count its contraction as descent into the body of the operator, renumbering free variables. When the cost of exposing the lambda is too high for this, track a high event **inside F** through both projections. At each link the height difference is bounded in both directions. Start high enough to follow k links each way. The chosen call now has k selected neighbours on either side, and in this case all their operators have work left. The [old erasing generator](extension/UnusedTowers.lean) fails the new test. Only its last call can have either property.
+
+[Two closed examples](extension/GrowingSelection.lean) show why even a single nested path with arbitrarily fast growth of selection lengths is inconclusive. With K[T] = λu.T for fresh u, the two calls (λx.K[T] x) I and (K[K[T]] I) I each return T. The first contains x and later erases it. The second exposes a binder by an operator step. In the examples, the corresponding calls repeat in rows of increasing length. Within each row their operators all agree in ℋ. In both examples [every row reduces to the same program without a tie](extension/GrowingLimit.lean).
+
 ### Following the original redexes
 
 [Theorem 6.28](paper/FinitePatterns.pdf#page=28) gives a test on any particular diagram X ⊑₀ Y, X →* U, Y →* V, V ⊑₀ U. Name the original redexes by their addresses. Keep the name on each surviving copy. Leave newly formed redexes unnamed. Let P and Q collect names used on the way to U and V respectively. At each live position where a named redex in V faces one in U, draw an edge **from the name in V to the name in U**. Liveness requires solvability all the way down to both redexes.
