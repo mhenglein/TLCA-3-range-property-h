@@ -128,11 +128,11 @@ end Aim
 namespace Events
 variable {x y a b : L} {m : Nat} {c : Aim}
 
-theorem children {u v : Tm} (l : Link Eq x y) (s : Sol x.raw)
+theorem childrenOf {R : Rank → Rank → Prop} {u v : Tm} (l : Link Eq x y) (s : Sol x.raw)
     (i : Inside u x.raw) (j : Inside v y.raw)
-    (a' : Split n x a) (b' : Split n y b) (r : Link (Skew d) b a)
+    (a' : Split n x a) (b' : Split n y b) (r : Link R b a)
     (h : ∀ f g a b, Move m f x → Inside u f.raw → Inside v g.raw →
-      Link Eq f g → Flow n f a → Flow n g b → Link (Skew d) b a →
+      Link Eq f g → Flow n f a → Flow n g b → Link R b a →
       c.agrees f.raw g.raw a.raw b.raw) : c.agrees x.raw y.raw a.raw b.raw := by
   have sb := (l.raw.sol s).fwd b'.1.raw
   cases l with
@@ -161,6 +161,14 @@ theorem children {u v : Tm} (l : Link Eq x y) (s : Sol x.raw)
     | app _ e b =>
       exact Aim.app sb (h _ _ _ _ (.left ..) i.left j.left z f g e) z.raw e.raw
         (h _ _ _ _ (.right ..) i.right j.right w k t b) w.raw b.raw
+
+theorem children {u v : Tm} (l : Link Eq x y) (s : Sol x.raw)
+    (i : Inside u x.raw) (j : Inside v y.raw)
+    (a' : Split n x a) (b' : Split n y b) (r : Link (Skew d) b a)
+    (h : ∀ f g a b, Move m f x → Inside u f.raw → Inside v g.raw →
+      Link Eq f g → Flow n f a → Flow n g b → Link (Skew d) b a →
+      c.agrees f.raw g.raw a.raw b.raw) : c.agrees x.raw y.raw a.raw b.raw :=
+  childrenOf l s i j a' b' r h
 
 end Events
 
@@ -288,10 +296,8 @@ theorem Tied.noBound (p : Tied x) : ¬ ChainBound x := by
   obtain ⟨_,l,r,e⟩ := p
   exact fun h => e (h.separate l r)
 
-theorem Witness.tied (h : Witness .interval k x y) :
-    ∃ t p s, Inside x t ∧ Tied t ∧ ProperRun (k+1) t p s := by
-  obtain ⟨u,v,a,b,p,s,t,f,_,l,i,j,r,e,_,_,z,_⟩ := h
-  refine ⟨u,p,s,f,?_,z⟩
+theorem intervalFailure {u v a b : Tm} (l : Approx u v) (i : Red u a) (j : Red v b)
+    (r : Approx b a) (e : ¬ Aim.interval.agrees u v a b) : Tied u := by
   have ub := Directed.below ⟨_,_,.refl _,.refl _,l⟩
   have w : Below u b := ub.trans (.eq j.eqH)
   have bu : Below b u := Directed.below ⟨_,_,.refl _,i,r⟩
@@ -305,6 +311,11 @@ theorem Witness.tied (h : Witness .interval k x y) :
     apply d.symm.trans
     exact Classical.byContradiction fun v => no ⟨_,w.trans l',r',v⟩
   exact ⟨_,w,bu,d⟩
+
+theorem Witness.tied (h : Witness .interval k x y) :
+    ∃ t p s, Inside x t ∧ Tied t ∧ ProperRun (k+1) t p s := by
+  obtain ⟨u,v,a,b,p,s,t,f,_,l,i,j,r,e,_,_,z,_⟩ := h
+  exact ⟨u,p,s,f,intervalFailure l i j r e,z⟩
 
 /-- Retain the strict inequality with a structural intermediate,
     so that the conclusion can be applied again at the selected term. -/

@@ -1,4 +1,5 @@
 import extension.Captured
+import extension.RedexColour
 
 /- On one reduction only, ask that a chosen set of operator lambdas
    be preserved exactly on survivors, with no new members. The other
