@@ -4,6 +4,8 @@
 
 **Five values suffice for a missing meet, and five is minimal.** The [working paper, Theorems 1.2 and 1.3](paper/FinitePatterns.pdf#page=2) and [Lean proof](extension/Five.lean) answer a separate question about order. A meet is the greatest common lower bound **among the outputs**. We compare ℋ-classes by the least preorder compatible with application and abstraction that contains ℋ and `Ω ≼ T` for every term.
 
+[The comparison paper](paper/FinitePatterns.pdf) now treats the middle call and two growing examples. The [formal development](extension/ActiveCalls.lean) studies the calls a comparison must use. Antisymmetry remains open.
+
 The smallest example has exactly these five labels, ordered bit by bit with `0 < 1`.
 
 ```text
@@ -32,7 +34,11 @@ Suppose two reductions from one term give structurally comparable results. Both 
 
 There is also a [test on both paths](paper/FinitePatterns.pdf#page=39) that allows arbitrary copying, including repeated self-application. See also the [single deletion](paper/FinitePatterns.pdf#page=24).
 
-**What would a counterexample have to do?** [Theorem 6.55](paper/FinitePatterns.pdf#page=48) forces arbitrarily long ordered selections of calls from inside every representative. At a common depth, replacing an argument by Ω must prevent agreement at every common stage of complete development. [Example 6.56](paper/FinitePatterns.pdf#page=50) meets this condition without a tie. [Theorem 6.58](paper/FinitePatterns.pdf#page=51) excludes that example by testing whether a fresh argument passes unchanged to the next selected call. [Theorem 6.61](paper/FinitePatterns.pdf#page=53) also tests an argument that reduces back to the input. It starts at the earliest selected call and [handles inserted identities](extension/PaddedTest.lean).
+[The one-run criterion](extension/CallIntervals.lean#L64) reduces antisymmetry to a comparison between two applications on a single deterministic run. It allows either time order. In a proper run satisfying the crossing hypotheses, [consecutive selected calls with normal operators](extension/AdjacentNormal.lean#L76) must be at least two events apart. Whether the comparison always forces equality in ℋ remains open.
+
+**What happens at two events?** Fix the same operator `D = λx.x I` at both calls. Suppose `D A` reaches `D B` in two root events. Reduce the arguments separately and choose a structural intermediate `Z`. Must `D Z` agree with `D A` in ℋ? [Theorem 6.70](paper/FinitePatterns.pdf#page=60) shows this is the full open question, even with closed arguments and solvable calls. [Repeating the test](extension/DoubleRows.lean) at every second event for any prescribed length gives the same question.
+
+[The proof notes](Proof.md#mutual-comparison) explain which growing examples the argument and forwarding tests exclude. A [closed example without a tie](paper/FinitePatterns.pdf#page=59) passes the return tests inside every reduct.
 
 These results have had internal AI review. Priority is unconfirmed.
 
@@ -63,7 +69,7 @@ python3 scripts/verify_orders.py
 python3 scripts/build_papers.py
 ```
 
-The [proof checker](scripts/verify_orders.py) combines all proofs, checks the expanded [order](checks/Five.lean) and [comparison](checks/Comparison.lean) statements and 1563 exact axiom sets, then runs ordinary and fresh kernel replay. It writes the standalone source to `.work/Orders.lean`. See the [receipt](output/orders.json).
+The [proof checker](scripts/verify_orders.py) combines all proofs, checks the expanded [order](checks/Five.lean) and [comparison](checks/Comparison.lean) statements and 1747 exact axiom sets, then runs ordinary and fresh kernel replay. It writes the standalone source to `.work/Orders.lean`. See the [receipt](output/orders.json).
 
 To build just the papers, run `python3 scripts/build_papers.py` at the root of the checkout or extracted package. The [paper builder](scripts/build_papers.py) uses Tectonic 0.17.0. Add `--only-cached` for a populated offline cache.
 

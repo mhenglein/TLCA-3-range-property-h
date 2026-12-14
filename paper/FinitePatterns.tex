@@ -9,7 +9,7 @@
   pdftitle={Which finite orders occur as ranges in H?},
   pdfsubject={Untyped lambda calculus and Lean 4}}
 
-\newcommand{\proofrevision}{184783c4bbc496234a70c7cb622e21c8a6e0f6f0}
+\newcommand{\proofrevision}{632a791a86b0fba0df6102e229a1ab5a269139ff}
 \newcommand{\prooflink}[2]{%
   \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/\proofrevision/#1}{#2}}
 \newcommand{\HH}{\mathcal H}
@@ -3995,6 +3995,556 @@ is unsettled here. Finally $W_0\red U_0$, so the earlier
 bound can change under $\beta$-reduction.
 \end{example}
 
+\subsection{Two calls on one run}\label{sec:bridge}
+
+We can state a smaller version of the open question without ranks,
+fresh variables or a bound on the size of a range. Choose two
+different positions on the same deterministic run. Starting at
+each application, reduce its operator and argument separately.
+If the results are structurally comparable, can an intermediate
+term have a different value?
+
+\begin{definition}
+Write $F A\longrightarrow_{\rm c} G B$ if $F\red G$ and $A\red B$.
+Thus we can reduce anywhere inside the two children and never
+contract the displayed application. Say that $Z$ lies
+\emph{between the calls} $P,Q$ if for some $B,A$,
+\begin{equation}\label{eq:bridge}
+  P\longrightarrow_{\rm c}B
+  \ \sqsubseteq_0\ Z\ \sqsubseteq_0\
+  A\longleftarrow_{\rm c}Q .
+\end{equation}
+If $B$ is solvable and has a next event, the live applications
+split, so $P\preceq_{\rm c} Z\preceq_{\rm c}Q$.
+\end{definition}
+
+\begin{theorem}\label{thm:bridge}
+Mutual comparison implies equality in $\HH$ if and only if the
+following assertion holds, including for open terms. Take solvable
+$P,Q$, each just before an event, with $P\leadsto^n Q$ or
+$Q\leadsto^n P$ for $n>0$. If $Z$ lies between the calls and
+has a next event, then $P\eqh Z$.
+\end{theorem}
+
+The order in \eqref{eq:bridge} is fixed even when $Q$ occurs
+first in time. Since $P$ and $Q$ already have a common
+$\beta$-reduct, equality of the two ends alone would say nothing
+about $Z$.
+
+\begin{lemma}\label{lem:interleave}
+If $X$ has a tie, then for each $k\geq1$ we can choose jointly
+the single selection $P_0,\ldots,P_k$ of \cref{thm:sent} inside $X$,
+starting from a term $T$ with a tie, and one term $M\neqh T$ with calls
+$Z_i$ just before events at positions $q_i$, $0\leq i<k$, with
+\[
+  M\leadsto^{q_i}Z_i,\qquad
+  P_i\longrightarrow_{\rm c}B_i\sqsubseteq_0 Z_i
+  \sqsubseteq_0 A_i\longleftarrow_{\rm c}P_{i+1}.
+\]
+The $q_i$ are ordered in time like the $p_i$, and
+$q_i\leq\min(p_i,p_{i+1})$. In particular
+$P_i\preceq_{\rm c} Z_i\preceq_{\rm c}P_{i+1}$ and
+$P_i\neqh Z_i$ at \emph{every} edge.
+\end{lemma}
+
+\begin{proof}
+Keep the structural interval at the end of the descent in
+\cref{thm:sent}. Its two sources are the same term $T$ after
+forgetting labels. Its lower and upper ends $B,A$ are reducts
+of $T$. Agreement throughout the interval would imply agreement
+in the surrounding context, so choose
+$B\sqsubseteq_0 M\sqsubseteq_0 A$ with $B\neqh M$.
+
+Each edge is obtained from one target position $q_i$ matched
+to $p_i$ on one side and $p_{i+1}$ on the other. The matching
+maps are strictly increasing on an initial segment of the natural
+numbers. This gives both the order and the bounds on $q_i$.
+Run $B,M,A$ together up to that position. The lower term is
+solvable, so each event lifts first to the middle and then to
+the upper term, preserving both structural comparisons. In
+particular all three calls have a next event. The projections
+at the retained applications split. This gives the two outer
+arrows with the indicated orientations. Each $Z_i$ is a reduct
+of the \emph{same} $M$, whereas every $P_i$ is a reduct of $T$.
+This proves the inequalities. The proof below strengthens the
+selection and explains why these split reductions survive the
+extra substitutions.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:bridge}]
+In \eqref{eq:bridge} we have $P\preceq Z\preceq Q$ and
+$P\eqh Q$, so antisymmetry suffices. Conversely, a tie gives
+\cref{lem:interleave} with $k=1$. The two selected calls are at
+different positions in one run. Determinism supplies the positive
+sequence in the appropriate direction, and $Z_0$ violates the
+assertion.
+\end{proof}
+
+\begin{corollary}\label{cor:column}
+For the selection in \cref{lem:interleave} write $P_i=F_i A'_i$.
+At each $i<k$ at least one of the intervals
+$[F_i,F_{i+1}]$ and $[A'_i,A'_{i+1}]$ in $\preceq$ contains
+two different $\HH$-classes. Thus at least one of $F_i,A'_i$
+has no $\beta$-normal form.
+
+With $k=2m+1$ we can say more. Either the operators at
+$0,\ldots,m-1$ are all solvable without normal form, or the
+arguments at $m+1,\ldots,2m$ are all solvable without normal
+form and each of their intervals to the next argument contains
+two different classes.
+\end{corollary}
+
+\begin{proof}
+The two components of $Z_i$ lie in the two intervals. Equality
+throughout both would imply $P_i\eqh Z_i$ by congruence.
+A normal form of a lower endpoint propagates to every term
+above it. Indeed, join the reduction to normal form with the
+lower reduction in a directed witness, copy the remaining steps
+upwards and use that no part of a normal form can be erased.
+
+All operators are solvable. If some operator before $m$ has
+a normal form, every operator from $m$ on has that same normal
+form. Hence all the argument intervals starting from $m$ are
+nontrivial. The upper argument of each such interval is solvable,
+since otherwise the whole interval would be unsolvable.
+This gives the claimed block, omitting the possible unsolvable
+argument at $m$ and the final position.
+\end{proof}
+
+\subsection{When the fresh variable returns under binders}\label{sec:veiled}
+
+\begin{theorem}\label{thm:veiled}
+The selections in \cref{thm:sent,lem:interleave} can be made
+with the following additional condition. Test the earliest call
+in time, using $P_\ell$ for a single selection. For paired
+selections test $P_\ell$ in increasing time and $Q_\ell$ in
+decreasing time. Write $F$ for its operator. Suppose that
+\[
+     Fz\leadsto^h R\,D,\qquad D\red z,\qquad z\notin \mathrm{FV}(R)
+\]
+for fresh $z$. Then every selected operator, on both rows if
+paired, takes at least one event before exposing its abstraction.
+Moreover, the common depth of the required calls in
+\cref{thm:sent} can be taken strictly positive. This last assertion
+still concerns only indices $\ell,\ldots,k$ in comparison order.
+\end{theorem}
+
+For example, the test includes $D=I z$. The independence condition
+is syntactic. Equality in $\HH$ to an operator omitting $z$ was
+enough for the earlier transfer of a tie.
+
+\begin{proof}
+In the body argument for \cref{thm:sent}, the final contraction
+now replaces the opened variable by $D$ at every occurrence.
+Those copies can be under binders. Reducing them individually
+could exceed the height bound. Instead keep the two original
+target terms $A,B$ and let the projected reductions reach
+$A\sigma,B\tau$. For each free variable $v$ require
+$\sigma(v)\red v$ and $\tau(v)\red v$ after forgetting labels.
+Start with identity substitutions. They may differ on the two
+sides. Under a binder extend each by the bound variable, shifting
+the old entries. Composition preserves the requirement. In
+particular $A\sigma\red A$ and $B\tau\red B$. The structural
+comparison and the interval of interest stay at $B,A$.
+
+\emph{Preserving the run.}
+A solvable target reducing to a bare variable is exceptional.
+In this case the comparisons around the diagram carry that
+normal form all the way round. For a structural comparison
+starting at a term reducing to the variable, enough complete
+developments reach the variable on both sides, since its
+only structural enlargement is itself. Thus the comparison
+already agrees, including in the interval case.
+
+Otherwise the complete run of a target has exactly the same
+event ranks and positions after substitution. Each event commutes
+with substitution, which keeps its contracted rank. At the
+endpoint, an abstraction stays an abstraction. If the operator
+exposes a variable head, substitution preserves that head,
+so the outer application remains stopped. A bare variable
+endpoint was excluded. The same reasoning works for every
+operator run encountered inside a selected event, since that
+operator exposes an abstraction. Thus the position matches and
+the transfer of nested events are unchanged. At a matched
+application finish by reducing the substituted operator and
+argument separately back to their originals. This proves the
+split assertion used in \cref{lem:interleave}. At a common cut
+the two substitutions pass to the children.
+
+\emph{The argument.}
+As in \cref{thm:sent}, the delayed return projects to extra
+events on one of the target arguments. To match them, first
+test agreement at the original arguments. If agreement fails,
+they are solvable and neither reduces to a bare variable, by
+the same normal form argument. Hence the extra prefix on a
+substituted argument is exactly a prefix on the original one
+with the substitution carried along. Copy this original prefix
+across the structural comparison and then apply the opposite
+substitution. The descent in the argument now works as before.
+
+\emph{The operator.}
+Suppose there is no required call at positive depth in the
+lower earliest application reached through nested events all
+of height at least $L$. The auxiliary computation can follow
+the full run exposing its operator. Indeed each high event
+there is an identity or has no required call along a high
+nested path. The skipping argument of \cref{thm:required}
+applies at each such event. The final common pruning is
+solvable, since along this operator run it agrees at a common
+stage before putting it back in the enclosing context.
+Expose both source operators and both original target operators.
+The two comparisons synchronize the runs within each pair.
+
+On the side projected without the time shift, the operator
+reduction splits under the exposed abstraction by projection
+to the ends of the runs. On the shifted side write $\rho$
+for the substitution on that side ($\sigma$ or $\tau$). Let $\lambda z.C$
+be the exposed source operator and let $G$ be the original
+target operator, exposing $\lambda z.E$. For clarity, suppress
+shifts of free variables. The open body follows the path
+\[
+ C\leadsto^{h-1}R\,D
+    \ \red\ (G\rho)D
+    \ \leadsto\ (E\rho^+)[D/z].
+\]
+Here $\rho^+$ is the extension under the binder. The first
+outer event of the test includes exposing $F$. The middle
+arrow uses the bounded projection at the later call, since
+substitution of the actual input cannot change $R$ or its
+internal labels. The last event includes exposing $G\rho$.
+It leaves the target body with a new substitution, obtained by
+composing $\rho^+$ with the map sending $z$ to $D$. Any root
+raise can be made on both sides as before. Raises at occurrences
+of $z$ are included in the new entry for $z$ and do not change
+its unlabelled reduction to $z$.
+
+We can now descend to the two bodies. This is a strict move
+on the auxiliary term, first to the operator, then along its
+skipped run and under its binder. The argument and body
+comparisons together contradict failure. Consequently a required
+call exists at positive depth along high events. The existence of a high
+event in the operator run propagates in both directions, with
+a decreasing height threshold. The requirement itself propagates in comparison
+order, keeping the same depth. These are the two assertions.
+\end{proof}
+
+For the single-term test, fix $k>0$ and ask whether a selection
+exists \emph{anywhere inside} a given term. Impose only the
+selection conditions of \cref{thm:sent}, without requiring a tie
+or the intermediate run of \cref{lem:interleave}. Adding the
+condition in \cref{thm:veiled} gives the same existence test.
+Indeed, if the initial selection fails the added condition, the
+return is separate and the earliest operator has a tie by the
+operator interval argument. Descend to it and apply
+\cref{thm:veiled} at the same $k$. The new selection may be
+elsewhere. In the other direction a literal unshared return
+at a direct abstraction would contradict the asserted inner
+event. In \cref{ex:etarows,ex:padded} this gives the two-call
+exclusion directly, without proving normality of the operators.
+
+\subsection{Passing the return test in every reduct}\label{sec:stream}
+
+Consider the single-term conditions of \cref{thm:sent,thm:veiled},
+including the operator interval test when its premise holds.
+Omit the tie itself and the intermediate run of
+\cref{lem:interleave}. We give a closed term without a tie for
+which \emph{every} finite $\beta$-reduct has selections of
+unbounded length satisfying the remaining conditions somewhere
+inside it.
+
+\begin{example}\label{ex:pack}
+Write $K=\lambda x y.x$ and $E(X)=\lambda w.Xw$ with $w$ fresh.
+Use the following variant of \cref{ex:padded}.
+\begin{align*}
+ B_0&=\lambda b k.k(bK), & B_{n+1}&=\lambda b.B_n(E(b)),\\
+ S&=\lambda r a f.f I\bigl(a((r r)(\lambda b.a(E(b))))\bigr),\\
+ W_n&=S S B_n, & Y_n&=B_n W_{n+1}.
+\end{align*}
+The key distinction is between a variable and a term exposing
+an abstraction. For $j>0$, $E^j(z)$ cannot reduce to $z$,
+since its outer abstraction persists. But $E^j(W_n)$ and $W_n$
+reduce to the same abstraction, since
+$W_n\leadsto\lambda f.f I Y_n$ and
+$\lambda w.(\lambda f.U)w\red\lambda f.U$ up to renaming.
+All equalities used here follow from $\beta$ alone.
+
+The $n+1$ calls in the run from $Y_n$ are
+\[
+   P_i=B_{n-i}\bigl(E^i(W_{n+1})\bigr),\qquad 0\leq i\leq n.
+\]
+The last event yields $\lambda k.k(E^n(W_{n+1})K)$.
+Descending to $W_{n+1}$ gives access to any later row. In
+particular, along one path the size of each new selection can
+exceed the entire preceding run length by a prescribed amount.
+
+Every $B_i$ reduces to $B_0$. The induction uses $E(b)K\red bK$.
+Each $W_n K$ reduces to $I$ by selecting its first field.
+Consequently
+\[
+     P_i\red\lambda k.kI,\qquad
+     W_n\red N=\lambda f.f I(\lambda k.kI).
+\]
+The operators are unequal to $I$ in $\HH$. Their normal form
+has two initial binders. Applying $P_i$ to $I$ gives $I$,
+while replacing the argument by $\Omega$ gives, after the
+same test, the unsolvable $\Omega K$. Hence all calls require
+their argument at depth zero. The two components separately
+have common reducts, so we can take the calls in increasing order.
+
+For the hole test the operator is unchanged by structural
+enlargement. Indeed every subterm of $B_i$ is solvable, by
+induction using that $B_j$ applied to any input exposes a
+lambda. Replacing an entire operator by a hole leaves it
+applied to an argument. In the base, any proper permitted
+replacement preserves the second lambda, since the whole body
+below the first binder uses $b$. In a wrapper the body also
+uses $b$. Replacing a subterm in the operator invokes the
+induction hypothesis, while a replacement in $E(b)$ leaves an
+operator returning a lambda. A hole in the outer argument
+likewise cannot return a bare variable.
+
+These rows pass the return tests since on a fresh input the
+argument at every positive gap $h$ is $E^h(z)$. Thus $W_0$
+has no bound on the lengths in question, whereas its normal
+form $N$ has no events even in subterms. Every displayed row
+of at least two calls fails \cref{lem:interleave}, since its
+components have normal forms. No $W_n$ has a tie.
+\end{example}
+
+\begin{example}\label{ex:stream}
+Keep $S,B_0,N$ from \cref{ex:pack} and put
+\[
+  J=\lambda r s x.x((r r)s)((s s)B_0),\qquad L=J J S .
+\]
+Writing $[U,V]=\lambda x.x\,U\,V$ for closed $U,V$,
+we have $L\leadsto[L,W_0]$. We claim that $W_0$ is reachable
+inside every reduct of $L$. This allows descent through a
+constructor as well as root events.
+
+Indeed $J,S,B_0$ are normal. Before the outer application
+consumes $S$, its operator is either $J J$ or a reduct of
+\[
+        \lambda s x.x((J J)s)((s s)B_0).
+\]
+The open right argument $(s s)B_0$ is normal. Thus one event
+exposes a right argument exactly $W_0$. After consumption
+every reduct has the form $[U,V]$ with $L\red U$ and
+$W_0\red V$. To see this, move reductions under the binder past
+the substitution and split the variable-headed application.
+Now descend to $U$, which has strictly smaller syntax, and
+repeat. This proves the claim by induction.
+
+Nevertheless $L$ has no tie. One complete development of $L$
+can be followed by a reduction to $[L,N]$. Complete development
+commutes with this surrounding pair and fixes $N$. By monotonicity
+under reduction, $n$ complete developments can therefore be
+followed by a reduction to $n$ such layers around $L$.
+These terms are cofinal among the reducts of $L$, and
+$p([U,N])=p(U)$ for the size in \cref{thm:necessary}. This
+contradicts the permanent growth required there for a tie.
+The argument gives a cofinal bound, with no uniform size
+bound asserted for arbitrary reducts.
+\end{example}
+
+Thus even a search through all reducts for a bound on the
+return tests can fail on a term with no tie. The rows just
+constructed lack an unequal intermediate. The decisive
+question in \cref{thm:bridge} is whether \eqref{eq:bridge}
+can ever contain one on a single run.
+
+\subsection{One event or two?}\label{sec:adjacent}
+
+The distinction between adjacent positions in a selection and
+adjacent events in time matters. Here we measure the gap in
+events, counting a whole exposure of the operator and the
+ensuing outer contraction as one event.
+
+\begin{theorem}\label{thm:adjacent}
+In \cref{thm:bridge} suppose the two operators are syntactically
+$\beta$-normal and neither is equal to $I$ in $\HH$.
+\begin{enumerate}
+\item At gap one, \eqref{eq:bridge} is impossible. Even without
+solvability, such a diagram would imply $B\simeq_0 Z$ and
+hence $P\eqh Z$.
+\item At gap two, the assertion $P\eqh Z$ for every such diagram
+is equivalent to antisymmetry. This holds in each time direction
+separately, even with the same fixed operator
+$D=\lambda x.xI$ at all three calls, closed arguments and
+reductions of the arguments alone. We may require all three
+calls to be solvable.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Gap one.} Write the earlier application as $F U$ and
+the later one as $G V$. Both normal operators have to be
+abstractions, since each application has a next event.
+Write $F=\lambda x.T$. Then $T[U/x]=G V$.
+The body cannot be a variable, since only $x$ could produce
+an application and $F$ would be $I$. Nor can it be an
+abstraction. Write it as $T_1 T_2$. The operator $T_1$ is
+variable-headed by normality, and $T_1[U/x]=G$ is an
+abstraction. This forces $T_1=x$ and $U=G$.
+
+Thus both children of the earlier application are normal.
+The split reduction from that application changes nothing.
+Consequently one of $B,A$ in \eqref{eq:bridge} reduces to
+the other, by the event followed by the later split reduction.
+Apply \cref{lem:clocks} in the given structural order.
+This already proves $B\simeq_0 Z$ without solvability.
+
+For solvable calls, count the remaining events. The earlier
+call has exactly one more than the later one, and reduction of
+the latter can only decrease the count or leave it unchanged.
+But $B\sqsubseteq_0 A$ preserves the count. This is impossible.
+In particular, successive selected positions with two normal
+operators in \cref{lem:interleave} have a gap of at least two.
+
+\emph{Gap two.} Antisymmetry suffices by \cref{thm:bridge}.
+For the converse, assume a failure. Use closed terms and
+the structural interval construction of \cref{thm:interval}
+to obtain
+\[
+   X\red L,\qquad X\red R,\qquad
+   L\sqsubseteq_0 M\sqsubseteq_0 R,\qquad X\neqh M .
+\]
+Indeed direct both comparisons and join the two reducts of
+the opposite representative, copying those reductions outwards.
+The resulting middle $M$ is a reduct of that representative.
+
+For a closed term $T$ put
+\begin{align*}
+ C(T)&=\lambda v c.c(vT),\\
+ U(T)&=\lambda u.D(\lambda v c.c(u(vT))),\\
+ V(T)&=\lambda v c.c(I(vT)).
+\end{align*}
+The two events and the two independent argument reductions are
+\[
+ D\,U(X)\leadsto U(X)I\leadsto D\,V(X),\qquad
+ U(X)\red C(X)\longleftarrow_\beta^* V(X).
+\]
+For the left reduction, contracting inside the first binder
+gives $\lambda u c.c(u(I X))$. Reduce $I X$ and rename $u$.
+Choose either of the two calls as $P$ and the other as $Q$.
+Reduce the argument of $P$ further to $C(L)$ and that of $Q$
+to $C(R)$. This puts $D\,C(M)$ between the calls. All are
+solvable since $D\,C(T)\red\lambda c.cT$.
+Applying to $I$ recovers $T$, so equality at the middle would
+give $X\eqh M$. Finally $D$ is closed, normal and unequal to
+$I$ in $\HH$. Its application to $\Omega$ is unsolvable, so
+each of these calls requires its argument. The fresh run
+$D z\leadsto z I$ stops after one event.
+\end{proof}
+
+\begin{theorem}\label{thm:repacked}
+With normalizable operators the gap can be one on \emph{every}
+edge of a selection, if ties exist. Use $B_j,E$ from
+\cref{ex:pack}. For any $n\geq0$ put
+\[
+   H_X=\lambda r.X\quad(r\text{ fresh}),\qquad
+   P_i(X,n)=B_{n-i}\bigl(E^i(H_X)\bigr)\quad(0\leq i\leq n).
+\]
+For each $n>0$, $X$ has a tie if and only if some $M$ has all of
+the following properties.
+\begin{enumerate}
+\item The row $P_i=P_i(X,n)$ in either order passes the single
+selection tests of \cref{thm:sent,thm:veiled}. Here we test the
+calls themselves, without requiring a tie at the source.
+\item $P_0\neqh P_0(M,n-1)$.
+\item For each $i<n$, the call $Z_i=P_i(M,n-1)$ lies between
+$P_i,P_{i+1}$ in \emph{both} orders. The two orders may use
+different reductions in \eqref{eq:bridge}.
+\end{enumerate}
+If antisymmetry fails, a single closed pair $X,M$ works for
+all $n>0$.
+\end{theorem}
+
+\begin{proof}
+Suppose $X$ has a tie. Take $L,M,R$ as in the preceding proof,
+now allowing free variables. Both $X$ and $M$ are solvable.
+The row from $P_0$ visits $P_i$ at event position $i$, and the
+row from $Z_0$ visits $Z_i$ at position $i$. For the reverse
+order the matched times are $n-i$ and $n-1-i$ respectively.
+Each operator reduces to the normal form $B_0$. Each argument
+reduces to $H_X$ in the first row, since $H_X$ is an abstraction.
+Thus the component comparisons work in either direction. As in
+\cref{ex:pack}, the hole test holds. From $P_i$ a positive gap
+$h\leq n-i$ to another call on a fresh input $z$ leaves
+$E^h(z)$ in the argument position. Every
+call requires its argument, since $P_i I\red X$ whereas the
+same test after replacement gives $\Omega K$. Applying to $I$
+also proves the inequality of the two starting calls.
+
+For $i<n$ reduce the operator $B_{n-i}$ of $P_i$ to $B_{n-i-1}$
+by reducing the innermost $B_1$ to $B_0$. In $P_{i+1}$ reduce
+$E^{i+1}(H_X)$ to $E^i(H_X)$. These separate steps give the
+same term on the two sides. Reduce the copy of $X$ on one side
+to $L$ and on the other to $R$, in either order. The structural
+comparisons lift under the common context and give precisely
+$Z_i$ as intermediate. The construction uses the same $M$
+at every length. A failure of antisymmetry allows a closed
+choice by \cref{thm:interval}.
+
+Conversely, just the first interval gives
+$P_0\preceq Z_0\preceq P_1\eqh P_0$. Apply to $I$ to recover
+$X\sim M$. Equality would persist under the unused binder and
+the two operators reduce to $B_0$, contradicting the inequality
+of the starting calls.
+\end{proof}
+
+\begin{theorem}\label{thm:double}
+The fixed normal operator $D=\lambda x.xI$ also works at
+\emph{every} selected position, with gaps of two. Define
+\[
+ A_0(X)=\lambda r c.c(r X),\qquad
+ A_{j+1}(X)=\lambda r.D\bigl(A_j(r X)\bigr),\qquad
+ P_i(X,n)=D\bigl(A_{n-i}(I^i X)\bigr)
+\]
+with fresh binders, $0\leq i\leq n$ and $I^{i+1}X=I(I^i X)$,
+$I^0 X=X$. Fix $n>0$. Then $X$ has a tie if and only if
+there is an $M$ such that
+\begin{enumerate}
+\item $P_0(X,n)\neqh P_0(M,n-1)$, and
+\item for every $i<n$, $P_i(M,n-1)$ lies between
+$P_i(X,n)$ and $P_{i+1}(X,n)$ in both orders, using reductions
+of the arguments alone.
+\end{enumerate}
+Again one closed pair suffices for all lengths if antisymmetry
+fails.
+\end{theorem}
+
+\begin{proof}
+For any $T$ we have
+\[
+ D\bigl(A_{j+1}(T)\bigr)\leadsto A_{j+1}(T)I
+   \leadsto D\bigl(A_j(I T)\bigr).
+\]
+Thus the selected calls occur at positions $2i$ on the two runs.
+All are solvable, require their argument and fail to send the
+fresh argument on to the call two events later, as in
+\cref{thm:adjacent}. We also have $A_{j+1}(T)\red A_j(T)$.
+For $j=0$ reduce $D(A_0(r T))$ to $\lambda c.c(r T)$ under
+the first binder. For the inductive step reduce inside the
+outer wrapper. Consequently $P_0(X,n)I\red X$.
+
+Use $L,M,R$ as in \cref{thm:repacked}. For the earlier call
+remove one wrapper as just shown. For the later call contract
+the extra $I$. Both reach $P_i(X,n-1)$ by reducing the argument.
+Now reduce $X$ to $L$ on one side and $R$ on the other, in
+either order. This gives both intervals. Decoding proves the
+inequality. Conversely the first interval decodes to $X\sim M$,
+and $X\eqh M$ would equate the starting calls by reduction
+to the common form of the wrapper $A_0$ and congruence.
+\end{proof}
+
+The rows in \cref{thm:repacked,thm:double} are built \emph{around} $X$.
+This construction does not establish that these rows are reachable
+inside $X$ as in \cref{lem:interleave}. Neither construction
+supplies a tie.
+Even for closed arguments it remains open whether a structural
+intermediate at gap two for $\lambda x.xI$ can differ in $\HH$
+from the initial call.
+
 Whether $CI$ can change class in \cref{thm:marker} remains open.
 A failure needs both an unmatched outer stack and a further
 discrepancy inside the operators. Equivalently, can the single
@@ -4396,6 +4946,58 @@ hypotheses. For \cref{ex:padded} see the
 \prooflink{extension/PaddedBound.lean}{bound at one edge} and
 \prooflink{extension/PaddedTest.lean}{\file{PaddedRows.separates}}.
 
+For \cref{thm:bridge,lem:interleave} see the
+\prooflink{extension/VeiledChart.lean}{intermediate positions},
+\prooflink{extension/PureCriterion.lean}{\file{Tied.crosses}}
+and \prooflink{extension/CallIntervals.lean}{\file{callIntervalCriterion}}.
+The latter file gives the component test and
+\prooflink{extension/LongColumn.lean}{\file{Tied.column}} gives
+\cref{cor:column}.
+
+For \cref{thm:veiled}, see the
+\prooflink{extension/Veil.lean}{substitution invariant},
+\prooflink{extension/VeiledArgument.lean}{variable exception and argument paths},
+\prooflink{extension/VeiledBody.lean}{open reduction} and
+\prooflink{extension/ExposedBody.lean}{operator exposure}.
+The \prooflink{extension/VeiledArms.lean}{two projections} and
+\prooflink{extension/QuietShadow.lean}{auxiliary computation}
+give the \prooflink{extension/VeiledCut.lean}{body descent}.
+The \prooflink{extension/VeiledChildren.lean}{child comparisons}
+also apply at a \prooflink{extension/VeiledCommon.lean}{common cut}
+and to the \prooflink{extension/VeiledDelayed.lean}{argument alone}.
+The \prooflink{extension/VeiledEdge.lean}{earliest edge} and
+\prooflink{extension/VeiledRows.lean}{nested calls} enter the
+\prooflink{extension/VeiledSelection.lean}{induction}. See
+\prooflink{extension/PureCriterion.lean}{\file{Pair.pure} and \file{PureRun.deeper}},
+\prooflink{extension/PureBounds.lean}{\file{sameLength}} and
+\prooflink{extension/PurePadded.lean}{the direct exclusions}.
+
+For \cref{ex:pack} see the
+\prooflink{extension/RepackedRows.lean}{rows},
+\prooflink{extension/RepackedMasks.lean}{hole test},
+\prooflink{extension/RepackedNormal.lean}{normalization} and
+\prooflink{extension/RepackedSelection.lean}{selections}.
+For \cref{ex:stream} see
+\prooflink{extension/RecurrentSeed.lean}{\file{regenerate}},
+\prooflink{extension/RecurrentLimit.lean}{\file{persistentExample}} and
+\prooflink{extension/LongColumn.lean}{\file{repeated}}.
+
+For \cref{thm:adjacent} see the
+\prooflink{extension/AdjacentNormal.lean}{one-event proof},
+\prooflink{extension/AdjacentGap.lean}{clock bound} and
+\prooflink{extension/FixedOperator.lean}{two-event test}.
+
+For \cref{thm:repacked} see the
+\prooflink{extension/RepackedInput.lean}{input and decoding},
+\prooflink{extension/RepackedPure.lean}{two orders},
+\prooflink{extension/RepackedBridge.lean}{two intervals},
+\prooflink{extension/RepackedRepeat.lean}{uniform choice} and
+\prooflink{extension/AdjacentGap.lean}{converse at each input}.
+
+For \cref{thm:double}, the
+\prooflink{extension/DoubleInput.lean}{two events and decoding}
+give the \prooflink{extension/DoubleRows.lean}{fixed length and uniform tests}.
+
 The iteration in \cref{ex:binary} and the discussion of Selinger are
 informal. The \prooflink{checks/Comparison.lean}{expanded statement checks}
 use the original equality and comparison relations.
@@ -4406,7 +5008,7 @@ Use Lean~4.33.1 with no external packages. From the repository root run
 \begin{center}
 \file{python3 scripts/verify\_orders.py}
 \end{center}
-This checks 1563 exact axiom sets and runs ordinary and fresh kernel
+This checks 1747 exact axiom sets and runs ordinary and fresh kernel
 replay on one import-free proof. The main results use
 \file{propext}, \file{Classical.choice} and \file{Quot.sound}.
 The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/output/orders.json}{earlier record}
