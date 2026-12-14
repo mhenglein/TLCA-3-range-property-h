@@ -27,6 +27,8 @@ import extension.EtaForward
 import extension.SharedArgument
 import extension.PaddedTest
 import extension.LongColumn
+import extension.RepackedRepeat
+import extension.AdjacentNormal
 
 open RangeH RangeH.Tm RangeH.Frontier RangeH.Marks
 
@@ -888,6 +890,36 @@ example : ∃ x y, Closed x ∧ Red x y ∧ ¬ PureBound x ∧ PureBound y :=
 example : ∃ x, Closed x ∧ ¬ Tied x ∧ ∀ y, Red x y →
     (¬ PureBound y) ∧ (¬ SentBound y) ∧ ¬ OneRedex.Normal y :=
   ⟨_,RepackedRows.persistentExample⟩
+
+-- At gap one the nonidentity and syntactic normality conditions matter.
+example {f g a b u v z}
+    (p : OneRedex.Normal f) (q : OneRedex.Normal g) (e : ¬ H f ident) (e' : ¬ H g ident)
+    (i : ∃ t, Turn (ap f a) t) (j : ∃ t, Turn (ap g b) t)
+    (d : Turn (ap f a) (ap g b) ∨ Turn (ap g b) (ap f a))
+    (r : Red (ap f a) v) (s : Separate Red (ap f a) v)
+    (t : Red (ap g b) u) (w : Separate Red (ap g b) u)
+    (l : Approx v z) (k : Approx z u) : Twin v z :=
+  adjacentNormal p q e e' i j d r s t w l k
+
+example (fwd : Bool) : AntisymmetricH ↔
+    ∀ a b z l r, Closed a → Closed b → Closed z →
+      Sol (ap FixedOperator.D a) → Sol (ap FixedOperator.D b) → Sol (ap FixedOperator.D z) →
+      (if fwd then Turns 2 (ap FixedOperator.D a) (ap FixedOperator.D b)
+       else Turns 2 (ap FixedOperator.D b) (ap FixedOperator.D a)) →
+      Red a l → Red b r → Approx l z → Approx z r → H (ap FixedOperator.D a) (ap FixedOperator.D z) :=
+  FixedOperator.criterion fwd
+
+open RepackedRows in
+example : ¬ AntisymmetricH ↔
+    ∃ x t, Closed x ∧ Closed t ∧ Sol x ∧ ∀ n, Repeats (n+1) x t :=
+  uniform
+
+open RepackedRows in
+example {n x t} (r : Repeats n x t) :
+    Crosses n (inputRow n x) id (point n x) ∧
+    Crosses n (inputRow n x) (fun i => n-i) (fun i => point n x (n-i)) ∧
+    ∀ i, HasNormal (operatorOf (point n x i)) :=
+  ⟨r.forward,r.backward,pointNormal n x⟩
 
 end Middle
 
@@ -2452,3 +2484,42 @@ end Middle
 #print axioms RangeH.Marks.Clock.RepackedRows.entryFlat
 #print axioms RangeH.Marks.Clock.RepackedRows.noCrossing
 #print axioms RangeH.Marks.Clock.RepackedRows.repeated
+#print axioms RangeH.Marks.Clock.RepackedRows.boxRed
+#print axioms RangeH.Marks.Clock.RepackedRows.boxApprox
+#print axioms RangeH.Marks.Clock.RepackedRows.trailDrop
+#print axioms RangeH.Marks.Clock.RepackedRows.boxSol
+#print axioms RangeH.Marks.Clock.RepackedRows.decode
+#print axioms RangeH.Marks.Clock.RepackedRows.inputLive
+#print axioms RangeH.Marks.Clock.RepackedRows.inputClosed
+#print axioms RangeH.Marks.Clock.RepackedRows.pointEvent
+#print axioms RangeH.Marks.Clock.RepackedRows.inputPure
+#print axioms RangeH.Marks.Clock.RepackedRows.inputReverse
+#print axioms RangeH.Marks.Clock.RepackedRows.iterDrop
+#print axioms RangeH.Marks.Clock.RepackedRows.trailMap
+#print axioms RangeH.Marks.Clock.RepackedRows.trailApprox
+#print axioms RangeH.Marks.Clock.RepackedRows.Filled.forward
+#print axioms RangeH.Marks.Clock.RepackedRows.Filled.backward
+#print axioms RangeH.Marks.Clock.RepackedRows.inputReflect
+#print axioms RangeH.Marks.Clock.RepackedRows.Filled.repeats
+#print axioms RangeH.Marks.Clock.RepackedRows.Repeats.forward
+#print axioms RangeH.Marks.Clock.RepackedRows.Repeats.backward
+#print axioms RangeH.Marks.Clock.RepackedRows.pointNormal
+#print axioms RangeH.Marks.Clock.Crosses.tied
+#print axioms RangeH.Marks.Clock.RepackedRows.Repeats.failure
+#print axioms RangeH.Marks.Clock.RepackedRows.uniform
+#print axioms RangeH.Marks.Clock.RepackedRows.fixedLength
+#print axioms RangeH.Marks.Clock.FixedOperator.closed
+#print axioms RangeH.Marks.Clock.FixedOperator.normal
+#print axioms RangeH.Marks.Clock.FixedOperator.notId
+#print axioms RangeH.Marks.Clock.FixedOperator.noSend
+#print axioms RangeH.Marks.Clock.FixedOperator.required
+#print axioms RangeH.Marks.Clock.FixedOperator.gap
+#print axioms RangeH.Marks.Clock.FixedOperator.reduceA
+#print axioms RangeH.Marks.Clock.FixedOperator.reduceB
+#print axioms RangeH.Marks.Clock.FixedOperator.expose
+#print axioms RangeH.Marks.Clock.FixedOperator.recover
+#print axioms RangeH.Marks.Clock.FixedOperator.criterion
+#print axioms RangeH.Marks.Clock.firstInput
+#print axioms RangeH.Marks.Clock.normalSeparate
+#print axioms RangeH.Marks.Clock.adjacentNormal
+#print axioms RangeH.Marks.Clock.Crosses.gap
