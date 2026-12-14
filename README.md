@@ -18,7 +18,9 @@ The common lower bounds of `1110` and `1101` are `0000`, `1000` and `0100`. The 
 
 [Theorem 6.3](paper/FinitePatterns.pdf#page=15) gives a second test. A range with both a missing meet and two distinct mutually comparable values exists at size `n` exactly when `n ≥ 6` and the general implication fails. At six, the only possible shape duplicates one point of the five-point diagram.
 
-An equivalent [test](extension/FixedInputs.lean) asks whether `F I ≼ F Ω` implies `F I =ℋ F Ω` for every closed `F`, with no restriction on its range. [Theorem 6.22](paper/FinitePatterns.pdf#page=24) reduces this to erasing one variable in the second copy of a normal form. [Theorem 6.24](paper/FinitePatterns.pdf#page=25) shows that any counterexample must admit arbitrarily long runs of contractions at the root after descent into subterms. A [test on surviving redexes](paper/FinitePatterns.pdf#page=28) rules out some proposed counterexamples. The [proof notes](Proof.md#mutual-comparison) explain the remaining step. These results have had internal AI review. Priority is unconfirmed.
+An equivalent [test](extension/FixedInputs.lean) asks whether `F I ≼ F Ω` implies `F I =ℋ F Ω` for every closed `F`, with no restriction on its range. [Theorem 6.22](paper/FinitePatterns.pdf#page=24) reduces this to erasing one variable in the second copy of a normal form. [Theorem 6.24](paper/FinitePatterns.pdf#page=25) shows that any counterexample must admit arbitrarily long runs of contractions at the root after descent into subterms. The [proof notes](Proof.md#mutual-comparison) give the test on surviving redexes and the remaining step.
+
+One case is settled by [Theorems 6.31 and 6.32](paper/FinitePatterns.pdf#page=29). If two reductions of the same term give structurally comparable results and **one reduction is weak**, the results and every structural intermediate agree in ℋ. Here weak means each chosen redex uses no variable bound by its context. These results have had internal AI review. Priority is unconfirmed.
 
 ## How the examples fit together
 
@@ -47,7 +49,7 @@ python3 scripts/verify_orders.py
 python3 scripts/build_papers.py
 ```
 
-The [proof checker](scripts/verify_orders.py) combines all proofs, checks the expanded [order](checks/Five.lean) and [comparison](checks/Comparison.lean) statements and 516 exact axiom sets, then runs ordinary and fresh kernel replay. It writes the standalone source to `.work/Orders.lean`. See the [receipt](output/orders.json).
+The [proof checker](scripts/verify_orders.py) combines all proofs, checks the expanded [order](checks/Five.lean) and [comparison](checks/Comparison.lean) statements and 600 exact axiom sets, then runs ordinary and fresh kernel replay. It writes the standalone source to `.work/Orders.lean`. See the [receipt](output/orders.json).
 
 To build just the papers, run `python3 scripts/build_papers.py` at the root of the checkout or extracted package. The [paper builder](scripts/build_papers.py) uses Tectonic 0.17.0. Add `--only-cached` for a populated offline cache.
 
