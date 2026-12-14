@@ -82,3 +82,44 @@ RangeH.Marks.valleyReturns Quot.sound propext
 RangeH.Marks.shortcut Classical.choice Quot.sound propext
 RangeH.Marks.delayedPeak Classical.choice Quot.sound propext
 RangeH.Marks.delayedShortcut Classical.choice Quot.sound propext
+RangeH.Marks.bounded Quot.sound propext
+RangeH.Marks.bodyBelow Classical.choice Quot.sound propext
+RangeH.Marks.variableIndivisible
+RangeH.Marks.lambdaIndivisible
+RangeH.Marks.holeIndivisible Quot.sound propext
+RangeH.Marks.undoRen Quot.sound propext
+RangeH.Marks.liftPruning Classical.choice Quot.sound propext
+RangeH.Marks.Transport.eqH
+RangeH.Marks.Transport.prune Classical.choice Quot.sound propext
+RangeH.Marks.Transport.interval Classical.choice Quot.sound propext
+RangeH.Marks.transportPeak Classical.choice Quot.sound propext
+RangeH.Marks.Liftable.refl
+RangeH.Marks.Liftable.abs
+RangeH.Marks.Liftable.app
+RangeH.Marks.Liftable.prune Classical.choice Quot.sound propext
+RangeH.Marks.Liftable.trans Classical.choice Quot.sound propext
+RangeH.Marks.Liftable.below Quot.sound propext
+RangeH.Marks.Liftable.antisymm Classical.choice Quot.sound propext
+RangeH.Marks.liftCertificate Classical.choice Quot.sound propext
+RangeH.Marks.duplicateRed Quot.sound propext
+RangeH.Marks.sharedPruning Quot.sound propext
+RangeH.Marks.boxApprox Quot.sound propext
+RangeH.Marks.necessaryForCopy Classical.choice Quot.sound propext
+RangeH.Marks.copyCriterion Classical.choice Quot.sound propext
+RangeH.Marks.copyGap Classical.choice Quot.sound propext
+RangeH.Marks.Factor.eqH Quot.sound propext
+RangeH.Marks.Factor.beta Classical.choice Quot.sound propext
+RangeH.Marks.Factor.ofRed Classical.choice Quot.sound propext
+RangeH.Marks.Slot.compose
+RangeH.Marks.Slot.transport
+RangeH.Marks.Slot.eqH
+RangeH.Marks.Slot.approx
+RangeH.Marks.Protected.pull Classical.choice Quot.sound propext
+RangeH.Marks.protectedPruning Classical.choice Quot.sound propext
+RangeH.Marks.Factor.preserve Classical.choice Quot.sound propext
+RangeH.Marks.protectionCriterion Classical.choice Quot.sound propext
+RangeH.Marks.Protected.abs Classical.choice Quot.sound propext
+RangeH.Marks.mixedCriterion Classical.choice Quot.sound propext
+RangeH.Marks.structuralLift
+RangeH.Marks.liftInterval Classical.choice Quot.sound propext
+RangeH.Marks.liftRate Classical.choice Quot.sound propext

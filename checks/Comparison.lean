@@ -5,6 +5,8 @@ import extension.Antichain
 import extension.BinaryTree
 import extension.TiedMeets
 import extension.ParallelPeak
+import extension.Mixed
+import extension.CopyRate
 
 open RangeH RangeH.Tm RangeH.Frontier RangeH.Marks
 
@@ -165,6 +167,42 @@ example (n : Nat) :
       6 ≤ n ∧ ¬ (∀ a b, Below a b → Below b a → H a b) :=
   tiedMeetSpectrum n
 
+-- Even with an arbitrary lower branch, lifting along the upper
+-- branch gives equality. A sufficiently late stage cannot lift back
+-- to the current one in a strict mutual pair.
+example {a x y z} (r : BetaStar a x) (p : Transport z a)
+    (e : Approx x y) (d : Approx y z) : H x y :=
+  transportPeak (red_iff_beta.mpr r) p e d
+
+example {a b} (l : Below a b) (r : Below b a) (ne : ¬ H a b) :
+    ∃ c, 0 < c ∧ ∀ n w, BetaStar (passes (n+c) a) w →
+      ¬ (∃ t, Transport w t ∧ Approx t (passes n a)) := by
+  simp only [← red_iff_beta]
+  exact liftRate l r ne
+
+open RangeH.Guard
+
+-- All solvable prunings must be H-equal to the argument for the
+-- duplication step to admit lifting. Even mere H-matching forces this.
+example (a) :
+    (∀ u, Approx u (box a a) → ∃ t, Approx t (duplicate a) ∧ H u t) ↔
+    (∀ v, Approx v a → Sol v → H v a) :=
+  ⟨necessaryForCopy,fun h _ e => ((copyCriterion a).mpr h).prune e⟩
+
+example : ∃ x y, Closed x ∧ Closed y ∧ BetaStar x y ∧ ¬ Liftable y x := by
+  simp only [← red_iff_beta]
+  exact copyGap
+
+-- A local test for the original question. The whole expressions are
+-- closed. The context may capture indices in the copied terms.
+example : (∀ a b, Below a b → Below b a → H a b) ↔
+    ∀ ⦃f⦄, Slot f → ∀ a x y, Closed (f (duplicate a)) → Closed (f (box x y)) →
+      (∀ ⦃u⦄, Shape false u (f (duplicate a)) → Below (f (duplicate a)) u →
+        H (f (duplicate a)) u) →
+      Shape false x a → Shape false y a → Sol x → Sol y → (¬ H x y) →
+      Below (f (box a a)) (f (box x y)) → H (f (box a a)) (f (box x y)) :=
+  mixedCriterion
+
 #print axioms RangeH.Marks.reflectH
 #print axioms RangeH.Marks.imageH
 #print axioms RangeH.Marks.Family.exact
@@ -249,3 +287,44 @@ example (n : Nat) :
 #print axioms RangeH.Marks.shortcut
 #print axioms RangeH.Marks.delayedPeak
 #print axioms RangeH.Marks.delayedShortcut
+#print axioms RangeH.Marks.bounded
+#print axioms RangeH.Marks.bodyBelow
+#print axioms RangeH.Marks.variableIndivisible
+#print axioms RangeH.Marks.lambdaIndivisible
+#print axioms RangeH.Marks.holeIndivisible
+#print axioms RangeH.Marks.undoRen
+#print axioms RangeH.Marks.liftPruning
+#print axioms RangeH.Marks.Transport.eqH
+#print axioms RangeH.Marks.Transport.prune
+#print axioms RangeH.Marks.Transport.interval
+#print axioms RangeH.Marks.transportPeak
+#print axioms RangeH.Marks.Liftable.refl
+#print axioms RangeH.Marks.Liftable.abs
+#print axioms RangeH.Marks.Liftable.app
+#print axioms RangeH.Marks.Liftable.prune
+#print axioms RangeH.Marks.Liftable.trans
+#print axioms RangeH.Marks.Liftable.below
+#print axioms RangeH.Marks.Liftable.antisymm
+#print axioms RangeH.Marks.liftCertificate
+#print axioms RangeH.Marks.duplicateRed
+#print axioms RangeH.Marks.sharedPruning
+#print axioms RangeH.Marks.boxApprox
+#print axioms RangeH.Marks.necessaryForCopy
+#print axioms RangeH.Marks.copyCriterion
+#print axioms RangeH.Marks.copyGap
+#print axioms RangeH.Marks.Factor.eqH
+#print axioms RangeH.Marks.Factor.beta
+#print axioms RangeH.Marks.Factor.ofRed
+#print axioms RangeH.Marks.Slot.compose
+#print axioms RangeH.Marks.Slot.transport
+#print axioms RangeH.Marks.Slot.eqH
+#print axioms RangeH.Marks.Slot.approx
+#print axioms RangeH.Marks.Protected.pull
+#print axioms RangeH.Marks.protectedPruning
+#print axioms RangeH.Marks.Factor.preserve
+#print axioms RangeH.Marks.protectionCriterion
+#print axioms RangeH.Marks.Protected.abs
+#print axioms RangeH.Marks.mixedCriterion
+#print axioms RangeH.Marks.structuralLift
+#print axioms RangeH.Marks.liftInterval
+#print axioms RangeH.Marks.liftRate

@@ -90,7 +90,7 @@ theorem unabsH (h : H (lam a) (lam b)) : H a b := by
   | abs k => exact k
   | erase l r => exact .erase (fun h => l (.under h)) (fun e h => r e (.under h))
 
-private theorem bounded (t : Tm) : ∃ n, ∀ m, n ≤ m → Bdd m t := by
+theorem bounded (t : Tm) : ∃ n, ∀ m, n ≤ m → Bdd m t := by
   induction t with
   | v i => exact ⟨i+1,fun _ h => h⟩
   | lam _ ih =>

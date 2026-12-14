@@ -43,7 +43,7 @@ private theorem neutralH (p : Neutral a) (q : Neutral b)
   | erase s _ => exact (s (Sol.fwd ((Neutral.app p).eval []) r)).elim
   | app i j => exact ⟨Join.eqH ⟨_,_,u,w,i⟩,Join.eqH ⟨_,_,v,z,j⟩⟩
 
-private theorem bodyBelow (h : Below (lam a) (lam b)) : Below a b := by
+theorem bodyBelow (h : Below (lam a) (lam b)) : Below a b := by
   obtain ⟨_,_,r,t,e⟩ := h.directed
   obtain ⟨_,rfl,u⟩ := splitLam r
   obtain ⟨_,rfl,v⟩ := splitLam t
