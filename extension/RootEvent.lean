@@ -49,7 +49,7 @@ theorem Pop.bounds (h : Pop t r u) :
   | beta p r c b x =>
     refine ⟨Nat.le_trans (firstLe _ _) (riseHigh _ _),?_,?_⟩
     · apply Nat.lt_of_lt_of_le _ (Nat.le_trans (secondLe _ _) (riseHigh _ _))
-      cases c <;> simp [tick,height] <;> omega
+      rw [tickHigh]; omega
     · intro _ _ _ e; cases e; exact Nat.le_refl _
   | more _ _ a b =>
     refine ⟨b.1,b.2.1,?_⟩

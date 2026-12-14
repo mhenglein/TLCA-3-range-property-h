@@ -244,7 +244,7 @@ theorem Flow.spine (h : Flow n (ap p f a) u) (s : Spine f) :
 inductive Stop : L → Prop where
   | var (p : Rank) (i : Nat) : Stop (v p i)
   | app {p : Rank} {f a : L} : Spine f → Stop (ap p f a)
-  | abs (p : Rank) (c : Bool) (b : L) : Stop (lam p c b)
+  | abs (p : Rank) (c : Mode) (b : L) : Stop (lam p c b)
 
 inductive Run : L → List Rank → Prop where
   | stop {t : L} : Stop t → Run t []

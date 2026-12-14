@@ -1,25 +1,26 @@
-# Draft · TLCA 3 · Rank alignment in the range problem
+# TLCA 3 · Research checkpoint
 
-14 Dec 2026, 13:28 UTC · [Coordination issue #1](https://github.com/mhenglein/TLCA-3-range-property-h/issues/1) · [Published results](https://github.com/mhenglein/TLCA-3-range-property-h/tree/main)
+14 December 2026 · [Main baseline](https://github.com/mhenglein/TLCA-3-range-property-h/tree/5c73bd68aa9406c9570040c1f1b842f4d2f98b2f) · [Coordination issue](https://github.com/mhenglein/TLCA-3-range-property-h/issues/1) · [Previous snapshot](https://github.com/mhenglein/TLCA-3-range-property-h/tree/67ceb666678fa8acdb5762de8fd0cd97b39f6014)
 
-**Work in progress.** The last reviewed research commit is `ea214945bfcc217fe0d5dbb55bd41c9700dbe60e`. This snapshot uses `ea214945bfcc217fe0d5dbb55bd41c9700dbe60e` plus the working changes listed below, if any. Treat all additions as provisional. Use the published results for citations.
+Main now includes work through `c664b698adeda0d9aa752e28f0197635ba7c36b5` and supersedes the earlier snapshot for that work. This draft uses source revision `c664b698adeda0d9aa752e28f0197635ba7c36b5` and selected files listed below. Cite the published results on main. Treat later additions as provisional.
 
 ## Where to resume
 
-Start with §6.10 of paper/FinitePatterns.tex and extension/EventAlignment.lean. Can changing the reverse certificate align ranks in the presence of unbounded runs? The bounded-run result alone does not give the unrestricted implication.
-
-Read the latest issue comments and check ownership before editing. Compare with the latest main branch and any subsequent drafts. Work on a fresh branch. Carry forward only the intended changes.
+Use §§6.10–6.11 of paper/FinitePatterns.tex. A surviving path is necessary but can be long even in a positive example. Check whether paired developments can remove all paths while preserving both comparisons.
 
 ## Verification
 
-Run from the repository root with the project's pinned toolchain.
+Check the latest issue, ownership and main before editing. Start with the pinned tools in a clean checkout.
 
 ```sh
 python3 scripts/verify_patterns.py
 ```
 
-These are the starting checks. Include any new modules in the relevant audit and replay them before publication. Verify the exact theorem hypotheses, record independent review and update the issue with evidence and limitations. A successful test of the base does not validate unfinished additions.
+The baseline was checked separately. This draft was checked for file integrity only. Check for missing imports, ledger entries and tests. Verify the exact hypotheses and complete the relevant replay or proof review before integration. Carry only reviewed changes to a fresh branch from main and keep RESUME.md off main.
 
-## Snapshot contents
+## Differences from main
 
-This checkpoint records the open problem and next test. The research files match the reviewed commit. There is no additional proof in this snapshot.
+- `extension/Captured.lean`
+- `extension/CompleteRuns.lean`
+- `extension/RunLoss.lean`
+- `extension/WeakSteps.lean`
