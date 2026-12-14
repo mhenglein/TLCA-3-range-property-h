@@ -1,4 +1,5 @@
 import extension.ThunkOrder
+import extension.Cofinal
 import extension.FinalRuns
 
 /- The first phase uses two beta contractions, both with a

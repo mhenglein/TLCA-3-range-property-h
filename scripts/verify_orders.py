@@ -28,7 +28,7 @@ def check():
               "comparison.txt")]
     rows = [line.split() for f in specs for line in f.read_text().splitlines() if line.strip()]
     expected = {r[0]: sorted(r[1:]) for r in rows}
-    require(len(rows) == len(expected) == 1184 and
+    require(len(rows) == len(expected) == 1369 and
             all(set(a) <= {"propext", "Classical.choice", "Quot.sound"} for a in expected.values()),
             "Unexpected list of axiom sets")
     earlier = ["extension/OrderedRanges", "extension/Spaced", "extension/NoLattice",
@@ -75,7 +75,16 @@ def check():
                   "extension/ThunkHead", "extension/ThunkOrder", "extension/ThunkSteps",
                   "extension/ThunkTrim", "extension/ThunkComparison", "extension/MarkerSites",
                   "extension/Offset", "extension/MarkerCriterion", "extension/OffsetExample",
-                  "checks/Comparison"]
+                  "extension/ErasingMoves", "extension/OperatorWork", "extension/RankSpread",
+                  "extension/CentredShift", "extension/InnerChain", "extension/ActiveCalls",
+                  "extension/ActiveCriterion", "extension/UnusedTowers", "extension/GrowingCalls",
+                  "extension/GrowingSelection", "extension/GrowingLimit",
+                  "extension/CallDemand", "extension/Focused", "extension/NestedDemand",
+                  "extension/DemandPaths", "extension/DiscardDemand", "extension/LastDemand",
+                  "extension/DemandChildren", "extension/DemandRows", "extension/ReturnHole",
+                  "extension/BareReturn", "extension/DemandCalls", "extension/DemandCriterion",
+                  "extension/GrowingDemand", "extension/DemandExamples", "extension/EtaRows",
+                  "extension/MaskedRows", "extension/EtaRowsLimit", "checks/Comparison"]
     files = [ROOT / (n + ".lean") for n in earlier + added + comparison]
     inputs = [base, old, *specs, *files, ROOT / "scripts/verify.py",
               ROOT / "scripts/verify_patterns.py", ROOT / "lean-toolchain", Path(__file__).resolve()]

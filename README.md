@@ -4,6 +4,8 @@
 
 **Five values suffice for a missing meet, and five is minimal.** The [working paper, Theorems 1.2 and 1.3](paper/FinitePatterns.pdf#page=2) and [Lean proof](extension/Five.lean) answer a separate question about order. A meet is the greatest common lower bound **among the outputs**. We compare ℋ-classes by the least preorder compatible with application and abstraction that contains ℋ and `Ω ≼ T` for every term.
 
+[The comparison paper](paper/FinitePatterns.pdf) now treats the middle call and two growing examples. The [formal development](extension/ActiveCalls.lean) studies the calls a comparison must use. Antisymmetry remains open.
+
 The smallest example has exactly these five labels, ordered bit by bit with `0 < 1`.
 
 ```text
@@ -63,7 +65,7 @@ python3 scripts/build_papers.py
 
 The [Lean encoding](extension/WrappedComparison.lean) reduces antisymmetry to forks built from two kinds of contractions. The encoding preserves and reflects both order and equality in ℋ. Whether different ℋ-classes can compare both ways remains open.
 
-The [proof checker](scripts/verify_orders.py) combines all proofs, checks the expanded [order](checks/Five.lean) and [comparison](checks/Comparison.lean) statements and 1184 exact axiom sets, then runs ordinary and fresh kernel replay. It writes the standalone source to `.work/Orders.lean`. See the [receipt](output/orders.json).
+The [proof checker](scripts/verify_orders.py) combines all proofs, checks the expanded [order](checks/Five.lean) and [comparison](checks/Comparison.lean) statements and 1266 exact axiom sets, then runs ordinary and fresh kernel replay. It writes the standalone source to `.work/Orders.lean`. See the [receipt](output/orders.json).
 
 To build just the papers, run `python3 scripts/build_papers.py` at the root of the checkout or extracted package. The [paper builder](scripts/build_papers.py) uses Tectonic 0.17.0. Add `--only-cached` for a populated offline cache.
 
