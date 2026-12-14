@@ -123,3 +123,9 @@ RangeH.Marks.mixedCriterion Classical.choice Quot.sound propext
 RangeH.Marks.structuralLift
 RangeH.Marks.liftInterval Classical.choice Quot.sound propext
 RangeH.Marks.liftRate Classical.choice Quot.sound propext
+RangeH.Marks.mergeExists Classical.choice Quot.sound propext
+RangeH.Marks.minimalFailure Classical.choice Quot.sound propext
+RangeH.Marks.Boundary.congr Quot.sound propext
+RangeH.Marks.Boundary.abs Classical.choice Quot.sound propext
+RangeH.Marks.Slot.twin
+RangeH.Marks.boundaryCriterion Classical.choice Quot.sound propext

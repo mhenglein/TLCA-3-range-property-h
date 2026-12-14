@@ -158,6 +158,15 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Boundary.abs": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Boundary.congr": [
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Dual.complement": [
       "Quot.sound",
       "propext"
@@ -296,6 +305,7 @@
     "RangeH.Marks.Slot.compose": [],
     "RangeH.Marks.Slot.eqH": [],
     "RangeH.Marks.Slot.transport": [],
+    "RangeH.Marks.Slot.twin": [],
     "RangeH.Marks.Tight.disagree": [
       "propext"
     ],
@@ -357,6 +367,11 @@
       "propext"
     ],
     "RangeH.Marks.bodyBelow": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.boundaryCriterion": [
       "Classical.choice",
       "Quot.sound",
       "propext"
@@ -556,6 +571,16 @@
       "propext"
     ],
     "RangeH.Marks.meetSpectrum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.mergeExists": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.minimalFailure": [
       "Classical.choice",
       "Quot.sound",
       "propext"
@@ -1144,11 +1169,11 @@
   "lean_commit": "819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
   "replayed_module": "Orders",
   "sha256": {
-    "checks/Comparison.lean": "bb06bd132f68186a3618be8947240ee3459a35658e8ebd2c2edea56cfeace081",
+    "checks/Comparison.lean": "43bdd59351f521add10cb606747823bd66432e1c04415e4e04663b670e7670f7",
     "checks/Counterexample.lean": "8ccb74067d297291bd6b829af9731555691fd2d85a4a74ae394ad81c199a331c",
     "checks/Five.lean": "9c884c5e6bb65565a4eee275df562ab5f0ee1d7f67594934a426039914ebaf62",
     "checks/Meets.lean": "20bab4fbd1845a0e92f09bf671df450c4f065924b6e2333fcdc23ede2f841069",
-    "checks/comparison.txt": "a13c7622cc2893ea86ca38b670a2242f7dfaa59ae45156af56addb3b8df14d91",
+    "checks/comparison.txt": "7ea609338b632cd3de23cc22ee5f468086349078bbadd23bd30a96cd43849b5c",
     "checks/counterexample.txt": "d1ee089c1479ee1ea73103a3d3eeb3851a6f755b087ade1ca91e852df3bb8673",
     "checks/expected.txt": "73bce9084d4009863762f06df63e40ff3302eb495055e17abffb2395281e7fc5",
     "checks/meets.txt": "f5e77b530b35a84480261ec2c1dca7137ac529ae058ea61bdb87ad12615fdc2b",
@@ -1156,6 +1181,7 @@
     "checks/patterns.txt": "e85a0116d13a98b9599cdc656295ad3950d29853bf7c4c42dd1fb8f54bd2f0b8",
     "extension/Antichain.lean": "dfdbffaa6a65028ed5b57a34b10e77d381b05b5c7499945881d65bd3c7f4fa6f",
     "extension/BinaryTree.lean": "3c5aea6c15744d7d10eb470d1bac853b6b26b8ab4abed9f9dce7d0665e86de76",
+    "extension/Boundary.lean": "4f1edb6856adc6ba2dc333ee66810c0ff3457d3f7b67fa48a04d19929cf10835",
     "extension/Comparison.lean": "8b6b5affbd49f9567c964ce98ebae6b786418916d72126277ede0de78fbbbc9d",
     "extension/CopyGap.lean": "b29a11ec4b0eb5644361217a2966b9d5ab31220f95e65dcdbd82b8a83ef8d94c",
     "extension/CopyRate.lean": "f187672d8e772af1f02feaeded06e159d1b602e3c000c2974786f90d1c10a7c4",
@@ -1176,7 +1202,7 @@
     "extension/MeetExample.lean": "5defdd55be7cfa646e61d37f01d80843206968b4e0b7a274aa9bb38f10fd51d5",
     "extension/MeetShape.lean": "008aa8598f422d3e7198803e2cfec192b300d9f83f410072c3d37b615da624ef",
     "extension/MeetShift.lean": "e781fd1e08ff8f13b9fad7c9636e03f92df93272f8c99ea8c2f67ea7c5c96eff",
-    "extension/Mixed.lean": "a0b57d25b2962cc7811bd29a5294ff089a6f9f89d0671ceafb108ccf6291d96f",
+    "extension/Mixed.lean": "8f324e491841f543eeac7a87fb93cf164770eec51418f2a07c2603c851301eb8",
     "extension/NoLattice.lean": "2279a78e051a0c948159a1423defee9110c8a924cbe7204fec96cf5bddb46fcc",
     "extension/NoMeets.lean": "0faa9f8605629d81b06e459f769e5b549e2a2d36fd1d62a69822e2f82992dde8",
     "extension/Obstruction.lean": "09bd28feaefb28b7b425c654d7b1baf6833d1dedc49de93a25d0ccbb2a2f04df",
@@ -1194,9 +1220,9 @@
     "output/TLCA3.lean": "88bc1cf2677c9ade16c087e070fffe00786f435b36ec612f128374220ad8cb04",
     "output/meets.json": "72a4ef8d2e1b6d97c17f129b07836aa4cac4ebebf6a6a3e77324fef989fbb5ae",
     "scripts/verify.py": "d881ad608bace21d3733059171b2fe2bbbdeb9dcfc2c3698f0c62f21a4a497ab",
-    "scripts/verify_orders.py": "f362ba8f49b0ebcbbd8c891e3842e0085257d31d362fadae57cefcf6d71465dd",
+    "scripts/verify_orders.py": "baa9d64eb1b2972ceabdb2ddc56e4502ea4a7fbc96cdd5f39671a9dc711301be",
     "scripts/verify_patterns.py": "b65440f53b30bbb00a0bcfda6aec6ba8586c3b86742b5063a4e4d8c308e7b1e6"
   },
-  "standalone_sha256": "f58a1869341ea84921b493b18ac0d5bd50e525441d872716c18553759d8f5188",
+  "standalone_sha256": "a7b8291be4ea8e06860304853c586ec5fee131fe460ecfb4bcd41cc46e3dfa39",
   "status": "pass"
 }

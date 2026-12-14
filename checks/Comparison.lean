@@ -203,6 +203,19 @@ example : (∀ a b, Below a b → Below b a → H a b) ↔
       Below (f (box a a)) (f (box x y)) → H (f (box a a)) (f (box x y)) :=
   mixedCriterion
 
+-- The shared term can be chosen structurally least. Proper prunings of
+-- the mixed result cannot stay in a different mutually comparable class.
+example : (∀ a b, Below a b → Below b a → H a b) ↔
+    ∀ ⦃f⦄, Slot f → ∀ a x y, Closed (f (duplicate a)) → Closed (f (box x y)) →
+      (∀ ⦃u⦄, Approx u (f (duplicate a)) → Below (f (duplicate a)) u →
+        H (f (duplicate a)) u) →
+      (Approx x a ∧ Approx y a ∧ ∀ ⦃t⦄, Approx x t → Approx y t → Approx a t) →
+      Sol x → Sol y → (¬ H x y) →
+      (∀ ⦃u⦄, Approx u (f (box x y)) → Below (f (box a a)) u →
+        H (f (box a a)) u ∨ Twin u (f (box x y))) →
+      Below (f (box a a)) (f (box x y)) → H (f (box a a)) (f (box x y)) :=
+  boundaryCriterion
+
 #print axioms RangeH.Marks.reflectH
 #print axioms RangeH.Marks.imageH
 #print axioms RangeH.Marks.Family.exact
@@ -328,3 +341,9 @@ example : (∀ a b, Below a b → Below b a → H a b) ↔
 #print axioms RangeH.Marks.structuralLift
 #print axioms RangeH.Marks.liftInterval
 #print axioms RangeH.Marks.liftRate
+#print axioms RangeH.Marks.mergeExists
+#print axioms RangeH.Marks.minimalFailure
+#print axioms RangeH.Marks.Boundary.congr
+#print axioms RangeH.Marks.Boundary.abs
+#print axioms RangeH.Marks.Slot.twin
+#print axioms RangeH.Marks.boundaryCriterion
