@@ -6,3 +6,16 @@ RangeH.Marks.closedCriterion Classical.choice Quot.sound propext
 RangeH.Marks.threeOfPair Classical.choice Quot.sound propext
 RangeH.Marks.threeCriterion Classical.choice Quot.sound propext
 RangeH.Marks.finiteCriterion Classical.choice Quot.sound propext
+RangeH.Marks.sandwich Classical.choice Quot.sound propext
+RangeH.Marks.betaCriterion Classical.choice Quot.sound propext
+RangeH.Marks.fixedInputs Classical.choice Quot.sound propext
+RangeH.Marks.reverseCriterion Classical.choice Quot.sound propext
+RangeH.Marks.openTest Classical.choice Quot.sound propext
+RangeH.Marks.liveZero Classical.choice Quot.sound propext
+RangeH.Marks.liveCompare Classical.choice Quot.sound propext
+RangeH.Marks.unbounded Classical.choice Quot.sound propext
+RangeH.Marks.boundedCriterion Classical.choice Quot.sound propext
+RangeH.Marks.PartialNormal.bound Classical.choice Quot.sound propext
+RangeH.Marks.partialNormalCriterion Classical.choice Quot.sound propext
+RangeH.Marks.preorderTags Classical.choice Quot.sound propext
+RangeH.Marks.uniqueLeastSpectrum Classical.choice Quot.sound propext

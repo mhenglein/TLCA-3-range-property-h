@@ -41,8 +41,8 @@ theorem imageH (p : Route) (ca : Closed a) (cb : Closed b) :
   exact ⟨fun h => (readToken ca).symm.trans ((H.app h (.refl _)).trans (readToken cb)),
     fun h => .abs (.app (.refl _) h)⟩
 
-/-- Any finite family of pairwise H-distinct closed terms occurs with
-    exactly its original comparisons, plus one new strict least point. -/
+/-- A marked family with n pairwise H-distinct closed tags has n+1
+    values. The extra point is the image of bottom. -/
 theorem Family.exact {n : Nat} {p : Route} {f : Tm} {l : List (Fin n)} {t : Fin n → Tm}
     (g : Family p l t f) (ct : ∀ i, Closed (t i))
     (sep : ∀ i j, H (t i) (t j) → i = j) : ExactRange f (n+1) := by
@@ -70,23 +70,16 @@ theorem Family.exact {n : Nat} {p : Route} {f : Tm} {l : List (Fin n)} {t : Fin 
 /-- The property in question, on arbitrary terms including open ones. -/
 def AntisymmetricH := ∀ a b, Below a b → Below b a → H a b
 
-/-- Failure is witnessed by two endpoints in one H-class and an
-    intermediate structural approximation outside that class. -/
-theorem intervalCriterion : AntisymmetricH ↔
-    ∀ x y z, Approx x y → Approx y z → H x z → H x y := by
-  constructor
-  · intro h x y z l r e
-    exact h x y (Directed.below ⟨_,_,.refl _,.refl _,l⟩)
-      (.trans (Directed.below ⟨_,_,.refl _,.refl _,r⟩) (.eq e.symm))
-  · intro h a b l r
-    obtain ⟨_,_,u,v,i⟩ := l.directed
-    obtain ⟨_,_,s,t,j⟩ := r.directed
-    obtain ⟨_,v',s'⟩ := v.join s
-    obtain ⟨_,u',i'⟩ := followRight i v'
-    obtain ⟨_,t',j'⟩ := followLeft j s'
-    have x := (u.trans u').eqH
-    have z := (t.trans t').eqH
-    exact x.trans ((h _ _ _ i' j' (x.symm.trans z)).trans (v.trans v').eqH.symm)
+/-- Join the two reductions of b and copy their extensions outwards.
+    The endpoints are reducts of a, with one reduct of b between. -/
+theorem sandwich (l : Below a b) (r : Below b a) :
+    ∃ x y z, Red a x ∧ Red b y ∧ Red a z ∧ Approx x y ∧ Approx y z := by
+  obtain ⟨_,_,u,v,i⟩ := l.directed
+  obtain ⟨_,_,s,t,j⟩ := r.directed
+  obtain ⟨_,v',s'⟩ := v.join s
+  obtain ⟨_,u',i'⟩ := followRight i v'
+  obtain ⟨_,t',j'⟩ := followLeft j s'
+  exact ⟨_,_,_,u.trans u',v.trans v',t.trans t',i',j'⟩
 
 private theorem unabsH (h : H (lam a) (lam b)) : H a b := by
   obtain ⟨_,_,r,t,e⟩ := h.join
@@ -120,6 +113,33 @@ theorem closedCriterion : AntisymmetricH ↔
   obtain ⟨n,u⟩ := bounded a
   obtain ⟨m,v⟩ := bounded b
   exact aux (max n m) a b (u _ (by omega)) (v _ (by omega))
+
+/-- Failure is witnessed by two endpoints in one H-class and an
+    intermediate structural approximation outside that class. -/
+theorem intervalCriterion : AntisymmetricH ↔
+    ∀ x y z, Approx x y → Approx y z → H x z → H x y := by
+  constructor
+  · intro h x y z l r e
+    exact h x y (Directed.below ⟨_,_,.refl _,.refl _,l⟩)
+      (.trans (Directed.below ⟨_,_,.refl _,.refl _,r⟩) (.eq e.symm))
+  · intro h a b l r
+    obtain ⟨x,y,z,u,v,w,i,j⟩ := sandwich l r
+    exact u.eqH.trans ((h x y z i j (u.eqH.symm.trans w.eqH)).trans v.eqH.symm)
+
+/-- It suffices to consider closed endpoints with BOTH a common
+    β-source and a common β-reduct. No H assumption on them is needed. -/
+theorem betaCriterion : AntisymmetricH ↔
+    ∀ a x y z w, Closed a → Closed y →
+      Red a x → Red a z → Red x w → Red z w → Approx x y → Approx y z → H x y := by
+  constructor
+  · intro h a x y z w _ _ _ _ p q i j
+    exact intervalCriterion.mp h x y z i j (p.eqH.trans q.eqH.symm)
+  · intro h
+    apply closedCriterion.mpr
+    intro a b ca cb l r
+    obtain ⟨x,y,z,u,v,t,i,j⟩ := sandwich l r
+    obtain ⟨w,p,q⟩ := u.join t
+    exact u.eqH.trans ((h a x y z w ca (v.bdd cb) u t p q i j).trans v.eqH.symm)
 
 /-- A strict counterexample on closed terms yields a single closed
     program with exactly three H-values on all closed inputs. -/
