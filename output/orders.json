@@ -818,6 +818,65 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.DoubleRows.Both.tied": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.DoubleRows.allLengths": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.DoubleRows.armClosed": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.DoubleRows.armSub": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.DoubleRows.atInput": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.DoubleRows.decode": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.DoubleRows.dropArm": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.DoubleRows.live": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.DoubleRows.nextCall": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.DoubleRows.repeated": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.DoubleRows.requiredCall": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.DoubleRows.shrink": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.DoubleRows.step": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.DoubleRows.visit": [
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.Earliest.nextEdge": [
       "Quot.sound",
       "propext"
@@ -6978,11 +7037,11 @@
   "lean_commit": "819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
   "replayed_module": "Orders",
   "sha256": {
-    "checks/Comparison.lean": "a5b8db15d690f4ff315034364245a65f634c09853ac26d60c52909289f17ce04",
+    "checks/Comparison.lean": "1432569d2ab7f70ddaa039039ab4f43c7156fb085d0114e9aad3bf3383a03169",
     "checks/Counterexample.lean": "8ccb74067d297291bd6b829af9731555691fd2d85a4a74ae394ad81c199a331c",
     "checks/Five.lean": "9c884c5e6bb65565a4eee275df562ab5f0ee1d7f67594934a426039914ebaf62",
     "checks/Meets.lean": "20bab4fbd1845a0e92f09bf671df450c4f065924b6e2333fcdc23ede2f841069",
-    "checks/comparison.txt": "8d7f689454d6185e0009efbfbbbd3b7b7f55346ff310a679e37d2c8cc591337c",
+    "checks/comparison.txt": "e37a2d312a409b033aba6608c1d2f335d044d0f17a9d4052bcd527cc2ecf17ee",
     "checks/counterexample.txt": "d1ee089c1479ee1ea73103a3d3eeb3851a6f755b087ade1ca91e852df3bb8673",
     "checks/expected.txt": "73bce9084d4009863762f06df63e40ff3302eb495055e17abffb2395281e7fc5",
     "checks/meets.txt": "f5e77b530b35a84480261ec2c1dca7137ac529ae058ea61bdb87ad12615fdc2b",
@@ -7030,6 +7089,8 @@
     "extension/DemandRows.lean": "0d53b089d9740bf09457d7b4ee427b08c04be98b222cbbd604e73b5f001febc2",
     "extension/Depth.lean": "43e6be2baa48cced1dad7550dbdfaf77fc61f52eadcd034e10a986d26d625d12",
     "extension/DiscardDemand.lean": "123c2397559bdc14146691a65602a3f24781ca91b50738f824f97bd8a6ce7bb4",
+    "extension/DoubleInput.lean": "6c2053e0574920c6d3d337532e9014b74fd773ec516ae22f2e9b582206176ce8",
+    "extension/DoubleRows.lean": "c132cf725f23fa3d4f23ae76ba68f32a1cbae0cd0ee22fdfc91abc18d2c94f5f",
     "extension/Drift.lean": "60d44d23c71683a6d26d9a7a6328c6034110a327f5633eb8d1d6dc0c67e3f87d",
     "extension/ErasingMoves.lean": "3e0358ebee02b27d617a8eeae349d609681ce962ce76b73acbeb3a8a3f489490",
     "extension/EtaForward.lean": "4682f6c9ac511ee1443a18e3dd29f483d522ac10582d452178492db1365ed296",
@@ -7204,9 +7265,9 @@
     "output/TLCA3.lean": "88bc1cf2677c9ade16c087e070fffe00786f435b36ec612f128374220ad8cb04",
     "output/meets.json": "72a4ef8d2e1b6d97c17f129b07836aa4cac4ebebf6a6a3e77324fef989fbb5ae",
     "scripts/verify.py": "d881ad608bace21d3733059171b2fe2bbbdeb9dcfc2c3698f0c62f21a4a497ab",
-    "scripts/verify_orders.py": "59de11a781f62526d7cf51b80b5c43b0700b2c9c2aec6aeb5f24d85b4d946ea5",
+    "scripts/verify_orders.py": "f9a9dae1cd95085a18307282172cc649f86f131b3b35e60254f7b22b57324085",
     "scripts/verify_patterns.py": "b65440f53b30bbb00a0bcfda6aec6ba8586c3b86742b5063a4e4d8c308e7b1e6"
   },
-  "standalone_sha256": "cd053cfa2b27ba77c780e4074f4b9b0476b2df38ed73c1c071bc716f6a68eba3",
+  "standalone_sha256": "b9d4e6fcef3677c3098aea9eb6a3e0fdfe0cdd104fd5e2d835735d9f7e2874f4",
   "status": "pass"
 }

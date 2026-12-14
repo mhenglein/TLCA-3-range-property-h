@@ -28,7 +28,7 @@ def check():
               "comparison.txt")]
     rows = [line.split() for f in specs for line in f.read_text().splitlines() if line.strip()]
     expected = {r[0]: sorted(r[1:]) for r in rows}
-    require(len(rows) == len(expected) == 1733 and
+    require(len(rows) == len(expected) == 1747 and
             all(set(a) <= {"propext", "Classical.choice", "Quot.sound"} for a in expected.values()),
             "Unexpected list of axiom sets")
     earlier = ["extension/OrderedRanges", "extension/Spaced", "extension/NoLattice",
@@ -107,7 +107,8 @@ def check():
                   "extension/RecurrentLimit", "extension/CallIntervals", "extension/LongColumn",
                   "extension/RepackedInput", "extension/RepackedPure", "extension/RepackedBridge",
                   "extension/RepackedRepeat", "extension/FixedOperator", "extension/AdjacentNormal",
-                  "extension/AdjacentGap", "checks/Comparison"]
+                  "extension/AdjacentGap", "extension/DoubleInput", "extension/DoubleRows",
+                  "checks/Comparison"]
     files = [ROOT / (n + ".lean") for n in earlier + added + comparison]
     inputs = [base, old, *specs, *files, ROOT / "scripts/verify.py",
               ROOT / "scripts/verify_patterns.py", ROOT / "lean-toolchain", Path(__file__).resolve()]
