@@ -188,6 +188,61 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.BinderTest.Clear.fill": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.BinderTest.Even.redex": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.BinderTest.Exact.abs": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.BinderTest.Exact.app": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.BinderTest.Exact.beta": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.BinderTest.Exact.red": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.BinderTest.Exact.refl": [],
+    "RangeH.Marks.Clock.BinderTest.Exact.trans": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.BinderTest.Exact.transfer": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.BinderTest.agree": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.BinderTest.asRedex": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.BinderTest.cover": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.BinderTest.freeRoot": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.BinderTest.inkRen": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.BinderTest.rawInk": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.BinderTest.testRen": [
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.Budget.trans": [
       "Classical.choice",
       "Quot.sound",
@@ -403,21 +458,49 @@
       "propext"
     ],
     "RangeH.Marks.Clock.Complete.unique": [],
+    "RangeH.Marks.Clock.Context.clearOrOnce": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Context.exact": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Context.keepTall": [
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.Context.layer": [
       "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Context.leading": [
       "propext"
     ],
     "RangeH.Marks.Clock.Context.outer": [
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.Context.pair": [],
+    "RangeH.Marks.Clock.Context.par": [],
     "RangeH.Marks.Clock.Context.red": [],
     "RangeH.Marks.Clock.Contraction.budget": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.Contraction.noCreation": [
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.Contraction.red": [],
+    "RangeH.Marks.Clock.Contraction.short": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Contraction.test": [
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.Core.inside": [
       "Classical.choice",
       "Quot.sound",
@@ -463,13 +546,71 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.Disagree.across": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Disagree.argOpen": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Disagree.clear": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Disagree.creates": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Disagree.noSelector": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Disagree.noStepSync": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Disagree.one": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.Disagree.persistent": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Disagree.replaceStep": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Disagree.single": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Disagree.singleNecessary": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "RangeH.Marks.Clock.Disagree.sol": [
       "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Disagree.swapLeft": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Disagree.swapRight": [
       "Quot.sound",
       "propext"
     ],
@@ -534,6 +675,182 @@
     "RangeH.Marks.Clock.Growing.separates": [
       "Classical.choice",
       "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadChain.Arg.fill": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadChain.Block.ren": [],
+    "RangeH.Marks.Clock.HeadChain.Block.sub": [],
+    "RangeH.Marks.Clock.HeadChain.Feed.blocks": [],
+    "RangeH.Marks.Clock.HeadChain.Feed.exact": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadChain.Feed.fill": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadChain.Feed.first": [],
+    "RangeH.Marks.Clock.HeadChain.First.free": [],
+    "RangeH.Marks.Clock.HeadChain.First.left": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadChain.First.live": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadChain.First.match": [],
+    "RangeH.Marks.Clock.HeadChain.First.peel": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadChain.First.right": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadChain.First.step": [],
+    "RangeH.Marks.Clock.HeadChain.First.subst": [],
+    "RangeH.Marks.Clock.HeadChain.First.unique": [],
+    "RangeH.Marks.Clock.HeadChain.Like.ctx": [],
+    "RangeH.Marks.Clock.HeadChain.Like.fill": [],
+    "RangeH.Marks.Clock.HeadChain.Like.flip": [],
+    "RangeH.Marks.Clock.HeadChain.Like.plug": [],
+    "RangeH.Marks.Clock.HeadChain.Like.refl": [],
+    "RangeH.Marks.Clock.HeadChain.Like.ren": [],
+    "RangeH.Marks.Clock.HeadChain.Runs.bound": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadChain.Runs.live": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadChain.Runs.match": [],
+    "RangeH.Marks.Clock.HeadChain.Runs.step": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadChain.Runs.subst": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadChain.checkSpec": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadChain.firstSpec": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadChain.last": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadChain.likeExact": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadChain.selected": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadChain.testEven": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadTest.Retains.faceSub": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadTest.Retains.spine": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadTest.Retains.up": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadTest.Same.abs": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadTest.Same.app": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadTest.Same.clear": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadTest.Same.ctx": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadTest.clear": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadTest.exact": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadTest.faceLive": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadTest.faceRen": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadTest.faceStep": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadTest.fresh": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadTest.hidden": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadTest.length": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadTest.noFace": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadTest.ownEven": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadTest.result": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadTest.same": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadTest.spineLength": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadTest.spineLive": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadTest.spineRen": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.HeadTest.spineStep": [
       "propext"
     ],
     "RangeH.Marks.Clock.Layer.absInv": [],
@@ -619,6 +936,75 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.Loss.zero": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.NormalTest.Near.below": [],
+    "RangeH.Marks.Clock.NormalTest.Near.step": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.NormalTest.Near.subst": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.NormalTest.clear": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.NormalTest.closePruning": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.NormalTest.exact": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.NormalTest.fixed": [],
+    "RangeH.Marks.Clock.NormalTest.full": [],
+    "RangeH.Marks.Clock.NormalTest.hnf": [],
+    "RangeH.Marks.Clock.NormalTest.preserved": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.NormalTest.pruned": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.NormalTest.resultLength": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.NormalTest.selected": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.NormalTest.settled": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.NormalTest.testSpec": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Once.abs": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Once.left": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Once.right": [
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.OuterLayer.absInv": [
       "Quot.sound",
       "propext"
@@ -662,6 +1048,15 @@
       "propext"
     ],
     "RangeH.Marks.Clock.P.raw": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Persistent.live": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Persistent.openResult": [
       "Quot.sound",
       "propext"
     ],
@@ -746,6 +1141,77 @@
     ],
     "RangeH.Marks.Clock.Recurring.runs": [],
     "RangeH.Marks.Clock.Recurring.selected": [],
+    "RangeH.Marks.Clock.RedexTest.Even.preserved": [],
+    "RangeH.Marks.Clock.RedexTest.Exact.abs": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.RedexTest.Exact.app": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.RedexTest.Exact.red": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.RedexTest.Exact.refl": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.RedexTest.Exact.trans": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.RedexTest.Order.refl": [],
+    "RangeH.Marks.Clock.RedexTest.Preserved.app": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.RedexTest.agree": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.RedexTest.agreeDown": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.RedexTest.agreeUp": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.RedexTest.cover": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.RedexTest.exactFire": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.RedexTest.inkRen": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.RedexTest.movesAbs": [],
+    "RangeH.Marks.Clock.RedexTest.movesApp": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.RedexTest.movesTrans": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.RedexTest.plugFixed": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.RedexTest.rawInk": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.RedexTest.selectsRen": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.RedexTest.selectsStep": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.RedexTest.selectsSub": [
+      "propext"
+    ],
     "RangeH.Marks.Clock.Return.reverse": [
       "Quot.sound",
       "propext"
@@ -762,6 +1228,10 @@
     "RangeH.Marks.Clock.Serial.append": [],
     "RangeH.Marks.Clock.Serial.budget": [
       "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Serial.noCreation": [
       "Quot.sound",
       "propext"
     ],
@@ -823,6 +1293,9 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.clearShort": [
+      "propext"
+    ],
     "RangeH.Marks.Clock.closeOne": [
       "Classical.choice",
       "Quot.sound",
@@ -842,6 +1315,16 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.deltaAgreement": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.feedAgreement": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.fillFire": [
       "Quot.sound",
       "propext"
@@ -856,7 +1339,17 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.intervalCreates": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.intervalPersistent": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.intervalSingle": [
       "Classical.choice",
       "Quot.sound",
       "propext"
@@ -869,6 +1362,18 @@
     "RangeH.Marks.Clock.layerInterval": [
       "Classical.choice",
       "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.leadingFixed": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.leadingLive": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.leadingPar": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.leadingSub": [
       "propext"
     ],
     "RangeH.Marks.Clock.liftFire": [
@@ -884,6 +1389,16 @@
       "propext"
     ],
     "RangeH.Marks.Clock.linkPlain": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.normalAgreement": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.normalInterval": [
       "Classical.choice",
       "Quot.sound",
       "propext"
@@ -921,7 +1436,16 @@
     "RangeH.Marks.Clock.sameBefore": [
       "propext"
     ],
+    "RangeH.Marks.Clock.selectorBound": [
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.serialExists": [],
+    "RangeH.Marks.Clock.shortAgreement": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.skewStable": [
       "Classical.choice",
       "Quot.sound",
@@ -938,6 +1462,9 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.tallEven": [
+      "propext"
+    ],
     "RangeH.Marks.Clock.tickHigh": [
       "Quot.sound",
       "propext"
@@ -948,6 +1475,11 @@
       "propext"
     ],
     "RangeH.Marks.Clock.unboundedTurns": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.zeroLoss": [
       "Classical.choice",
       "Quot.sound",
       "propext"
@@ -2443,11 +2975,11 @@
   "lean_commit": "819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
   "replayed_module": "Orders",
   "sha256": {
-    "checks/Comparison.lean": "092bb6df69281c5cfea61322cb7470e119efc9567d10d1822c3e9ad690ac6b5f",
+    "checks/Comparison.lean": "59e7d7522c3497f2cedc1669ea1102ea9a45da3f1121c13debdd3f9a79badda2",
     "checks/Counterexample.lean": "8ccb74067d297291bd6b829af9731555691fd2d85a4a74ae394ad81c199a331c",
     "checks/Five.lean": "9c884c5e6bb65565a4eee275df562ab5f0ee1d7f67594934a426039914ebaf62",
     "checks/Meets.lean": "20bab4fbd1845a0e92f09bf671df450c4f065924b6e2333fcdc23ede2f841069",
-    "checks/comparison.txt": "dae84fc87b7f415570f5aa1d6d1a9d19461fc30191d9da8e0c24fa7595a199bc",
+    "checks/comparison.txt": "a6ca0d620e24e6fad2ab50df0a742c86d0bfa26e4fefddf3d4a7786f250517d3",
     "checks/counterexample.txt": "d1ee089c1479ee1ea73103a3d3eeb3851a6f755b087ade1ca91e852df3bb8673",
     "checks/expected.txt": "73bce9084d4009863762f06df63e40ff3302eb495055e17abffb2395281e7fc5",
     "checks/meets.txt": "f5e77b530b35a84480261ec2c1dca7137ac529ae058ea61bdb87ad12615fdc2b",
@@ -2455,6 +2987,7 @@
     "checks/patterns.txt": "e85a0116d13a98b9599cdc656295ad3950d29853bf7c4c42dd1fb8f54bd2f0b8",
     "extension/Antichain.lean": "dfdbffaa6a65028ed5b57a34b10e77d381b05b5c7499945881d65bd3c7f4fa6f",
     "extension/BinaryTree.lean": "3c5aea6c15744d7d10eb470d1bac853b6b26b8ab4abed9f9dce7d0665e86de76",
+    "extension/BinderTest.lean": "3d95f49e558bd6df68c21eb440d455d27bfb3817eace6537c702e3fad70da015",
     "extension/Boundary.lean": "4f1edb6856adc6ba2dc333ee66810c0ff3457d3f7b67fa48a04d19929cf10835",
     "extension/Captured.lean": "8ccec008b96157a2c6726244802beeaeeaa983dca5ad4342e7c481c9fa7ad78f",
     "extension/ClockDescent.lean": "a5e5d7e3d9e5895ba9c0238bc33e96c109393254c0cddcc6cc99cee327fe64f0",
@@ -2463,6 +2996,7 @@
     "extension/CopyGap.lean": "8882eaec53e1179687aeff004ceb01224a2026b62b44fc43bc74bf4633fc153c",
     "extension/CopyRate.lean": "f187672d8e772af1f02feaeded06e159d1b602e3c000c2974786f90d1c10a7c4",
     "extension/CopySupport.lean": "2b97e4c46ff27ae0ce39dded17a122a0e0a165544034ab2fa4cf625511287f79",
+    "extension/Creation.lean": "9e7098f53bfa0a7d90c87d1785e8baea1ef48d08c50ec0ef11ae0c4be66f978c",
     "extension/Demand.lean": "132d0a9bf0fc8bdf5cd0f9237cdb14aab1ca0d4bcff2704f3a50df3913de7877",
     "extension/EventAlignment.lean": "a0f07752181ca2ae6d436209833d8e4e5d00425a69acdc93a348ad3280d0c43c",
     "extension/EventOrder.lean": "27e41c3f1c573f7531502ec8b92457fcc2be0305dda6b86cfb7bd946f57415be",
@@ -2472,7 +3006,11 @@
     "extension/Five.lean": "77949a752174229e12a419a342b48c93049924a9a5c1fd3b579fed0f26e3d11c",
     "extension/FixedInputs.lean": "1d598ca601add14a5a6ec93b776864c6cd8ef0e9cbe550256afc73ee9369b5a4",
     "extension/FrontierSize.lean": "c240f3f846cb55aea6ff9a4e2ecbf01389735d979457583ba13a811e73bc01ea",
+    "extension/HeadBlock.lean": "c08d9674f756f6a1a5c80a3f7689bfd89b146b57feef689c8b8b37643947d974",
+    "extension/HeadChain.lean": "2b88f0ce6ef864dad7d39470909ec85cbf1978ed53d717e966fd5a8d8ed5fde8",
     "extension/HeadClocks.lean": "c0363a6ba1c534fac05c0e2052dd7d62403d3a3f80566020c66947ae12f58582",
+    "extension/HeadFeed.lean": "07f6a55f640344a6e50a1d181d3b60bcc8570e69df2a7c2aa399c3689a370fbc",
+    "extension/HeadTest.lean": "c3d3772cdf336a82268d2a8630b05938d492b95e44f25bcb1405c2f352a492ac",
     "extension/MarkArity.lean": "abbe687f8a19ac07eb0457960933d22d0981e4e84dad07426e62d58f37a05a4e",
     "extension/MarkCapture.lean": "368c25e7e5718cdea8d6d9a656ed742b17a52bfa7c1cad3c5c9684501120fa07",
     "extension/MarkCode.lean": "982b26498b43f487491f929170d456f84dc9fa5f2ea4ad0e040fc9da3720e3e5",
@@ -2487,6 +3025,7 @@
     "extension/Mixed.lean": "8f324e491841f543eeac7a87fb93cf164770eec51418f2a07c2603c851301eb8",
     "extension/NoLattice.lean": "2279a78e051a0c948159a1423defee9110c8a924cbe7204fec96cf5bddb46fcc",
     "extension/NoMeets.lean": "0faa9f8605629d81b06e459f769e5b549e2a2d36fd1d62a69822e2f82992dde8",
+    "extension/NormalTest.lean": "f5640e47e9ffc7f32128ded7a93b124d6f499636b17bdd107acc6222d3635d3b",
     "extension/Obstruction.lean": "09bd28feaefb28b7b425c654d7b1baf6833d1dedc49de93a25d0ccbb2a2f04df",
     "extension/OneRedex.lean": "30b93b9b759e7d2b4bd9b9d64c67c373bb364b7ecec1fe8366aece95cdbcaa6e",
     "extension/OneTurn.lean": "0680e0c453e08976f90e355aa8bbcc075192a1063854227049b2a097a0fca1ed",
@@ -2494,6 +3033,7 @@
     "extension/Paired.lean": "75973e42eeda4d89443cf87834d7db6dcf254860d35f1ef527cc0a409bd2fe39",
     "extension/ParallelPeak.lean": "4a7164f416db9a5281be28803ba2b09a0a2c404d16ced41c7b320587998607de",
     "extension/Plans.lean": "8ab5671ffd3c1b0d6319e2b77104ad406fe62fe8a04b29db3ab4acd5201c9072",
+    "extension/PrefixTest.lean": "db54764d212e84f847172640c0a37649fb60f14eba48aca8a58c7e686c13d753",
     "extension/Preorders.lean": "1a27fce903c1b7c0bc240c03fc93c9c952027dc3c61a942b3d1fae2ac10cc049",
     "extension/Protection.lean": "2483168c3395671e4a0a1fb638df2df8375fb25069bcdece67f04b8e00612ae7",
     "extension/Pruning.lean": "3a668533ec54458f4f1ea3f7df3fa1b983eca421bbabab51e2b12e76b3117147",
@@ -2505,24 +3045,29 @@
     "extension/RedexLadder.lean": "7af9ab59a016afdffa7ed8f9c54c66d85dc6b65ac38e3c294ec204c908619642",
     "extension/RedexOrigin.lean": "e0cf7badcd1726667b107e403904055f55bb5abf7c89d3b93a99e7cf60a70952",
     "extension/RedexPath.lean": "2c10bf3a2eddfbe3c3a2aeff3f345ebd888f729feeec4c05a10a44dfaa56d499",
+    "extension/RedexTest.lean": "98b621c004c4e985ead62e734a360f708784ec2107a2cf956d04755d64467ae1",
     "extension/Register.lean": "2b2310c2fd2e8a83515eecc0627da954c6a6cfdcd2cb53d9c6ef282f822a7367",
     "extension/RootEvent.lean": "be00d5bd01e986a63b45155c285e7399132e41bf73734a4879999b3c4bd59127",
     "extension/Rounds.lean": "63f9c36e11fd5ca9a3d72f4e7079bbbf9d60072657afeaf60e492b97f2328336",
     "extension/RunLoss.lean": "ab71a307ead0b38e36d5a36d78170d44896bcb69daecfb8d1f4d037089274765",
+    "extension/Selected.lean": "316992c905b91737a88b6e1a23b2a8488e49c2a830760423658665617cdfcbfc",
+    "extension/Single.lean": "2152622d619901c1545d6421b562cba627063597d7148e3c2c3a37755c96e204",
     "extension/Spaced.lean": "4f12c2ab5cd9cebb4e99ae2936377815db5319f8e48615e01dd7759c6ff8d091",
     "extension/Support.lean": "26a8590d5260fb5cb7a09423f5c8c1eaff441b0650cbdd9003087e3acf763cbd",
     "extension/SupportHeight.lean": "b25e59f7b357a7cff0e910ef932e697953e15899b8b1fa97da8f77c8328b3fd5",
+    "extension/TestStep.lean": "18f5d2063bd830784c39bfbb3693cf6267947322fe2c10bc881aad6b41f98f91",
     "extension/TiedMeets.lean": "3c6e7571e5f862a7970739e6d344f66986bf45c61f5883ef85c66b1d386c789e",
     "extension/Transport.lean": "5d08229323277117cfbf96350d46f5d8e35538549640d65fa23ec8a724b07116",
     "extension/TwoProbes.lean": "3e76aecec14c1ec7ddfe53e0de64ba838f2106251a284ec3add8c15c325631cd",
     "extension/WeakSteps.lean": "3e50606ea6997e651c5cde539f90933584e1241fa36eb20f7f5f8f0a6534facd",
+    "extension/ZeroLoss.lean": "b4c743d5d1002d29c524b9b7197559279be7d6691348f9e7776c12e16e5e8ab7",
     "lean-toolchain": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71",
     "output/TLCA3.lean": "88bc1cf2677c9ade16c087e070fffe00786f435b36ec612f128374220ad8cb04",
     "output/meets.json": "72a4ef8d2e1b6d97c17f129b07836aa4cac4ebebf6a6a3e77324fef989fbb5ae",
     "scripts/verify.py": "d881ad608bace21d3733059171b2fe2bbbdeb9dcfc2c3698f0c62f21a4a497ab",
-    "scripts/verify_orders.py": "5b7901b58510d5aa14505ab916d948f99de9a4cddb1beb1f1a6f99b42631ea73",
+    "scripts/verify_orders.py": "89a7ff0ec3b26237c417c65883e9dab99adeb8184109e1f736e75e48e5ce0f20",
     "scripts/verify_patterns.py": "b65440f53b30bbb00a0bcfda6aec6ba8586c3b86742b5063a4e4d8c308e7b1e6"
   },
-  "standalone_sha256": "9b074e320627f7affc0d8561ba8acd9981120f35a2292e3c5ea47a90dbfef269",
+  "standalone_sha256": "c06d2a3bf20f671073b84da6c2fe864f0311fdd158a464bac3e78e0f4a37f234",
   "status": "pass"
 }
