@@ -205,7 +205,7 @@ theorem compatible (h : Return n 0 x y) : Sync x.raw y.raw := by
     obtain ⟨_,_,p,_,_,g⟩ := a.descend r (m := 2*n+1) (by simp) (.refl _) (.refl _)
     exact ih _ p g
 
-private theorem Flow.atVar {k} (h : Flow n (.v p k) a) : a = .v p k := by
+theorem Flow.atVar {k} (h : Flow n (.v p k) a) : a = .v p k := by
   generalize e : L.v p k = t at h
   induction h with
   | refl => rfl

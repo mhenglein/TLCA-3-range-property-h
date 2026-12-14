@@ -2304,6 +2304,381 @@ under $k$. Any test selecting the original and preserved by
 outside substitution selects this copy too. This obstructs the local
 selection argument. It gives no diagram failing agreement.
 
+\subsection{An entire reduction using a specified class of redexes}\label{sec:rule}
+
+The copy under $k$ suggests a different argument. A contraction
+that immediately returns a lambda leaves a visible trace at the
+root. Two paths to the same term must either both take this step
+at the root or both leave it there. We can use this fact even
+when the contraction creates new redexes of exactly the same kind.
+
+\begin{definition}
+A rule $G$ specifies which redexes $(\lambda x.B)A$ may be
+contracted. Permission must persist under reduction inside $B,A$
+and under substitution for outside variables. Write $\red_G$ for
+finite reduction by these contractions in arbitrary contexts.
+Require also the following property. If $B'\sqsubseteq_0 B$ and
+$A'\sqsubseteq_0 A$, permission passes to $(\lambda x.B')A'$
+whenever this smaller redex is solvable.
+\end{definition}
+
+Define $d(T)$ to be the maximum number of charged applications
+on a path in $T$, ignoring all unsolvable subtrees. An application
+is charged unless it is variable-headed or is a permitted redex
+whose immediate contractum is syntactically a lambda. Impose
+one more condition on every permitted redex,
+\begin{equation}\label{eq:depth}
+ d(B[x:=A])\leq\max\{d(B),d(A)\}.
+\end{equation}
+For unrestricted reduction this fails. With $B=x x$ and
+$A=\lambda s.s I$ both depths on the right are zero. Yet $A A$
+is solvable and charged, since its immediate contractum is $A I$.
+
+\begin{theorem}\label{thm:restricted}
+In the diagram
+\[
+ X\sqsubseteq_0 Y,\qquad X\red U,\qquad Y\red V,\qquad V\sqsubseteq_0 U,
+\]
+suppose $X\red_G U$ or $Y\red_G V$ for a rule satisfying the
+conditions above. Then $X\asymp Y$ and $V\asymp U$.
+\end{theorem}
+
+\begin{proof}
+Write $L,R$ for the restrictions on the paths out of $X,Y$.
+One is $G$ and the other permits everything. We use two facts.
+
+\emph{Commutation.} A fork of an $L$-path and an $R$-path
+can be completed by an $R$-path from the first endpoint and
+an $L$-path from the second. For parallel steps prove the square
+by induction. At an application first complete the squares on
+both children. If one side took the root step, the other can
+still take it by persistence under internal reduction. On the
+contracted side substitute the remaining steps on the argument
+into those on the body. This respects the rule by persistence
+under outside substitution. If both took the root step, substitute
+on both sides. Each restricted parallel step can be serialized
+children first, since permission persists. Composing squares
+gives the assertion for paths.
+
+\emph{Copying.} Copy an $R$-path out of $Y$ down to $X$.
+At a live match permission passes downwards. Below an erasure
+leave the smaller term alone. By the paired steps in the proof
+of \cref{lem:plan}, the endpoints are still structurally
+comparable, and agreement there implies $X\asymp Y$.
+
+It now suffices to prove $S\asymp T$ for every diagram
+\begin{equation}\label{eq:span}
+ S\sqsubseteq_0 T,\qquad S\red_L Z,\qquad T\red_R Z .
+\end{equation}
+Indeed, copying $Y\red_R V$ gives $X\red_R W$ with
+$W\sqsubseteq_0 V\sqsubseteq_0 U$. Commutation gives
+\eqref{eq:span} with $S=W$ and $T=U$. Agreement of the extremes
+gives agreement throughout the interval and hence at $X,Y$.
+Call a diagram \eqref{eq:span} with $S\not\asymp T$ a failure.
+Every failure gives a new failure with upper term $Z$. Copy $T\red_R Z$ down to $S$, then commute that
+copy with $S\red_L Z$ just as above.
+
+Depth is monotone under $\sqsubseteq_0$. At a solvable lower
+application, an uncharged upper root forces an uncharged lower
+root, by the rule for pruning and structural comparison of the
+contracta. Depth cannot increase along a $G$-path. Indeed,
+an uncharged application stays uncharged during reductions of
+its children, and \eqref{eq:depth} handles contraction at the root.
+
+Assume a failure with $d(T)$ least.
+All three terms must be solvable. We first exclude a charged
+root at this least depth. Among such failures minimize the length
+of the complete run from $T$. The run from $S$ has the same
+length and that from $Z$ is no longer. In case of equal lengths
+both reductions act separately on the two children, as in
+\cref{sec:loss}. Some child must still fail, at smaller depth.
+
+Otherwise take the new failure with upper term $Z$. If the
+$G$-path took a root step, \eqref{eq:depth} at its first such
+step bounds $d(Z)$ by the maximum of the depths of the children
+of $T$. This works also when the path starts at $S$, by
+monotonicity. The same bound holds if that path spared the
+root but $Z$ has an uncharged root. Either case contradicts
+minimal depth. Thus $Z$ is charged at the same depth and has
+a shorter run, also impossible.
+
+Finally, among failures of least depth minimize the syntax size
+of $Z$. Variables agree. At a lambda or a variable-headed
+application descend to a child where agreement fails, decreasing
+the size of the common target without increasing depth.
+The remaining case has a permitted redex at the root of $T$
+returning a lambda, and likewise at $S$. If $Z$ is an application
+neither path took the root step, so again descend to a child.
+Otherwise both took it. Contract these two redexes first.
+The results still fail to agree by the paired step, and they
+still reach $Z$ under the respective restrictions, since the
+earlier steps inside the redexes can be copied by substitution.
+Now strip the common lambda. The upper depth has not increased
+by \eqref{eq:depth} and the target has become smaller. This
+last contradiction proves the theorem.
+\end{proof}
+
+\begin{example}\label{ex:frames}
+Here is one rule allowing mixed sequences of copying and erasing.
+For a distinguished variable $x$ in the body of $\lambda x.B$
+use the following three classes of expressions. In all three,
+admit $x$ and any expression in which all occurrences of $x$ lie
+inside unsolvable subterms. Allow abstraction and application
+$F T$ of two admitted expressions when the head of $F$ is a
+variable bound between the binder of $x$ and this application.
+Call these the plain clauses. In a redex $(\lambda x.B)A$
+use any one row below for the entire body $B$.
+\[
+\begin{array}{lll}
+\text{Class}&\text{Additional clause}&\text{Argument }A\\
+\hline
+\text{plain}&\text{none}&\text{arbitrary}\\
+\text{self}&x T\text{ with }T\sqsubseteq_0 x&
+   \lambda u.\lambda v.M\text{ with }\lambda v.M\text{ self in }u\\
+\text{call}&x T\text{ with }T\text{ in this class}&
+   \lambda u.\lambda v.M\text{ with }\lambda v.M\text{ plain in }u
+\end{array}
+\]
+Unsolvable arguments are always allowed. The last row allows
+$x(x T)$, with $T$ in that class. It need not allow $x T U$.
+
+For persistence, a subterm with $x$ absent outside unsolvables
+retains that property. A contraction cannot expose an occurrence
+from an unsolvable subterm, since these stay unsolvable under
+substitution. At the other applications the head is a variable
+fixed by outside substitution. Thus internal steps and outside
+substitution preserve the clauses by induction, as does pruning
+where the application remains solvable. A solvable pruning of
+a double abstraction retains both binders.
+
+To check \eqref{eq:depth}, induct on the clauses. Renaming cannot
+increase depth, and substituting inside an unsolvable subterm costs
+nothing. A locally bound head stays neutral. In the self clause
+substitution creates $A D$ with $D\sqsubseteq_0 A$ up to weakening.
+Either $A$ is unsolvable or this new redex itself qualifies by the
+self row and returns a lambda. Its depth is at most $d(A)$.
+In the last row the new application of $A$, if solvable, qualifies
+by the plain row and returns a lambda. Its depth is bounded by
+the maximum of the two child depths, as required.
+\end{example}
+
+\begin{corollary}\label{cor:escape}
+If $A\sim B$ and $A\neqh B$, there is a single $c>0$ such that
+for every $n$ and every rule $G$ of \cref{thm:restricted},
+\[
+ D^{n+c}A\red W,\qquad D^nA\red_G Z
+ \quad\Longrightarrow\quad W\not\sqsubseteq_0 Z .
+\]
+In particular $A\sim B$ implies $A\eqh B$ if the $G$-reducts
+of $A$ are cofinal, meaning that every reduct of $A$ can be
+reduced further to one of them.
+\end{corollary}
+\begin{proof}
+Use $c$ from the proof of \cref{thm:passes}. Copying down from
+$W$ there gives $S\sqsubseteq_0 T\sqsubseteq_0 W$ with
+$D^n A\red S$ and $B\red T$. If $W\sqsubseteq_0 Z$, apply
+\cref{thm:restricted} to the paths from $D^n A$ to $Z$ and $S$.
+Then $S\asymp Z$, hence $S\asymp T$ and $A\eqh B$. For cofinality
+take $n=0$ and $W=Z$.
+\end{proof}
+
+Take $G$ to be the rule of \cref{ex:frames}.
+Put $E_A=\lambda x k.k(x x)A$ with fresh $x,k$,
+and $S_A=E_A E_A$. The self row allows
+\[
+ E_A E_B\to_\beta \pr{S_B}{A}.
+\]
+Thus one entire path may unfold $S_A$ any finite number of times
+inside any context, even one binding variables of $A$. This
+includes the example $A=z z$ that obstructed selection.
+There is also a conclusion about $S_A$ itself. Write $U_0(A)=S_A$
+and $U_{n+1}(A)=\pr{U_n(A)}{A}$. Then
+$D^n S_A=U_n(D^n A)$ by induction. If the permitted reducts of
+$A$ are cofinal, take $D^n A\red B$ with $A\red_G B$. Now
+\[
+ D^n S_A\red U_n(B),\qquad S_A\red_G U_n(A)\red_G U_n(B).
+\]
+Since complete developments are cofinal, so are the permitted
+reducts of $S_A$. Hence $S_A\sim T$ forces $S_A\eqh T$ in this
+case, in particular for every normal $A$. The conclusion in
+arbitrary contexts above concerns the specified unfolding path.
+
+\subsection{Ordered subsequences on a single path}\label{sec:nested}
+
+A long run can come just from a stack of applications of $I$.
+We can ignore every call with operator equal to $I$ in $\HH$.
+We can also require separate comparisons of the operator and
+argument before taking the root event.
+
+\begin{definition}
+Write $F A\preceq_{\rm c}G B$ if $F\preceq G$ and $A\preceq B$.
+In a complete run from a solvable term, number the events from zero.
+An \emph{ordered selection} of length $k+1$ consists of applications
+$P_0,\ldots,P_k$ just before events at strictly increasing or strictly
+decreasing positions, with
+\[
+   P_0\preceq_{\rm c}P_1\preceq_{\rm c}\cdots\preceq_{\rm c}P_k
+\]
+and every operator unequal to $I$ in $\HH$.
+\end{definition}
+
+\begin{theorem}\label{thm:nested}
+Suppose $X$ has a tie. For every $k\geq1$, some solvable $T$
+reachable inside $X$ has a tie and admits an ordered selection
+of length $k+1$. This holds for every representative of either
+class in a tie.
+
+In fact, fix any sequence $d_i$ of natural numbers. There is a
+sequence $X=X_0,X_1,\ldots$, each with a tie, with $X_{i+1}$
+reachable inside the \emph{endpoint} of the complete run from $X_i$.
+The selection at $X_{i+1}$ can exceed the entire run length at
+$X_i$ by $d_i+2$.
+\end{theorem}
+
+Here a tie at a new term may involve a new partner. There is also
+a paired version. If $X\sqsubseteq_0 Y$, $Y\preceq X$ and
+$X\neqh Y$, take the pair $A,B$ of \cref{thm:events}. We can require
+ordered selections of any prescribed length $k+1$, at the same
+positions in their two runs, satisfying
+\begin{equation}\label{eq:alternate}
+   P_i\sqsubseteq_0 Q_i,\qquad
+   Q_i\preceq_{\rm c} P_{i+1}\quad(i<k),\qquad
+   P_i\neqh Q_j\quad(0\le i,j\le k).
+\end{equation}
+The first comparison holds also for $i=k$. The pair $A,B$ may
+depend on $k$. For arbitrary tied representatives we can first
+choose fixed reducts witnessing one comparison and start the
+paired version there.
+
+\begin{proof}[Proof of \cref{thm:nested} and the paired version]
+Use the labelled diagram of \cref{sec:events} with sources
+$X\sqsubseteq_0 Y$ and targets $V\sqsubseteq_0 U$, where $X\red U$
+and $Y\red V$. Fix $N,d$ as there. In the paired version keep track
+of $X\neqh Y$. For the single term start with $Y=X$ and keep
+track of a term $M$ with
+\[
+       V\sqsubseteq_0 M\sqsubseteq_0 U,\qquad V\neqh M.
+\]
+The construction in \cref{thm:interval} gives such a diagram from
+a tie, also on open terms. In either case the four corners are
+solvable. Indeed they compare cyclically, and $M$ lies on that
+cycle when present.
+
+\emph{Which prefixes can we take?}
+Set $L=2(N+kd)+1$. Scan the run from $X$. Take events of height
+below $L$. At an event of height at least $L$ with operator
+$F\eqh I$, skip forward to its argument as follows.
+
+Every solvable operator comparable in either direction with $I$
+reduces to $I$. By \cref{lem:directed} it has a solvable reduct
+structurally comparable with the normal form $I$, and both the
+binder and its variable must match. In particular $F\red I$.
+Test the labelled $F$ on a fresh variable $z$. The run ends at
+$z$, since $Fz\red z$ and the end of the run projects to this
+variable by the proof of \cref{lem:event}. Indeed, projecting
+the whole run leaves a reduction between endpoints that preserves
+the outer constructor. Substitute the actual argument for $z$
+throughout this nonempty prefix. Substitution preserves each
+event and gives exactly the original labelled argument at the end,
+possibly with its root label raised.
+
+For termination each such skip counts as one move to the argument
+with a root raise. Allowing a raise after a move preserves the
+termination in \cref{lem:event}. A move to a child ignores the
+extra root label. A head step from a raised application is the same
+step with the same firing rank as before, with the result raised
+at the root. Thus along a path of child moves and bounded head steps
+one can discard these extra raises. Each ordinary event of height
+below $L$ is a nonempty sequence of such head steps.
+
+\emph{When can we descend?}
+Scan to the end or to the first unskipped event of height at least
+$L$. Take the same number of events from $Y$. The two original
+rank lists agree, and every matching pre-event pair compares
+structurally, as in \cref{thm:events}. Let $f(j)$ and $g(j)$ be the
+original positions retained at position $j$ of the runs from $U$
+and $V$, respectively. Both maps are strictly increasing by
+\cref{lem:event}.
+
+If the scan ends, take both target runs to the end. If it stops
+at position $i$ and $f(j)=g(j)=i$, cut both target runs before
+event $j$. In either case the two reductions between the cuts
+split over the outer constructor. A failure at the sources
+persists by $\beta$-conversion. For a failure at the targets take
+the same prefix from $M$ as from $V,U$. Structural matching
+preserves both comparisons, and $\beta$-conversion preserves the
+inequality. Descend to a corresponding child with the same failure,
+since equality on every child would imply equality at the parent.
+The split reductions keep the same $N,d$. Repeat. Termination
+on the first source precludes infinitely many such descents.
+
+\emph{When the positions differ.}
+We must therefore reach a high event $i$ which both reductions
+retain, but at different positions. One coordinate of its rank
+is at least $N+kd$. Suppose it is the first. Start at $i=g(j)$
+and move to $f(j)$. By \eqref{eq:skew} the coordinate drops by
+at most $d$. Hence the new position is still retained by $g$,
+and we can make $k$ moves. The positions are strictly monotone.
+For instance if $g(j)<f(j)=g(j')$ then $j<j'$ and $f(j)<f(j')$.
+The reverse inequality works in the same way.
+For the second coordinate follow $f(j)$ to $g(j)$ and reverse
+the final list.
+
+At each resulting position read the two original applications
+$P_i,Q_i$, now indexing by the order in the list. They compare
+structurally and thus componentwise by solvability. Each adjacent
+pair of positions came from $g(j)$ followed by $f(j)$. The
+reductions before that retained event act separately on the
+operators and arguments. The structural comparison at position
+$j$ of the target runs therefore gives
+$Q_i\preceq_{\rm c}P_{i+1}$. All these operators are solvable.
+If any were equal to $I$ in $\HH$, all would be by the rigidity
+proved above, contrary to the choice of the high event.
+This gives both selections. In the paired case every $P_i$
+equals the current first source in $\HH$ and every $Q_j$ equals
+the second, giving \eqref{eq:alternate}.
+
+In the other case the current first source compares both ways
+with both $V$ and $M$. Since the latter differ in $\HH$, it has
+a tie itself. Take this source as $T$.
+
+For iteration complete the run of length $n$ from the current
+term. Its endpoint has the same $\HH$-class, so apply the result
+there with $k=n+d_i+1$. On a pair complete both runs first.
+They have equal lengths and structurally comparable endpoints.
+Mutual comparison and inequality in $\HH$ persist. Thus the
+paired version also iterates from the two endpoints.
+\end{proof}
+
+A uniform bound on ordered selections inside one representative
+therefore rules out a tie. In fact, given such a bound at either
+source of the labelled diagram, $X\asymp Y$ and $V\asymp U$.
+Track the failure of either agreement in the same argument.
+Paired root events reflect agreement by \cref{lem:plan}, so that
+failure again persists at the cuts.
+
+\begin{example}\label{ex:towers}
+For $W(t)=I t$ or $W(t)=(\lambda u.t)I$ with fresh $u$, put
+\[
+   G_W=\lambda s t h.h(s\,s\,(W(t))),\qquad T_W=G_W\,G_W\,I .
+\]
+Both choices reduce inside $G_W$ to the same term. Either $T_W$
+reaches every $W^n(I)$ inside it, by exposing a binder and
+descending through the argument of $h$ at each iteration. These
+stacks have complete run length $n$.
+
+With $W(t)=I t$ there is at most one selectable event per run.
+Indeed every reachable term is built from variables, abstraction,
+applications with variable head, $I A$, $G_W G_W$ and $G_W G_W A$.
+These forms are closed under taking children and root events.
+The last two calls return abstractions, so the only event that
+can precede another is an identity call.
+For the second choice and $n\geq1$ all $n$ events form an ordered
+selection. Every operator equals $\lambda u.I$ in $\HH$ and every
+argument is $I$. Thus the bound depends on the representative,
+and unbounded selections alone do not produce a tie.
+\end{example}
+
 Can the single deletion in \cref{thm:one} preserve mutual comparison
 while changing the $\HH$-class? This remains open. Although the
 step $P_T\to_\beta Q_T$ has a closed normal operator, a certificate
@@ -2408,7 +2783,7 @@ The declarations \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob
 
 \paragraph{Mutual comparison.}
 The remaining proof links refer to files in the local checkout at revision
-\file{04a7a033292f785245c7fae2a0d1d2734cf65459}.
+\file{f194e28da6e189f9dd60c5ff458f55b405422009}.
 
 In
 \href{../extension/Comparison.lean}{\file{Comparison.lean}},
@@ -2542,8 +2917,42 @@ For normal operators see
 The \href{../extension/HeadChain.lean}{count of head calls} and
 \href{../extension/HeadBlock.lean}{invariance under exchange} give
 \href{../extension/HeadFeed.lean}{\file{feedAgreement} and
-\file{deltaAgreement}}. The open normal example following
-\cref{thm:onearm} is informal.
+\file{deltaAgreement}}. The obstruction to selection following
+\cref{thm:onearm} is an informal observation.
+
+For \cref{thm:restricted} the
+\href{../extension/Restricted.lean}{commuting reductions} and
+\href{../extension/Slide.lean}{copying argument} reduce agreement
+to a common target. The
+\href{../extension/Depth.lean}{depth bound} is used in
+\href{../extension/FreeRoot.lean}{\file{Rule.solve} and
+\file{Rule.either}}. For \cref{ex:frames}, see
+\href{../extension/Idle.lean}{occurrences in unsolvable subterms},
+\href{../extension/Frames.lean}{the three clauses} and
+\href{../extension/Offers.lean}{\file{Rule.framesBounded}}.
+The \href{../extension/GuardedCopies.lean}{examples in context}
+include \file{Copies.unfoldMany}. For \cref{cor:escape} and its
+application see \href{../extension/Cofinal.lean}{\file{Rule.escape},
+\file{Rule.Cofinal.separate} and \file{Copies.cofinal}}.
+
+For \cref{thm:nested}, see the
+\href{../extension/Positions.lean}{projection of positions},
+\href{../extension/Shifts.lean}{monotonicity of successive matches}
+and \href{../extension/Drift.lean}{\file{Events.drift}}.
+The projection at the end of a run is \file{Events.finish}.
+\href{../extension/AlternatingRuns.lean}{\file{Events.readOff}}
+and \href{../extension/ComparableRuns.lean}{\file{Sequence.both}}
+give the separate comparisons in \eqref{eq:alternate}.
+For the identity argument see
+\href{../extension/IdentityRuns.lean}{\file{Events.bypass} and
+\file{Events.accessible}}. The \href{../extension/ForkRuns.lean}{two
+forms of the theorem} are \file{Tied.next} for one representative
+and \file{strictSequencesOfBelow} for a pair of reducts.
+Iteration from the endpoints of complete runs uses
+\href{../extension/NestedRuns.lean}{\file{Tied.nested} and
+\file{Pair.nested}}. The two bounds in \cref{ex:towers} are
+checked separately in \href{../extension/RunExamples.lean}{\file{Towers.bounded}
+and \file{Towers.unbounded}}.
 
 The iteration in \cref{ex:binary} and the discussion of Selinger are
 informal. The \href{../checks/Comparison.lean}{expanded statement checks}
@@ -2555,7 +2964,7 @@ Use Lean~4.33.1 with no external packages. From the repository root run
 \begin{center}
 \file{python3 scripts/verify\_orders.py}
 \end{center}
-This checks 752 exact axiom sets and runs ordinary and fresh kernel
+This checks 944 exact axiom sets and runs ordinary and fresh kernel
 replay on one import-free proof. The main results use
 \file{propext}, \file{Classical.choice} and \file{Quot.sound}.
 The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/output/orders.json}{earlier record}

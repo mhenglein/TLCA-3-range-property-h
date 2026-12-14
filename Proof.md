@@ -132,6 +132,16 @@ In a reverse certificate Y →* V ⊑₀ U ←* X, each reduction can delete dif
 
 An example separates this obstruction from growth of the unfinished part. Let G = λs z.h (s s (h z)), B = λz.h (G G (h z)) and T = λh.B h. In every reduct after n complete developments the largest unfinished part has at least 2n+2 live nodes. Still, [every term mutually comparable with T equals it in ℋ](extension/OneTurn.lean). Before binding h, each abstraction body is another lambda or has a head variable free in the whole term. The property persists under reduction and taking subterms, so a run takes at most one event. Binding h preserves the conclusion.
 
+### A path through longer and longer runs
+
+Call two different ℋ-classes that compare both ways a **tie**. [Theorem 6.42](paper/FinitePatterns.pdf#page=36) starts from any representative of either class. Complete its run. Starting from that endpoint, one can descend to a term that again has a tie and permits a selection of more events than the entire previous run, by any prescribed margin. [This can be repeated indefinitely](extension/NestedRuns.lean) along one path. Each individual run ends.
+
+At the selected positions read the applications F A **before** firing. Read in chronological or reverse order. For every earlier and later entry F A and G B in this list we require F ≼ G and A ≼ B. No selected operator equals I in ℋ. For an initial structural comparison X ⊑₀ Y between tied classes, [the paired version](extension/ForkRuns.lean) gives shared positions in two runs after descent. Applications alternate from the lower term to the upper term at the same index and back to the lower term at the next index, always comparing components separately. Every lower application differs in ℋ from every upper one.
+
+To see where the order comes from, match the surviving events of the two reductions by position. If a high event stays aligned, we can split both reductions there and descend. Otherwise follow the shift. [Monotonicity](extension/Shifts.lean) prevents reversal, and [the rank bound](extension/Drift.lean) ensures enough surviving events for a long chain. An [identity call](extension/IdentityRuns.lean) can be skipped by descending to its argument. With a common source, track the intermediate term of the structural interval as well. Its inequality in ℋ survives at the cuts, ensuring that the selected descendant has a tie.
+
+A [pair of examples](extension/RunExamples.lean) shows the limit of the test. The same ℋ-class has one representative with at most one selectable event per run and another with arbitrarily long selections. The latter selections occur on finite stacks of erasing applications, whose operators all equal λu.I in ℋ. Finding long selections in a single term therefore cannot establish a tie.
+
 ### Following the original redexes
 
 [Theorem 6.28](paper/FinitePatterns.pdf#page=28) gives a test on any particular diagram X ⊑₀ Y, X →* U, Y →* V, V ⊑₀ U. Name the original redexes by their addresses. Keep the name on each surviving copy. Leave newly formed redexes unnamed. Let P and Q collect names used on the way to U and V respectively. At each live position where a named redex in V faces one in U, draw an edge **from the name in V to the name in U**. Liveness requires solvability all the way down to both redexes.
@@ -156,7 +166,17 @@ Suppose one **whole** reduction contracts just (λx.B) A in context. [Theorem 6.
 
 The [proof](extension/RedexTest.lean) selects redexes whose operator lambdas receive label zero. Every other node receives one. On the single step these labels must be exactly those prescribed afresh at its result. On the other reduction a lower bound suffices. Selection must pass upwards through live matches when testing X → U, downwards when testing Y → V. This distinction lets the proof use equality to a closed normal operator in the first case and pruning of that operator in the second.
 
-The [single deletion](extension/OneRedex.lean) is still open. Although P_T → Q_T uses a closed normal operator, the return comparison from Q_T to its pruning need not use that step as an entire reduction. Even for one contraction, can agreement fail if a new redex is a copy of the contracted one under a binder? The [open normal example](paper/FinitePatterns.pdf#page=33) shows why the selection proof alone may fail.
+### When a contraction copies itself
+
+Let E_A = λx k.k (x x) A with fresh x,k and write S_A = E_A E_A. Then S_A → ⟨S_A,A⟩. Selection preserved by outside substitution cannot select the original and miss the new copy. Yet [Theorem 6.38](paper/FinitePatterns.pdf#page=34) proves agreement if one path unfolds S_A any finite number of times, even in a context binding variables in A. The other path remains arbitrary.
+
+Here is the general argument. Specify which redexes may be contracted. Permission must persist under internal reduction, outside substitution and pruning to a solvable redex. Count the most charged applications on a path in a term, discarding unsolvable subterms. Charge one except at variable-headed applications and permitted redexes immediately returning a lambda. Require the [depth of each permitted contractum](extension/Depth.lean) to be at most the larger depth of the body and argument. [Three kinds of contractions](extension/Offers.lean) can be mixed under one such rule.
+
+If one path uses only permitted redexes, [commute it](extension/Restricted.lean) with a copy of the other. This reduces the problem to S ⊑₀ T with a common target Z. A [failed agreement](extension/Slide.lean) here would also give one with Z in place of T. Among failures of minimum upper depth, [exclude charged roots](extension/FreeRoot.lean) by minimizing complete run length. Then minimize the size of Z. For uncharged redexes the common target reveals whether both paths fired at the root, since a lambda cannot turn back into an application.
+
+[Corollary 6.40](paper/FinitePatterns.pdf#page=36) gives a uniform obstruction. For a strict mutual pair A,B, some c > 0 works at every stage n and for every such rule. No reduct of Dⁿ⁺ᶜ A is structurally below any permitted reduct of Dⁿ A. Thus if permitted paths from A are cofinal among its reducts, A has no distinct mutually comparable partner. [Cofinality passes from A to S_A](extension/Cofinal.lean), covering in particular A = z z.
+
+The [single deletion](extension/OneRedex.lean) is still open. Although P_T → Q_T in that test uses a closed normal operator, the return comparison from Q_T to its pruning need not use that step as an entire reduction. The unrestricted rule fails the depth bound. For B = x x and A = λs.s I both depths are zero, but A A is solvable and charged.
 
 ### Certificates and parallel steps
 
