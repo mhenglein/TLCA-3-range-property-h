@@ -61,7 +61,9 @@ python3 scripts/verify_orders.py
 python3 scripts/build_papers.py
 ```
 
-The [proof checker](scripts/verify_orders.py) combines all proofs, checks the expanded [order](checks/Five.lean) and [comparison](checks/Comparison.lean) statements and 1184 exact axiom sets, then runs ordinary and fresh kernel replay. It writes the standalone source to `.work/Orders.lean`. See the [receipt](output/orders.json).
+The [Lean encoding](extension/WrappedComparison.lean) reduces antisymmetry to forks built from two kinds of contractions. The encoding preserves and reflects both order and equality in ℋ. Whether different ℋ-classes can compare both ways remains open.
+
+The [proof checker](scripts/verify_orders.py) combines all proofs, checks the expanded [order](checks/Five.lean) and [comparison](checks/Comparison.lean) statements and 1266 exact axiom sets, then runs ordinary and fresh kernel replay. It writes the standalone source to `.work/Orders.lean`. See the [receipt](output/orders.json).
 
 To build just the papers, run `python3 scripts/build_papers.py` at the root of the checkout or extracted package. The [paper builder](scripts/build_papers.py) uses Tectonic 0.17.0. Add `--only-cached` for a populated offline cache.
 

@@ -3215,6 +3215,148 @@ $J(T)I\to_R^* I$ for every $T$. Thus \eqref{eq:ahead} holds with
 $n=0$. The same calculation gives $GI\eqh CI\eqh HI$.
 \end{example}
 
+\subsection{What must happen at the middle call}\label{sec:centre}
+
+In the erasing version of \cref{ex:towers}, every selected call
+can simply drop its argument. Here is a way to rule out this
+explanation for a tie. At the call $F A$, run $F$ to expose its
+leading abstraction $\lambda x.B$. Say that the call \emph{uses
+its binder} if $x$ occurs free in $B$. This is a syntactic test.
+A later contraction may discard every copy of $A$.
+
+\begin{theorem}\label{thm:centre}
+Suppose $X$ has a tie. For every $k\geq 1$, some solvable term
+reachable inside $X$ has a tie and an ordered selection
+$P_0,\ldots,P_{2k}$ with at least one of the following properties.
+\begin{enumerate}
+\item The middle call $P_k$ uses its binder.
+\item In every selected call the operator itself takes at least
+one root event before exposing its leading abstraction.
+\end{enumerate}
+The same alternatives hold for the first selection in the paired
+result \eqref{eq:alternate} of length $2k+1$. In the single-term
+result one can iterate from the endpoints of complete runs as in
+\cref{thm:nested}, taking $k=n+d_i+1$ after a run of length $n$.
+\end{theorem}
+
+\begin{proof}
+We modify the proof of \cref{thm:nested} in three places.
+
+\emph{Two directions.}
+Use the ordinary labels with a fixed choice of coordinate. Choose
+$d$ bounding the absolute difference in each coordinate across
+matched live nodes of the target comparison. This is possible
+initially by finiteness. Coordinatewise maxima and a common
+increment preserve both bounds. Consequently matched heights
+differ by at most $2d$. Take $N$ strictly above the heights of
+all contractions on the two reductions. Use the threshold $L=N+2kd$.
+
+\emph{Skipping an unused binder.}
+Scan as before, taking events of height below $L$ and skipping
+identity calls. At a remaining call $F A$, if every event exposing
+$\lambda x.B$ from $F$ has height below $L$ and $x$ is absent
+from $B$, take the event and continue scanning. The exposing
+head steps under the application are allowed by the proof of \cref{lem:event}.
+The last contraction can have any height. Its result is $B$, up
+to renumbering free variables and raising its root label. Thus
+this contraction counts as two descents, to the operator and
+then its body. We use the usual erasure condition
+\cite[\S4.3]{accattoli} without moving the contraction past
+any other step.
+
+Renaming after a move preserves termination just as raising
+the root label does. Every move from a renamed term comes from
+the same move before renaming, followed by another renaming.
+Indeed a renaming preserves constructors, lifts under binders
+and commutes with substitution in the head step. This argument
+also permits renamings that identify variables.
+
+\emph{Tracing from the middle.}
+Cut and descend whenever possible, keeping the bounds on both
+coordinates. As before, the scan must eventually stop at a retained
+event $i$ of height at least $L$ at different positions in the two
+projections. Follow $g(j)\mapsto f(j)$ for $k$ links from $i$.
+Also follow $f(j)\mapsto g(j)$ for $k$ links from $i$. Each link
+costs at most $2d$ in height, so every position needed for either
+trace is retained. Read the latter trace backwards and append
+the former, listing $i$ once. The two strict monotonicities
+agree at the join. For instance, if $g(j)=i<f(j)$ and
+$f(j')=i$, then $j'<j$ and $g(j')<i$. This gives the ordered
+selection with $i$ in the middle.
+
+If the middle call does not use its binder, the scan stopped
+because some event in its operator had height at least $L$.
+At a retained event each reduction splits into reductions of
+the operator and argument. Apply \cref{lem:event} to the operators
+themselves. An operator event of height at least $N$ survives
+with that height. In reverse, every surviving event has a source
+of the same height. Across the source comparison the heights
+agree and across the target comparison they differ by at most
+$2d$. Thus in either direction, after $j\leq k$ links, the
+operator still has an event of height at least $L-2jd\geq N$.
+This proves the second alternative. The argument for iteration
+is unchanged.
+\end{proof}
+
+The bound now excludes the erasing generator of \cref{ex:towers}
+directly. In the same description of the reachable terms,
+replace $I A$ by $(\lambda u.A)I$ with $u$ fresh. A call with
+another event still to come can only be of this last form.
+Its operator is already an abstraction and its binder is unused.
+The middle call has a later event in either reading order.
+
+\begin{example}\label{ex:growingcalls}
+Even the repeated selections of \cref{thm:centre} can occur in a
+class without a tie. Write $\overline T=\lambda u.T$ for fresh
+$u$. Use either of the following functions of syntax, with $x$
+fresh.
+\[
+ W_1(T)=(\lambda x.\overline T\,x)I,\qquad
+ W_2(T)=(\overline{\overline T}\,I)I .
+\]
+The first uses its binder and discards the argument one event
+later. The second exposes its unused binder in one operator event.
+In both cases the operator reduces to $\overline T$.
+
+Fix $W$ and define
+\begin{align*}
+ B(a)&=\lambda y.W(a y), & A_0&=I, & A_{n+1}&=B(A_n),\\
+ S&=\lambda s a z.z\bigl(a\,((a\,s\,s)\,B(a))\bigr),\\
+ C_n&=(A_{\max(n-1,0)}\,S\,S)\,A_n, &
+ T_n&=A_n C_{n+1}.
+\end{align*}
+Every $A_n U$ runs to $U$. Consequently $C_n$ takes one
+root event to $\lambda z.z T_n$, and the complete run of $T_n$
+ends at $\lambda z.z T_{n+1}$. From $C_0$ we can visit $T_n$
+for arbitrarily large $n$, and from each endpoint we can continue
+to any later row.
+
+In the run of $T_n$ select the $n$ calls
+$W(A_j C_{n+1})$ in order of decreasing $j=n-1,\ldots,0$.
+Their positions, numbered from zero, are $1+3i$ for $W_1$ and
+$1+2i$ for $W_2$, where $0\leq i<n$. Every argument is $I$.
+Every operator equals $\overline{C_{n+1}}$ in $\HH$, hence
+differs from $I$ since $C_{n+1}$ is closed. This realizes each
+alternative separately. For radius $k$ take the first $2k+1$
+of these calls in any row with $n\geq 2k+1$. The complete run
+lengths are $2+3n$ and $2+2n$, respectively. We can meet any
+prescribed margins by passing far enough down the same path.
+
+To exclude a tie, contract the padding inside both copies of
+$S$ in $C_0$, leaving $W(T)=T$. Now $A_n\red I$ by induction.
+For this version, reachable terms are built from variables,
+abstraction, variable-headed applications, $A_n U$, $A_n S S$
+and $C_n$. These forms are closed under taking children and
+root events. In particular $A_n S S$ returns an abstraction
+whose open body has $a\,S\,S$ with variable head. Both $A_n S S$
+and $C_n$ end their runs upon returning an abstraction.
+Every earlier event therefore has operator equal to $I$ in
+$\HH$. The bound from \cref{thm:nested} applies. In fact every $T_n$
+reduces to this same unpadded $C_0$. Each $A_j$ reduces to $I$
+after removing its padding, even in the operator of the recursive
+call.
+\end{example}
+
 Whether $CI$ can change class in \cref{thm:marker} remains open.
 A failure needs both an unmatched outer stack and a further
 discrepancy inside the operators. Equivalently, can the single
@@ -3320,7 +3462,7 @@ The declarations \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob
 
 \paragraph{Mutual comparison.}
 The remaining proof links refer to files in the local checkout at revision
-\file{65efd61b82c5dda96b6d37ea1f612efbe3614e68}.
+\file{58674f06af265c57c21f22b6a8d00034134a443f}.
 
 In
 \href{../extension/Comparison.lean}{\file{Comparison.lean}},
@@ -3540,6 +3682,22 @@ is \file{Test}. Its equivalence is
 \Cref{ex:offset} is
 \href{../extension/OffsetExample.lean}{\file{Sample.proper}}.
 
+For \cref{thm:centre}, see the
+\href{../extension/ErasingMoves.lean}{termination proof} and
+\href{../extension/OperatorWork.lean}{\file{chooseUse}}.
+The \href{../extension/RankSpread.lean}{two height bounds} are
+used in \href{../extension/CentredShift.lean}{\file{centredShift}}
+and \href{../extension/InnerChain.lean}{\file{innerChain}}.
+The \href{../extension/ActiveCalls.lean}{selection proof} gives
+\href{../extension/ActiveCriterion.lean}{\file{Tied.active},
+\file{Pair.active} and \file{Tied.nestedActive}}.
+For the strict improvement see
+\href{../extension/UnusedTowers.lean}{\file{Towers.stronger}}.
+For \cref{ex:growingcalls} see
+\href{../extension/GrowingCalls.lean}{\file{Iteration.finish}},
+\href{../extension/GrowingSelection.lean}{\file{Iteration.nested}}
+and \href{../extension/GrowingLimit.lean}{\file{Iteration.rowClass}}.
+
 The iteration in \cref{ex:binary} and the discussion of Selinger are
 informal. The \href{../checks/Comparison.lean}{expanded statement checks}
 use the original equality and comparison relations.
@@ -3550,7 +3708,7 @@ Use Lean~4.33.1 with no external packages. From the repository root run
 \begin{center}
 \file{python3 scripts/verify\_orders.py}
 \end{center}
-This checks 1184 exact axiom sets and runs ordinary and fresh kernel
+This checks 1266 exact axiom sets and runs ordinary and fresh kernel
 replay on one import-free proof. The main results use
 \file{propext}, \file{Classical.choice} and \file{Quot.sound}.
 The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/output/orders.json}{earlier record}
