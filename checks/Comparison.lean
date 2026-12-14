@@ -29,6 +29,7 @@ import extension.PaddedTest
 import extension.LongColumn
 import extension.RepackedRepeat
 import extension.AdjacentNormal
+import extension.AdjacentGap
 
 open RangeH RangeH.Tm RangeH.Frontier RangeH.Marks
 
@@ -920,6 +921,16 @@ example {n x t} (r : Repeats n x t) :
     Crosses n (inputRow n x) (fun i => n-i) (fun i => point n x (n-i)) ∧
     ∀ i, HasNormal (operatorOf (point n x i)) :=
   ⟨r.forward,r.backward,pointNormal n x⟩
+
+example {f g a b u v} (p : OneRedex.Normal f) (q : OneRedex.Normal g) (e : ¬ H f ident)
+    (h : Turn (ap f a) (ap g b)) (d : ∃ z, Turn (ap g b) z) (s : Sol (ap f a))
+    (r : Separate Red (ap f a) v) (t : Red (ap g b) u)
+    (l : Approx v u ∨ Approx u v) : False :=
+  adjacentImpossible p q e h d s r t l
+
+open RepackedRows in
+example {n} (pos : 0 < n) (x : Tm) : Tied x ↔ ∃ t, Repeats n x t :=
+  localCriterion pos x
 
 end Middle
 
@@ -2523,3 +2534,5 @@ end Middle
 #print axioms RangeH.Marks.Clock.normalSeparate
 #print axioms RangeH.Marks.Clock.adjacentNormal
 #print axioms RangeH.Marks.Clock.Crosses.gap
+#print axioms RangeH.Marks.Clock.adjacentImpossible
+#print axioms RangeH.Marks.Clock.RepackedRows.localCriterion

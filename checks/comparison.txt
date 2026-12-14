@@ -1598,3 +1598,5 @@ RangeH.Marks.Clock.firstInput
 RangeH.Marks.Clock.normalSeparate
 RangeH.Marks.Clock.adjacentNormal Classical.choice Quot.sound propext
 RangeH.Marks.Clock.Crosses.gap Classical.choice Quot.sound propext
+RangeH.Marks.Clock.adjacentImpossible Classical.choice Quot.sound propext
+RangeH.Marks.Clock.RepackedRows.localCriterion Classical.choice Quot.sound propext
