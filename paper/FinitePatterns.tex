@@ -1728,6 +1728,12 @@ node labels $p,q$ respectively, require
 These conditions concern every matched constructor, with no
 condition in erased subtrees. Some finite $d$ always works if
 we choose the first coordinate throughout and start at zero.
+At zero slack we also allow a common rule in place of a fixed
+choice on any abstraction. Increase the second coordinate if it
+is positive and the first otherwise. This rule preserves
+\eqref{eq:skew} for $d=0$. Indeed if the second coordinate of $q$
+is positive, so is that of $p$. If only $p$ increases its second
+coordinate, both inequalities improve.
 Choose $N$ strictly larger than every contracted height in the two
 reductions.
 
@@ -1738,8 +1744,8 @@ comparison head evaluation never demands an erased position.
 The two complete runs from $X,Y$ therefore have the same list of
 ranks, of length $m$ say. Likewise the two runs from $V,U$ match
 position by position with \eqref{eq:skew} on their ranks. Indeed
-the inequalities are preserved under joins and under increasing
-the same coordinate.
+the inequalities are preserved under joins and under the
+permitted increment rules.
 
 By \cref{lem:event} the latter lists are two subsequences of the
 former, each omitting only entries of height below $N$. The
@@ -1777,11 +1783,17 @@ both assertions.
 \begin{theorem}\label{thm:skew}
 Suppose $X\sqsubseteq_0 Y$. If the reverse comparison
 $Y\preceq X$ admits a labelled certificate as above satisfying
-\eqref{eq:skew} with $d=0$, then $X\asymp Y$.
+\eqref{eq:skew} with $d=0$, then $X\asymp Y$ and $V\asymp U$.
 \end{theorem}
 \begin{proof}
 All heights before the cut are below $2N+1$ for every run
-length. An infinite descent would violate \cref{lem:event}.
+length. For the second conclusion track a failure of
+$V\asymp U$ instead. If $X$ were unsolvable, so would be $U$
+and hence $V$. Otherwise the same cuts work, since the projected
+prefixes also have equal lengths and their paired steps reflect
+agreement. At the split, failure on the projected side again
+selects a child on the original side. In both cases infinite descent
+would violate \cref{lem:event}.
 \end{proof}
 
 \begin{example}\label{ex:growing}
@@ -1820,6 +1832,86 @@ root step to $B$, since $G$ is normal. Copy the remaining steps
 after substitution. Continue in the smaller subterm under $h$.
 Thus even permanent linear growth of the unfinished part does
 not suffice to produce a counterexample.
+\end{example}
+
+\subsection{Which redexes survive?}\label{sec:origins}
+
+One can sometimes certify both conclusions of \cref{thm:skew}
+by following just the redexes that were present at the start.
+Fix a diagram
+\[
+  X\sqsubseteq_0 Y,\qquad X\red U,\qquad Y\red V,\qquad V\sqsubseteq_0 U .
+\]
+Give the original redexes names, using the same name at matched
+positions in $X,Y$. For instance, use the address in the syntax
+tree. A redex keeps its name when copied or when its body or argument
+is reduced. It loses its name on contraction. Leave newly formed
+redexes unnamed. This is the usual distinction between residuals
+and new redexes \cite[\S2]{levy}.
+
+Let $P$ contain the names used in contractions on the way to $U$,
+and $Q$ those used on the way to $V$. Include contractions inside
+subtrees that a comparison discards. Form a directed graph on the
+names. Draw an edge $i\to j$ when a redex named $i$ in $V$ matches
+a redex named $j$ in $U$ at the same position. Count a match only
+when the redex and all its ancestors are solvable on both sides.
+
+\begin{theorem}\label{thm:origin}
+If no directed path leads from $P$ to $Q$, then
+$X\asymp Y$ and $V\asymp U$. Paths of length zero count.
+In particular, for two reductions of a single term $A$ giving
+$V\sqsubseteq_0 B\sqsubseteq_0 U$, a difference $V\neqh B$
+requires a path from a name used on the way to $U$ to one used
+on the way to $V$.
+\end{theorem}
+\begin{proof}
+Colour the names reachable from $P$ red, and the rest blue. All of
+$Q$ is blue, and no edge goes from red to blue. Put $(1,0)$ on the
+operator lambda of each redex with a red name and $(0,1)$ there
+for a blue name. Start all other labels at zero. Use the rule for zero slack
+in \cref{sec:events} on every abstraction.
+
+On the way to $U$, every label has second coordinate zero except
+the operator lambdas of surviving blue redexes, which retain
+$(0,1)$. Moreover every newly formed redex has a positive first
+coordinate on its operator lambda. To see this, a surviving redex
+keeps its operator lambda attached to its application, even under
+copying. Raising the root of the application leaves that lambda
+alone. A contraction uses a red name or a new redex, hence
+raises the result and the substituted argument by a positive first
+coordinate. These are the two ways a lambda can newly take the
+operator position, by returning it or substituting it for a variable.
+This proves the invariant by induction. On the way to $V$ the
+same proof interchanges the coordinates and the colours.
+
+Compare $V$ to $U$ at a live position. The first coordinate can
+decrease only if a surviving red name on the left faces a surviving
+blue name on the right. Indeed an operator lambda of a new redex on
+the right has first coordinate at least one. Likewise the second
+coordinate can increase only for that same forbidden match.
+Thus \eqref{eq:skew} holds with $d=0$. Apply \cref{thm:skew}.
+For the interval take $X=Y=A$ and use \cref{lem:support} or simply
+develop the whole interval to the stage where its endpoints agree.
+\end{proof}
+
+\begin{example}\label{ex:origin}
+A path can have any prescribed positive length even when the
+endpoints agree after one pass. Put $E(B,t)=(\lambda z.B)t$
+with $z$ fresh. Nest $n+2$ copies of $E$ around $I$, each time in
+the body, with last argument $\Omega$ at the outermost copy and $I$
+at every other copy. Number these redexes $0,\dots,n+1$ from outside
+in. Name the redex in $\Omega$ separately. For $n=1$ the term is
+\[
+                  E(E(E(I,I),I),\Omega).
+\]
+Contract just the outermost numbered redex to get $U$, and just
+the innermost to get $V$. Then $V\sqsubseteq_0 U$ with a genuine
+erasure at the last argument, yet $DV=DU=I$. Along the body spine
+the surviving names are $0,\dots,n$ in $V$ and $1,\dots,n+1$ in $U$.
+Every spine position is live. The redex inside $\Omega$ survives
+in $V$ but contributes no edge. Hence the only edges are
+$i\to i+1$ for $0\le i\le n$. The path from $0$ to $n+1$
+has length exactly $n+1$.
 \end{example}
 
 The question remains open. Can the single deletion in
@@ -1924,7 +2016,7 @@ The declarations \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob
 
 \paragraph{Mutual comparison.}
 The remaining proof links refer to files in the local checkout at revision
-\file{3d2996fe28eff88486c60573e1400863cc37be6a}.
+\file{f19bd55bf1115874e0ae5eeec2577f8f2450a285}.
 
 In
 \href{../extension/Comparison.lean}{\file{Comparison.lean}},
@@ -2010,10 +2102,20 @@ The comparison of runs and their cuts uses
 \href{../extension/EventAlignment.lean}{\file{aligned}, \file{Flow.cut}}.
 For \cref{thm:events,thm:skew} see
 \href{../extension/ClockDescent.lean}{\file{boundedTurns},
-\file{strictTurns}, \file{compatible}}.
+\file{strictTurns}, \file{compatible} and \file{compatibleEnd}}.
 The example in \cref{ex:growing} is
 \href{../extension/OneTurn.lean}{\file{Growing.separates} and
 \file{Growing.permanent}}.
+For \cref{thm:origin} see
+\href{../extension/RedexColour.lean}{\file{compatibleColour}},
+\href{../extension/RedexPath.lean}{\file{cutCriterion} and \file{cutSync}},
+and \href{../extension/RedexOrigin.lean}{\file{returnPath}
+and \file{strictIntervalPath}}. The reductions in Lean accept
+sets of permitted names. Taking the names actually used suffices
+at every step. The two contractions and path length in
+\cref{ex:origin} are
+\href{../extension/RedexLadder.lean}{\file{Ladder.fork}
+and \file{Ladder.exactLength}}.
 
 The iteration in \cref{ex:binary} and the discussion of Selinger are
 informal. The \href{../checks/Comparison.lean}{expanded statement checks}
@@ -2025,7 +2127,7 @@ Use Lean~4.33.1 with no external packages. From the repository root run
 \begin{center}
 \file{python3 scripts/verify\_orders.py}
 \end{center}
-This checks 456 exact axiom sets and runs ordinary and fresh kernel
+This checks 516 exact axiom sets and runs ordinary and fresh kernel
 replay on one import-free proof. The main results use
 \file{propext}, \file{Classical.choice} and \file{Quot.sound}.
 The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/output/orders.json}{earlier record}

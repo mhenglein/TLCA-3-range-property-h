@@ -41,7 +41,7 @@ theorem Head.liftInv {z s} (h : Head (liftL s t) r z) :
 inductive Move (n : Nat) : L → L → Prop where
   | left (p : Rank) (f a : L) : Move n f (ap p f a)
   | right (p : Rank) (f a : L) : Move n a (ap p f a)
-  | under (p : Rank) (c : Bool) (b : L) : Move n b (lam p c b)
+  | under (p : Rank) (c : Mode) (b : L) : Move n b (lam p c b)
   | head {t : L} {r : Rank} {u : L} : Head t r u → height r < n → Move n u t
 
 def Safe (n t) := Acc (Move n) t
@@ -236,9 +236,6 @@ theorem Safe.subst (k : Safe n t) {s} (h : ∀ i, Ready n (s i)) : Safe n (fill 
       intro r u q m
       obtain ⟨_,g,rfl⟩ := w q
       exact ih _ (.head g m) h
-
-private theorem tickHigh (c p) : height (tick c p) = height p + 1 := by
-  cases c <;> simp [tick,height] <;> omega
 
 private theorem joinHigh (p q) : height q ≤ height (join p q) := by
   simp only [height,join]

@@ -12,9 +12,18 @@ structure Rank where
 
 def zero : Rank := ⟨0,0⟩
 def join (p q : Rank) : Rank := ⟨max p.l q.l, max p.r q.r⟩
-def tick (c : Bool) (p : Rank) : Rank :=
-  if c then ⟨p.l+1,p.r⟩ else ⟨p.l,p.r+1⟩
 def height (p : Rank) := p.l + p.r
+
+/-- The two static choices remain available. The automatic choice
+    uses the second coordinate precisely when it is already positive. -/
+abbrev Mode := Option Bool
+
+def tick (c : Mode) (p : Rank) : Rank :=
+  if c.getD (decide (p.r = 0)) then ⟨p.l+1,p.r⟩ else ⟨p.l,p.r+1⟩
+
+theorem tickHigh (c p) : height (tick c p) = height p + 1 := by
+  unfold tick
+  split <;> simp [height] <;> omega
 
 theorem joinAssoc (a b c) : join (join a b) c = join a (join b c) := by
   simp [join,Nat.max_assoc]
@@ -24,7 +33,7 @@ theorem joinComm (a b) : join a b = join b a := by simp [join,Nat.max_comm]
 inductive L where
   | v (p : Rank) (i : Nat)
   | ap (p : Rank) (f a : L)
-  | lam (p : Rank) (c : Bool) (b : L)
+  | lam (p : Rank) (c : Mode) (b : L)
 
 open L
 
@@ -75,7 +84,7 @@ def fill (s : MapL) : L → L
 
 def plug (b x : L) := fill (consL x fresh) b
 
-def fire (p r : Rank) (c : Bool) (b x : L) :=
+def fire (p r : Rank) (c : Mode) (b x : L) :=
   rise (join p (tick c r)) (plug b (rise (tick c r) x))
 
 theorem liftRise (s p t) : liftL s (rise p t) = rise p (liftL s t) := by cases t <;> rfl

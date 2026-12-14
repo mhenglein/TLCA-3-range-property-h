@@ -323,3 +323,63 @@ RangeH.Marks.Clock.Growing.closed propext
 RangeH.Marks.Clock.Growing.separates Classical.choice Quot.sound propext
 RangeH.Marks.Clock.Growing.develops Quot.sound propext
 RangeH.Marks.Clock.Growing.permanent Classical.choice Quot.sound propext
+RangeH.Marks.Clock.tickHigh Quot.sound propext
+RangeH.Marks.Clock.autoEq
+RangeH.Marks.Clock.autoSkew Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Plain.static propext
+RangeH.Marks.Clock.Link.widen Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Prefix.undoWith Quot.sound propext
+RangeH.Marks.Clock.compatibleEnd Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Colour.rawWrite propext
+RangeH.Marks.Clock.Colour.Pure.zero
+RangeH.Marks.Clock.Colour.Pure.unit
+RangeH.Marks.Clock.Colour.Pure.join Quot.sound propext
+RangeH.Marks.Clock.Colour.Pure.tick propext
+RangeH.Marks.Clock.Colour.Tracks.start propext
+RangeH.Marks.Clock.Colour.Tracks.raw propext
+RangeH.Marks.Clock.Colour.Tracks.raise Quot.sound propext
+RangeH.Marks.Clock.Colour.Hot.raise Quot.sound propext
+RangeH.Marks.Clock.Colour.hotRight Quot.sound propext
+RangeH.Marks.Clock.Colour.Hot.lift
+RangeH.Marks.Clock.Colour.Tracks.lift
+RangeH.Marks.Clock.Colour.Tracks.fire Quot.sound propext
+RangeH.Marks.Clock.Colour.Step.track Quot.sound propext
+RangeH.Marks.Clock.Colour.Steps.track Quot.sound propext
+RangeH.Marks.Clock.Colour.Related.initial propext
+RangeH.Marks.Clock.Colour.Related.final Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Colour.compatibleColour Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Colour.rawPaint propext
+RangeH.Marks.Clock.Colour.Initial.paint propext
+RangeH.Marks.Clock.Colour.Step.map Quot.sound propext
+RangeH.Marks.Clock.Colour.Steps.map Quot.sound propext
+RangeH.Marks.Clock.Colour.Match.map propext
+RangeH.Marks.Clock.Colour.cutCriterion Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Colour.cutSync Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Colour.clash Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Colour.strictClash Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Colour.rawRename propext
+RangeH.Marks.Clock.Colour.rawSubst Quot.sound propext
+RangeH.Marks.Clock.Colour.rawInsert Quot.sound propext
+RangeH.Marks.Clock.Colour.Step.raw Quot.sound propext
+RangeH.Marks.Clock.Colour.Steps.raw Quot.sound propext
+RangeH.Marks.Clock.Colour.labelSteps Quot.sound propext
+RangeH.Marks.Clock.Colour.Site.live
+RangeH.Marks.Clock.Colour.Match.edge
+RangeH.Marks.Clock.Colour.matchOfEdges Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Colour.matchExact Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Colour.Match.raw propext
+RangeH.Marks.Clock.Colour.Match.self
+RangeH.Marks.Clock.Colour.edgeCriterion Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Colour.returnPath Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Colour.intervalPath Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Colour.strictIntervalPath Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Colour.named propext
+RangeH.Marks.Clock.Colour.matchNamed Quot.sound propext
+RangeH.Marks.Clock.Colour.Step.refl
+RangeH.Marks.Clock.Colour.Ladder.fork Quot.sound propext
+RangeH.Marks.Clock.Colour.Ladder.endpoints Quot.sound propext
+RangeH.Marks.Clock.Colour.Ladder.afterOne propext
+RangeH.Marks.Clock.Colour.Ladder.distinct Quot.sound propext
+RangeH.Marks.Clock.Colour.Ladder.forward Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Colour.Ladder.Walk.length Quot.sound propext
+RangeH.Marks.Clock.Colour.Ladder.exactLength Classical.choice Quot.sound propext
