@@ -1,12 +1,12 @@
 # TLCA 3 · Research checkpoint
 
-14 December 2026 · [Current baseline](https://github.com/mhenglein/TLCA-3-range-property-h/tree/5c73bd68aa9406c9570040c1f1b842f4d2f98b2f) · [Research issue](https://github.com/mhenglein/TLCA-3-range-property-h/issues/1) · [Previous snapshot](https://github.com/mhenglein/TLCA-3-range-property-h/tree/8b4d91148fd1e9e99c8952dd1b6ad674a721a314)
+14 December 2026 · [Current baseline](https://github.com/mhenglein/TLCA-3-range-property-h/tree/368b82ed52213d9be610afb7716014278538b308) · [Research issue](https://github.com/mhenglein/TLCA-3-range-property-h/issues/1) · [Previous snapshot](https://github.com/mhenglein/TLCA-3-range-property-h/tree/5c1f5a328374800ae4816ad94b1e050ae75519dc)
 
-Main includes the verified work through `c664b698adeda0d9aa752e28f0197635ba7c36b5` and supersedes the earlier draft for those results. This snapshot uses research revision `73b2acf69c25fb51787c73b145bd4b890b5c970d` and selected working files. Cite main for established results. Changes below are provisional.
+Main includes the verified work through `b3eebbcddda258ce3cf1010c0600c6885405ea66` and supersedes the earlier draft for those results. This snapshot uses research revision `04a7a033292f785245c7fae2a0d1d2734cf65459` and selected working files. Cite main for established results. Changes below are provisional.
 
 ## Where to resume
 
-Use the recurrence example and the complete runs in extension/. Check the loss accounting for contextual contraction and the revised paper separately. The path criterion on main is necessary only. Mutual comparison versus equality remains open.
+Main contains the recurring loss example and the two-sided necessary condition. Check the single-step return and closed normal operator proof against the updated comparison inventory. Rebuild the revised manuscript and cross-check the theorem numbers against the proof revision. Mutual comparison versus equality remains open.
 
 ## Verification
 
@@ -22,11 +22,19 @@ Only file integrity was checked for the unfinished changes. Confirm the imports,
 
 - `checks/Comparison.lean`
 - `checks/comparison.txt`
-- `extension/Captured.lean`
-- `extension/CompleteRuns.lean`
-- `extension/Recurring.lean`
-- `extension/RunLoss.lean`
-- `extension/WeakSteps.lean`
+- `extension/BinderTest.lean`
+- `extension/Creation.lean`
+- `extension/HeadBlock.lean`
+- `extension/HeadChain.lean`
+- `extension/HeadFeed.lean`
+- `extension/HeadTest.lean`
+- `extension/NormalTest.lean`
+- `extension/PrefixTest.lean`
+- `extension/RedexTest.lean`
+- `extension/Selected.lean`
+- `extension/Single.lean`
+- `extension/TestStep.lean`
+- `extension/ZeroLoss.lean`
 - `output/orders.json`
 - `paper/FinitePatterns.pdf`
 - `paper/FinitePatterns.tex`

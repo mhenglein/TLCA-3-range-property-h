@@ -467,3 +467,155 @@ RangeH.Marks.Clock.Recurring.afterOne propext
 RangeH.Marks.Clock.Recurring.distinct Quot.sound propext
 RangeH.Marks.Clock.Recurring.both Quot.sound propext
 RangeH.Marks.Clock.Recurring.persistent Classical.choice Quot.sound propext
+RangeH.Marks.Clock.RedexTest.selectsStep propext
+RangeH.Marks.Clock.RedexTest.selectsSub propext
+RangeH.Marks.Clock.RedexTest.Order.refl
+RangeH.Marks.Clock.RedexTest.Even.preserved
+RangeH.Marks.Clock.RedexTest.Preserved.app Quot.sound propext
+RangeH.Marks.Clock.RedexTest.rawInk propext
+RangeH.Marks.Clock.RedexTest.Exact.red Quot.sound propext
+RangeH.Marks.Clock.RedexTest.Exact.refl propext
+RangeH.Marks.Clock.RedexTest.movesTrans propext
+RangeH.Marks.Clock.RedexTest.movesApp propext
+RangeH.Marks.Clock.RedexTest.movesAbs
+RangeH.Marks.Clock.RedexTest.Exact.trans propext
+RangeH.Marks.Clock.RedexTest.Exact.app propext
+RangeH.Marks.Clock.RedexTest.Exact.abs propext
+RangeH.Marks.Clock.RedexTest.agreeUp Classical.choice Quot.sound propext
+RangeH.Marks.Clock.RedexTest.agreeDown Classical.choice Quot.sound propext
+RangeH.Marks.Clock.RedexTest.agree Classical.choice Quot.sound propext
+RangeH.Marks.Clock.BinderTest.Even.redex Quot.sound propext
+RangeH.Marks.Clock.BinderTest.rawInk propext
+RangeH.Marks.Clock.BinderTest.asRedex propext
+RangeH.Marks.Clock.BinderTest.Exact.red Quot.sound propext
+RangeH.Marks.Clock.BinderTest.Exact.refl
+RangeH.Marks.Clock.BinderTest.Exact.trans propext
+RangeH.Marks.Clock.BinderTest.Exact.app propext
+RangeH.Marks.Clock.BinderTest.Exact.abs propext
+RangeH.Marks.Clock.BinderTest.Exact.transfer Quot.sound propext
+RangeH.Marks.Clock.BinderTest.agree Classical.choice Quot.sound propext
+RangeH.Marks.Clock.BinderTest.testRen Quot.sound propext
+RangeH.Marks.Clock.BinderTest.inkRen Quot.sound propext
+RangeH.Marks.Clock.BinderTest.cover propext
+RangeH.Marks.Clock.BinderTest.freeRoot propext
+RangeH.Marks.Clock.BinderTest.Clear.fill Quot.sound propext
+RangeH.Marks.Clock.BinderTest.Exact.beta Quot.sound propext
+RangeH.Marks.Clock.leadingPar propext
+RangeH.Marks.Clock.leadingSub propext
+RangeH.Marks.Clock.leadingLive propext
+RangeH.Marks.Clock.tallEven propext
+RangeH.Marks.Clock.leadingFixed propext
+RangeH.Marks.Clock.clearShort propext
+RangeH.Marks.Clock.Context.exact propext
+RangeH.Marks.Clock.Context.leading propext
+RangeH.Marks.Clock.Context.keepTall Quot.sound propext
+RangeH.Marks.Clock.Contraction.test Quot.sound propext
+RangeH.Marks.Clock.Contraction.short Quot.sound propext
+RangeH.Marks.Clock.shortAgreement Classical.choice Quot.sound propext
+RangeH.Marks.Clock.HeadTest.spineStep propext
+RangeH.Marks.Clock.HeadTest.faceStep propext
+RangeH.Marks.Clock.HeadTest.spineLive Quot.sound propext
+RangeH.Marks.Clock.HeadTest.faceLive Quot.sound propext
+RangeH.Marks.Clock.HeadTest.spineRen Quot.sound propext
+RangeH.Marks.Clock.HeadTest.faceRen Quot.sound propext
+RangeH.Marks.Clock.HeadTest.noFace Quot.sound propext
+RangeH.Marks.Clock.HeadTest.fresh Classical.choice Quot.sound propext
+RangeH.Marks.Clock.HeadTest.Retains.up Quot.sound propext
+RangeH.Marks.Clock.HeadTest.Retains.spine propext
+RangeH.Marks.Clock.HeadTest.Retains.faceSub Quot.sound propext
+RangeH.Marks.Clock.HeadTest.ownEven Classical.choice Quot.sound propext
+RangeH.Marks.Clock.HeadTest.clear Classical.choice Quot.sound propext
+RangeH.Marks.Clock.HeadTest.Same.abs Quot.sound propext
+RangeH.Marks.Clock.HeadTest.Same.app propext
+RangeH.Marks.Clock.HeadTest.Same.ctx Quot.sound propext
+RangeH.Marks.Clock.HeadTest.Same.clear Classical.choice Quot.sound propext
+RangeH.Marks.Clock.HeadTest.spineLength propext
+RangeH.Marks.Clock.HeadTest.length propext
+RangeH.Marks.Clock.HeadTest.result Classical.choice Quot.sound propext
+RangeH.Marks.Clock.HeadTest.hidden Quot.sound propext
+RangeH.Marks.Clock.HeadTest.same Quot.sound propext
+RangeH.Marks.Clock.HeadTest.exact Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Disagree.single Classical.choice Quot.sound propext
+RangeH.Marks.Clock.HeadChain.First.unique
+RangeH.Marks.Clock.HeadChain.First.step
+RangeH.Marks.Clock.HeadChain.First.subst
+RangeH.Marks.Clock.HeadChain.First.left Quot.sound propext
+RangeH.Marks.Clock.HeadChain.First.right Quot.sound propext
+RangeH.Marks.Clock.HeadChain.First.live Quot.sound propext
+RangeH.Marks.Clock.HeadChain.First.peel Quot.sound propext
+RangeH.Marks.Clock.HeadChain.Runs.bound Quot.sound propext
+RangeH.Marks.Clock.HeadChain.Runs.step Quot.sound propext
+RangeH.Marks.Clock.HeadChain.Runs.subst Quot.sound propext
+RangeH.Marks.Clock.HeadChain.Runs.live Quot.sound propext
+RangeH.Marks.Clock.HeadChain.last Classical.choice Quot.sound propext
+RangeH.Marks.Clock.HeadChain.firstSpec propext
+RangeH.Marks.Clock.HeadChain.checkSpec propext
+RangeH.Marks.Clock.HeadChain.testEven Quot.sound propext
+RangeH.Marks.Clock.HeadChain.Block.ren
+RangeH.Marks.Clock.HeadChain.Block.sub
+RangeH.Marks.Clock.HeadChain.First.free
+RangeH.Marks.Clock.HeadChain.Like.refl
+RangeH.Marks.Clock.HeadChain.Like.flip
+RangeH.Marks.Clock.HeadChain.Like.ren
+RangeH.Marks.Clock.HeadChain.Like.fill
+RangeH.Marks.Clock.HeadChain.Like.plug
+RangeH.Marks.Clock.HeadChain.First.match
+RangeH.Marks.Clock.HeadChain.Runs.match
+RangeH.Marks.Clock.HeadChain.selected Quot.sound propext
+RangeH.Marks.Clock.HeadChain.Like.ctx
+RangeH.Marks.Clock.HeadChain.likeExact Quot.sound propext
+RangeH.Marks.Clock.Loss.zero Quot.sound propext
+RangeH.Marks.Clock.zeroLoss Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Context.pair
+RangeH.Marks.Clock.Persistent.live Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Disagree.one Classical.choice Quot.sound propext
+RangeH.Marks.Clock.RedexTest.cover propext
+RangeH.Marks.Clock.RedexTest.selectsRen Quot.sound propext
+RangeH.Marks.Clock.RedexTest.inkRen Quot.sound propext
+RangeH.Marks.Clock.RedexTest.plugFixed Quot.sound propext
+RangeH.Marks.Clock.RedexTest.exactFire propext
+RangeH.Marks.Clock.HeadChain.Arg.fill Quot.sound propext
+RangeH.Marks.Clock.HeadChain.Feed.first
+RangeH.Marks.Clock.HeadChain.Feed.blocks
+RangeH.Marks.Clock.HeadChain.Feed.fill Quot.sound propext
+RangeH.Marks.Clock.HeadChain.Feed.exact Classical.choice Quot.sound propext
+RangeH.Marks.Clock.feedAgreement Classical.choice Quot.sound propext
+RangeH.Marks.Clock.deltaAgreement Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Contraction.noCreation Quot.sound propext
+RangeH.Marks.Clock.Serial.noCreation Quot.sound propext
+RangeH.Marks.Clock.Disagree.creates Classical.choice Quot.sound propext
+RangeH.Marks.Clock.intervalCreates Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Persistent.openResult Quot.sound propext
+RangeH.Marks.Clock.selectorBound Quot.sound propext
+RangeH.Marks.Clock.Disagree.noSelector Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Disagree.singleNecessary Classical.choice Quot.sound propext
+RangeH.Marks.Clock.intervalSingle Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Disagree.across Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Disagree.noStepSync Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Once.abs Quot.sound propext
+RangeH.Marks.Clock.Once.left propext
+RangeH.Marks.Clock.Once.right Quot.sound propext
+RangeH.Marks.Clock.Context.par
+RangeH.Marks.Clock.Context.clearOrOnce Quot.sound propext
+RangeH.Marks.Clock.Disagree.clear Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Disagree.swapLeft Quot.sound propext
+RangeH.Marks.Clock.Disagree.swapRight Quot.sound propext
+RangeH.Marks.Clock.Disagree.replaceStep Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Disagree.argOpen Classical.choice Quot.sound propext
+RangeH.Marks.Clock.NormalTest.hnf
+RangeH.Marks.Clock.NormalTest.fixed
+RangeH.Marks.Clock.NormalTest.full
+RangeH.Marks.Clock.NormalTest.pruned Quot.sound propext
+RangeH.Marks.Clock.NormalTest.closePruning Quot.sound propext
+RangeH.Marks.Clock.NormalTest.clear Quot.sound propext
+RangeH.Marks.Clock.NormalTest.Near.below
+RangeH.Marks.Clock.NormalTest.Near.step Classical.choice Quot.sound propext
+RangeH.Marks.Clock.NormalTest.Near.subst Quot.sound propext
+RangeH.Marks.Clock.NormalTest.testSpec Classical.choice Quot.sound propext
+RangeH.Marks.Clock.NormalTest.selected Classical.choice Quot.sound propext
+RangeH.Marks.Clock.NormalTest.settled Classical.choice Quot.sound propext
+RangeH.Marks.Clock.NormalTest.preserved Classical.choice Quot.sound propext
+RangeH.Marks.Clock.NormalTest.resultLength Quot.sound propext
+RangeH.Marks.Clock.NormalTest.exact Classical.choice Quot.sound propext
+RangeH.Marks.Clock.normalAgreement Classical.choice Quot.sound propext
+RangeH.Marks.Clock.normalInterval Classical.choice Quot.sound propext

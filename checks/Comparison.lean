@@ -15,6 +15,7 @@ import extension.TwoProbes
 import extension.OneTurn
 import extension.RedexLadder
 import extension.Recurring
+import extension.NormalTest
 
 open RangeH RangeH.Tm RangeH.Frontier RangeH.Marks
 
@@ -413,6 +414,51 @@ example :
   ⟨closed,selected.1,selected.2.1,selected.2.2,comparison,distinct,afterOne,both⟩
 
 end RunLoss
+
+section OneArm
+open RangeH.Marks.Clock
+
+example {t u} (r : BetaStar t u) :
+    (∀ k, Loss t u k → k ≤ 0) ↔ Shape true t u := by
+  have p := red_iff_beta.mpr r
+  exact ⟨fun h => (zeroLoss p).mp ⟨p,h⟩,fun h => ((zeroLoss p).mpr h).2⟩
+
+example {x y u v ps qs} (l : Shape false x y) (p : Serial x ps u)
+    (q : Serial y qs v) (r : Shape false v u)
+    (h : ¬ ((∃ i, Shape true (passes i x) (passes i y)) ∧
+      (∃ j, Shape true (passes j v) (passes j u)))) :
+    (∃ g ∈ ps, Creates g) ∧ (∃ g ∈ qs, Creates g) :=
+  Disagree.creates ⟨l,p.red,q.red,r,h⟩ p q
+
+example {x y u v} {p : Contraction} (l : Shape false x y)
+    (i : BetaStar x u) (j : BetaStar y v) (r : Shape false v u)
+    (e : (x = p.start ∧ u = p.finish) ∨ (y = p.start ∧ v = p.finish))
+    (h : ¬ H x y) :
+    ∃ a, p.arg = Tm.lam a ∧ ∀ k m, HeadTest.face k k m p.body = true →
+      HeadTest.face k k m a = true :=
+  Disagree.single ⟨l,red_iff_beta.mpr i,red_iff_beta.mpr j,r,fun w => h w.1.eqH⟩ e
+
+example {x y u v a} {C : Context}
+    (l : Shape false x y) (i : BetaStar x u) (j : BetaStar y v) (r : Shape false v u)
+    (e : (x = C.atTerm (ap delta a) ∧ u = C.atTerm (ap a a)) ∨
+      (y = C.atTerm (ap delta a) ∧ v = C.atTerm (ap a a))) :
+    (∃ s, Shape true (passes s x) (passes s y)) ∧
+    (∃ t, Shape true (passes t v) (passes t u)) :=
+  deltaAgreement l (red_iff_beta.mpr i) (red_iff_beta.mpr j) r e
+
+example {x y u v a b} {C : Context}
+    (l : Shape false x y) (i : BetaStar x u) (j : BetaStar y v) (r : Shape false v u)
+    (e : (x = C.atTerm (ap (lam b) a) ∧ u = C.atTerm (inst b a)) ∨
+      (y = C.atTerm (ap (lam b) a) ∧ v = C.atTerm (inst b a)))
+    (h : HeadChain.Feed b ∨ (OneRedex.Normal (lam b) ∧ Closed (lam b))) :
+    Sync x y ∧ Sync v u := by
+  have p := red_iff_beta.mpr i
+  have q := red_iff_beta.mpr j
+  rcases h with h|⟨d,c⟩
+  · exact feedAgreement (p := ⟨C,b,a⟩) h l p q r e
+  exact normalAgreement (p := ⟨C,b,a⟩) d c l p q r e
+
+end OneArm
 
 #print axioms RangeH.Marks.reflectH
 #print axioms RangeH.Marks.imageH
@@ -883,3 +929,155 @@ end RunLoss
 #print axioms RangeH.Marks.Clock.Recurring.distinct
 #print axioms RangeH.Marks.Clock.Recurring.both
 #print axioms RangeH.Marks.Clock.Recurring.persistent
+#print axioms RangeH.Marks.Clock.RedexTest.selectsStep
+#print axioms RangeH.Marks.Clock.RedexTest.selectsSub
+#print axioms RangeH.Marks.Clock.RedexTest.Order.refl
+#print axioms RangeH.Marks.Clock.RedexTest.Even.preserved
+#print axioms RangeH.Marks.Clock.RedexTest.Preserved.app
+#print axioms RangeH.Marks.Clock.RedexTest.rawInk
+#print axioms RangeH.Marks.Clock.RedexTest.Exact.red
+#print axioms RangeH.Marks.Clock.RedexTest.Exact.refl
+#print axioms RangeH.Marks.Clock.RedexTest.movesTrans
+#print axioms RangeH.Marks.Clock.RedexTest.movesApp
+#print axioms RangeH.Marks.Clock.RedexTest.movesAbs
+#print axioms RangeH.Marks.Clock.RedexTest.Exact.trans
+#print axioms RangeH.Marks.Clock.RedexTest.Exact.app
+#print axioms RangeH.Marks.Clock.RedexTest.Exact.abs
+#print axioms RangeH.Marks.Clock.RedexTest.agreeUp
+#print axioms RangeH.Marks.Clock.RedexTest.agreeDown
+#print axioms RangeH.Marks.Clock.RedexTest.agree
+#print axioms RangeH.Marks.Clock.BinderTest.Even.redex
+#print axioms RangeH.Marks.Clock.BinderTest.rawInk
+#print axioms RangeH.Marks.Clock.BinderTest.asRedex
+#print axioms RangeH.Marks.Clock.BinderTest.Exact.red
+#print axioms RangeH.Marks.Clock.BinderTest.Exact.refl
+#print axioms RangeH.Marks.Clock.BinderTest.Exact.trans
+#print axioms RangeH.Marks.Clock.BinderTest.Exact.app
+#print axioms RangeH.Marks.Clock.BinderTest.Exact.abs
+#print axioms RangeH.Marks.Clock.BinderTest.Exact.transfer
+#print axioms RangeH.Marks.Clock.BinderTest.agree
+#print axioms RangeH.Marks.Clock.BinderTest.testRen
+#print axioms RangeH.Marks.Clock.BinderTest.inkRen
+#print axioms RangeH.Marks.Clock.BinderTest.cover
+#print axioms RangeH.Marks.Clock.BinderTest.freeRoot
+#print axioms RangeH.Marks.Clock.BinderTest.Clear.fill
+#print axioms RangeH.Marks.Clock.BinderTest.Exact.beta
+#print axioms RangeH.Marks.Clock.leadingPar
+#print axioms RangeH.Marks.Clock.leadingSub
+#print axioms RangeH.Marks.Clock.leadingLive
+#print axioms RangeH.Marks.Clock.tallEven
+#print axioms RangeH.Marks.Clock.leadingFixed
+#print axioms RangeH.Marks.Clock.clearShort
+#print axioms RangeH.Marks.Clock.Context.exact
+#print axioms RangeH.Marks.Clock.Context.leading
+#print axioms RangeH.Marks.Clock.Context.keepTall
+#print axioms RangeH.Marks.Clock.Contraction.test
+#print axioms RangeH.Marks.Clock.Contraction.short
+#print axioms RangeH.Marks.Clock.shortAgreement
+#print axioms RangeH.Marks.Clock.HeadTest.spineStep
+#print axioms RangeH.Marks.Clock.HeadTest.faceStep
+#print axioms RangeH.Marks.Clock.HeadTest.spineLive
+#print axioms RangeH.Marks.Clock.HeadTest.faceLive
+#print axioms RangeH.Marks.Clock.HeadTest.spineRen
+#print axioms RangeH.Marks.Clock.HeadTest.faceRen
+#print axioms RangeH.Marks.Clock.HeadTest.noFace
+#print axioms RangeH.Marks.Clock.HeadTest.fresh
+#print axioms RangeH.Marks.Clock.HeadTest.Retains.up
+#print axioms RangeH.Marks.Clock.HeadTest.Retains.spine
+#print axioms RangeH.Marks.Clock.HeadTest.Retains.faceSub
+#print axioms RangeH.Marks.Clock.HeadTest.ownEven
+#print axioms RangeH.Marks.Clock.HeadTest.clear
+#print axioms RangeH.Marks.Clock.HeadTest.Same.abs
+#print axioms RangeH.Marks.Clock.HeadTest.Same.app
+#print axioms RangeH.Marks.Clock.HeadTest.Same.ctx
+#print axioms RangeH.Marks.Clock.HeadTest.Same.clear
+#print axioms RangeH.Marks.Clock.HeadTest.spineLength
+#print axioms RangeH.Marks.Clock.HeadTest.length
+#print axioms RangeH.Marks.Clock.HeadTest.result
+#print axioms RangeH.Marks.Clock.HeadTest.hidden
+#print axioms RangeH.Marks.Clock.HeadTest.same
+#print axioms RangeH.Marks.Clock.HeadTest.exact
+#print axioms RangeH.Marks.Clock.Disagree.single
+#print axioms RangeH.Marks.Clock.HeadChain.First.unique
+#print axioms RangeH.Marks.Clock.HeadChain.First.step
+#print axioms RangeH.Marks.Clock.HeadChain.First.subst
+#print axioms RangeH.Marks.Clock.HeadChain.First.left
+#print axioms RangeH.Marks.Clock.HeadChain.First.right
+#print axioms RangeH.Marks.Clock.HeadChain.First.live
+#print axioms RangeH.Marks.Clock.HeadChain.First.peel
+#print axioms RangeH.Marks.Clock.HeadChain.Runs.bound
+#print axioms RangeH.Marks.Clock.HeadChain.Runs.step
+#print axioms RangeH.Marks.Clock.HeadChain.Runs.subst
+#print axioms RangeH.Marks.Clock.HeadChain.Runs.live
+#print axioms RangeH.Marks.Clock.HeadChain.last
+#print axioms RangeH.Marks.Clock.HeadChain.firstSpec
+#print axioms RangeH.Marks.Clock.HeadChain.checkSpec
+#print axioms RangeH.Marks.Clock.HeadChain.testEven
+#print axioms RangeH.Marks.Clock.HeadChain.Block.ren
+#print axioms RangeH.Marks.Clock.HeadChain.Block.sub
+#print axioms RangeH.Marks.Clock.HeadChain.First.free
+#print axioms RangeH.Marks.Clock.HeadChain.Like.refl
+#print axioms RangeH.Marks.Clock.HeadChain.Like.flip
+#print axioms RangeH.Marks.Clock.HeadChain.Like.ren
+#print axioms RangeH.Marks.Clock.HeadChain.Like.fill
+#print axioms RangeH.Marks.Clock.HeadChain.Like.plug
+#print axioms RangeH.Marks.Clock.HeadChain.First.match
+#print axioms RangeH.Marks.Clock.HeadChain.Runs.match
+#print axioms RangeH.Marks.Clock.HeadChain.selected
+#print axioms RangeH.Marks.Clock.HeadChain.Like.ctx
+#print axioms RangeH.Marks.Clock.HeadChain.likeExact
+#print axioms RangeH.Marks.Clock.Loss.zero
+#print axioms RangeH.Marks.Clock.zeroLoss
+#print axioms RangeH.Marks.Clock.Context.pair
+#print axioms RangeH.Marks.Clock.Persistent.live
+#print axioms RangeH.Marks.Clock.Disagree.one
+#print axioms RangeH.Marks.Clock.RedexTest.cover
+#print axioms RangeH.Marks.Clock.RedexTest.selectsRen
+#print axioms RangeH.Marks.Clock.RedexTest.inkRen
+#print axioms RangeH.Marks.Clock.RedexTest.plugFixed
+#print axioms RangeH.Marks.Clock.RedexTest.exactFire
+#print axioms RangeH.Marks.Clock.HeadChain.Arg.fill
+#print axioms RangeH.Marks.Clock.HeadChain.Feed.first
+#print axioms RangeH.Marks.Clock.HeadChain.Feed.blocks
+#print axioms RangeH.Marks.Clock.HeadChain.Feed.fill
+#print axioms RangeH.Marks.Clock.HeadChain.Feed.exact
+#print axioms RangeH.Marks.Clock.feedAgreement
+#print axioms RangeH.Marks.Clock.deltaAgreement
+#print axioms RangeH.Marks.Clock.Contraction.noCreation
+#print axioms RangeH.Marks.Clock.Serial.noCreation
+#print axioms RangeH.Marks.Clock.Disagree.creates
+#print axioms RangeH.Marks.Clock.intervalCreates
+#print axioms RangeH.Marks.Clock.Persistent.openResult
+#print axioms RangeH.Marks.Clock.selectorBound
+#print axioms RangeH.Marks.Clock.Disagree.noSelector
+#print axioms RangeH.Marks.Clock.Disagree.singleNecessary
+#print axioms RangeH.Marks.Clock.intervalSingle
+#print axioms RangeH.Marks.Clock.Disagree.across
+#print axioms RangeH.Marks.Clock.Disagree.noStepSync
+#print axioms RangeH.Marks.Clock.Once.abs
+#print axioms RangeH.Marks.Clock.Once.left
+#print axioms RangeH.Marks.Clock.Once.right
+#print axioms RangeH.Marks.Clock.Context.par
+#print axioms RangeH.Marks.Clock.Context.clearOrOnce
+#print axioms RangeH.Marks.Clock.Disagree.clear
+#print axioms RangeH.Marks.Clock.Disagree.swapLeft
+#print axioms RangeH.Marks.Clock.Disagree.swapRight
+#print axioms RangeH.Marks.Clock.Disagree.replaceStep
+#print axioms RangeH.Marks.Clock.Disagree.argOpen
+#print axioms RangeH.Marks.Clock.NormalTest.hnf
+#print axioms RangeH.Marks.Clock.NormalTest.fixed
+#print axioms RangeH.Marks.Clock.NormalTest.full
+#print axioms RangeH.Marks.Clock.NormalTest.pruned
+#print axioms RangeH.Marks.Clock.NormalTest.closePruning
+#print axioms RangeH.Marks.Clock.NormalTest.clear
+#print axioms RangeH.Marks.Clock.NormalTest.Near.below
+#print axioms RangeH.Marks.Clock.NormalTest.Near.step
+#print axioms RangeH.Marks.Clock.NormalTest.Near.subst
+#print axioms RangeH.Marks.Clock.NormalTest.testSpec
+#print axioms RangeH.Marks.Clock.NormalTest.selected
+#print axioms RangeH.Marks.Clock.NormalTest.settled
+#print axioms RangeH.Marks.Clock.NormalTest.preserved
+#print axioms RangeH.Marks.Clock.NormalTest.resultLength
+#print axioms RangeH.Marks.Clock.NormalTest.exact
+#print axioms RangeH.Marks.Clock.normalAgreement
+#print axioms RangeH.Marks.Clock.normalInterval
