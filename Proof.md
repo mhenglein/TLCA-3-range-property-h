@@ -122,6 +122,16 @@ For each T there is a least pruning K(T) agreeing with T at a common stage. To s
 
 There is also a numerical consequence. Let h(T) count the most steps in a chain of prunings ending at T, where adjacent terms never agree at a common stage. It is bounded by live size and increases weakly under β-reduction by the fixed-choice result. A certificate A →* X ⊑₀ Y ←* B gives some c with Y →* Dᶜ B. Develop the two reductions and the structural comparison n times. Then h(Dⁿ A) ≤ h(Dⁿ⁺ᶜ B), strictly if A ≠ℋ B since one can append the structural step. Thus for a strict mutual pair [some fixed c > 0 gives a gain of at least two](extension/SupportHeight.lean) between every stage n and every reduct of stage n+c. The definition of h gives no decision procedure.
 
+### Tracking the two reductions through head evaluation
+
+In F X expose the leading abstraction of F by weak head reduction and contract the application to X. This counts as **one root event**, regardless of how much happened inside F. Thus (I I) I takes one event to reach I, and I (I I) takes two. A run counts successive root events. To reach a new starting point one may take root events or move to immediate subterms, including under lambdas.
+
+[Theorem 6.24](paper/FinitePatterns.pdf#page=25) and [`strictWitness`](extension/ClockDescent.lean) give a necessary condition for a counterexample. Choose reducts X ⊑₀ Y witnessing one comparison. From these **fixed** terms one must be able to reach pairs A ⊑₀ B with B ≼ A and A ≠ℋ B, both solvable and both admitting arbitrarily long finite runs as the pair varies. If runs from solvable points inside X have a uniform bound, X and Y even agree at a common stage.
+
+In a reverse certificate Y →* V ⊑₀ U ←* X, each reduction can delete different events. [Projection](extension/EventProjection.lean) shows that all deleted events have bounded rank. A rank has two coordinates, and each abstraction chooses which to increment. Initially give corresponding live nodes of X and Y the same labels. After the reductions compare the surviving labels in V and U. If the first coordinate never decreases and the second never increases from V to U, with the same coordinate choices at matched binders, [Theorem 6.26](paper/FinitePatterns.pdf#page=26) proves agreement at a common stage. This is a sufficient condition. [The counting proof](extension/EventAlignment.lean) also tolerates bounded discrepancies when run lengths are bounded. Neither extra assumption has been established in general.
+
+An example separates this obstruction from growth of the unfinished part. Let G = λs z.h (s s (h z)), B = λz.h (G G (h z)) and T = λh.B h. In every reduct after n complete developments the largest unfinished part has at least 2n+2 live nodes. Still, [every term mutually comparable with T equals it in ℋ](extension/OneTurn.lean). Before binding h, each abstraction body is another lambda or has a head variable free in the whole term. The property persists under reduction and taking subterms, so a run takes at most one event. Binding h preserves the conclusion.
+
 ### Certificates and parallel steps
 
 These rules apply under binders. The two inequalities can have different certificates. Confluence joins the two reductions from the middle term. [`sandwich`](extension/Comparison.lean) then copies those extensions to the outer terms. This gives

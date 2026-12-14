@@ -1629,6 +1629,199 @@ $\lambda x y.Z$ supplies any prescribed closed $Z$. The fixed
 projections recover $FX,FY$ modulo $\HH$. Apply \cref{thm:sizeTest}.
 \end{proof}
 
+\subsection{Contractions at the root}\label{sec:events}
+
+We give a different restriction on a counterexample. It concerns
+the length of a computation at a single position, even when
+the sizes in \cref{thm:passes} grow without bound.
+
+A \emph{root event} in $F X$ runs the operator $F$ by weak head
+reduction until it exposes an abstraction, then contracts the outer
+application once. Stop if no abstraction appears. Thus the rules are
+\[
+ (\lambda z.B)X\leadsto B[z:=X],\qquad
+ \frac{F\leadsto G\qquad G X\leadsto U}{F X\leadsto U}.
+\]
+Count one event for the whole second rule. For example $(I I)I$
+takes one event to reach $I$, while $I(I I)$ takes two. Say that
+$U$ is \emph{reachable inside} $T$ if we can get from $T$ to $U$
+by taking root events or moving to immediate subterms, in any order.
+A run consists only of successive root events.
+
+\begin{theorem}\label{thm:events}
+Suppose $X\sqsubseteq_0 Y$ and $Y\preceq X$.
+If the runs from solvable terms reachable inside $X$ have a uniform
+finite bound, then $X\asymp Y$, hence $X\eqh Y$. More precisely, if
+$X\neqh Y$, for every $k$ there are solvable $A,B$ reachable inside
+$X,Y$ respectively with
+\[
+       A\sqsubseteq_0 B,\quad B\preceq A,\quad A\neqh B
+\]
+and runs of length greater than $k$ on both sides.
+\end{theorem}
+
+We first describe how to keep track of events. We adapt Peng's
+labelling and projection method \cite[\S3 and Appendix~A]{peng}.
+Give each node a pair of natural numbers. Write $\vee$ for
+coordinatewise maximum and $T\uparrow p$ for replacing the label
+$q$ at the root by $p\vee q$. Give each abstraction a choice of
+coordinate, kept when copying. At an application labelled $p$
+contracting an abstraction labelled $r$, let $s$ be $r$ with its
+chosen coordinate increased by one. Use the rule
+\[
+   (\lambda^{r} z.B)\mathbin{@_p} X
+       \longrightarrow \bigl(B[z:=X\uparrow s]\bigr)\uparrow(p\vee s).
+\]
+Substitution at an occurrence of $z$ labelled $q$ raises the
+substituted term by $q$. We call $r$ the rank and $r_1+r_2$ its
+height. Use the rank of the final contraction for a root event.
+
+\begin{lemma}\label{lem:event}
+\begin{enumerate}
+\item There is no infinite path of root events of bounded height
+and moves to immediate subterms.
+\item Suppose $T\red U$ uses only contractions of height below $N$.
+If $T$ is solvable, the complete run from $U$ has the rank list of
+the complete run from $T$ with some entries of height below $N$
+deleted. At corresponding retained events the reductions between
+the states just before them can be taken separately on the
+operator and argument, still below $N$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For the first part, replace each label by the sum of its coordinates.
+This dominates the ordinary single-coordinate labelling along the
+same path, since taking the sum after a join dominates taking the
+maximum of the sums. Each head step used to expose an operator
+has height at most that of the final contraction. Indeed a root
+contraction raises the new root above the rank of the binder
+and never decreases the old root label. Apply this observation
+recursively to the second event rule. Peng's bounded-rank lemma
+\cite[Lemma~3.1]{peng} now gives termination. The formalization
+also proves this termination argument directly for pairs.
+
+For the second part, a solvable term has a finite complete run by
+head evaluation. Consider first a parallel step. If it contracts
+the root, the first event disappears. Its result reduces in parallel
+to the target by substitution. Otherwise the parallel step acts on
+the operator and argument separately. In this latter case the outer
+contraction survives with its rank unchanged, and its result reduces
+in parallel to the other result. To see this, use the same two
+alternatives recursively while exposing the operator. This uses commutation of substitution
+with root raising and the composition law for substitution. At the end
+of a run an abstraction stays an abstraction, and an application whose
+operator reaches a variable head still has that property. Iteration
+gives the assertion for a finite reduction.
+\end{proof}
+
+Fix a certificate
+\[
+        X\sqsubseteq_0 Y,\qquad X\red U,\qquad Y\red V,\qquad V\sqsubseteq_0 U .
+\]
+Start with identical labels and coordinate choices at corresponding
+live positions of $X,Y$. At corresponding live positions of $V,U$
+require equal coordinate choices on abstractions and, for their
+node labels $p,q$ respectively, require
+\begin{equation}\label{eq:skew}
+               p_1\le q_1+d,\qquad q_2\le p_2+d.
+\end{equation}
+These conditions concern every matched constructor, with no
+condition in erased subtrees. Some finite $d$ always works if
+we choose the first coordinate throughout and start at zero.
+Choose $N$ strictly larger than every contracted height in the two
+reductions.
+
+\begin{proof}[Proof of \cref{thm:events}]
+Track either failure of $\asymp$ or failure of $\eqh$. Both terms
+must be solvable, by the reverse comparison. At a solvable structural
+comparison head evaluation never demands an erased position.
+The two complete runs from $X,Y$ therefore have the same list of
+ranks, of length $m$ say. Likewise the two runs from $V,U$ match
+position by position with \eqref{eq:skew} on their ranks. Indeed
+the inequalities are preserved under joins and under increasing
+the same coordinate.
+
+By \cref{lem:event} the latter lists are two subsequences of the
+former, each omitting only entries of height below $N$. The
+subsequences may have retained different positions. For each
+coordinate $i$ choose $N\le t_i\le N+md$ so no original entry has
+coordinate $i$ in $[t_i,t_i+d)$. For $d>0$ one of the $m+1$ disjoint
+intervals starting at $N+jd$ must be empty. For $d=0$ take $t_i=N$.
+
+Mark every entry whose first coordinate is at least $t_1$.
+No such mark was deleted on either side. By the gap and
+\eqref{eq:skew} a mark in the list from $V$ forces a mark in the
+same position in the list from $U$. Their counts are equal, so
+the marks match exactly. Repeat for the second coordinate in
+the opposite direction. Cut just before the first mark of either
+kind, or at the end if there are none. In the original runs the
+cuts agree, and in the projected runs the cuts agree too.
+
+Take these prefixes. Each step in the original prefixes has
+height below $2(N+md)+1$. The chosen failure persists by
+$\beta$-conversion for $\eqh$, or by the paired-step argument
+of \cref{lem:plan} for $\asymp$. The new reductions to the two
+projected cuts now preserve the outer constructor. This follows
+from the retained event in \cref{lem:event}, or from the end of
+the run if no marks remain. Thus we can descend to corresponding
+immediate subterms where the failure persists, keeping the same
+$N,d$. Indeed agreement on all the children gives agreement of
+the parents, for $\asymp$ by performing paired steps in each child.
+
+If $m$ were bounded by $k$ throughout this descent we would have
+an infinite path as in \cref{lem:event}, with height below
+$2(N+kd)+1$. Thus the descent reaches a pair with $m>k$, proving
+both assertions.
+\end{proof}
+
+\begin{theorem}\label{thm:skew}
+Suppose $X\sqsubseteq_0 Y$. If the reverse comparison
+$Y\preceq X$ admits a labelled certificate as above satisfying
+\eqref{eq:skew} with $d=0$, then $X\asymp Y$.
+\end{theorem}
+\begin{proof}
+All heights before the cut are below $2N+1$ for every run
+length. An infinite descent would violate \cref{lem:event}.
+\end{proof}
+
+\begin{example}\label{ex:growing}
+Consider terms in which each abstraction body is another abstraction
+or has a variable head free in the whole term. This condition
+survives reduction. Substitution cannot change a free head,
+and inserted terms retain their own free heads by avoidance of
+capture. It also survives descent to subterms. A root event must
+therefore return an abstraction or a variable-headed term, so
+all runs have length at most one. If such a term compares both
+ways with another, take reducts witnessing the first comparison
+and apply \cref{thm:events}. The two terms are equal in $\HH$.
+This conclusion survives closing free variables by abstraction. Indeed a term
+mutually comparable with an abstraction is either unsolvable
+when the abstraction is, or reduces to an abstraction. In the
+latter case the comparison descends to the bodies.
+
+For a closed example let
+\[
+  G=\lambda s z.h(s\,s\,(h z)),\quad
+  B=\lambda z.h(G\,G\,(h z)),\quad T=\lambda h.B h .
+\]
+Here $G\,G\red B$. Apply the preceding argument before binding $h$.
+Using powers for iteration, we have
+\[
+ D^i T=\lambda h.h^i(B(h^i h)),\qquad
+ D^i T\red W\ \Longrightarrow\ p(W)\ge 2i+2 .
+\]
+For the bound, consider a reduct of $G\,G\,(h^i h)$. Until the
+outer application contracts its operator cannot have a variable
+head since it has a common reduct with $B$. The argument alone
+has $2i+1$ live nodes. After contraction the result is a reduct
+of $h(G\,G\,(h^{i+1}h))$.
+To see this, any reduction of $G\,G$ to a lambda starts with the
+root step to $B$, since $G$ is normal. Copy the remaining steps
+after substitution. Continue in the smaller subterm under $h$.
+Thus even permanent linear growth of the unfinished part does
+not suffice to produce a counterexample.
+\end{example}
+
 The question remains open. Can the single deletion in
 \cref{thm:one} preserve mutual comparison while changing the
 $\HH$-class? An apparent precedent is Selinger's
@@ -1731,7 +1924,7 @@ The declarations \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob
 
 \paragraph{Mutual comparison.}
 The remaining proof links refer to files in the local checkout at revision
-\file{952608abdec05a240b637366bea5e1414fbb13be}.
+\file{3d2996fe28eff88486c60573e1400863cc37be6a}.
 
 In
 \href{../extension/Comparison.lean}{\file{Comparison.lean}},
@@ -1806,9 +1999,25 @@ in particular \file{codeNormal}, \file{driverNormal},
 The two-pruning restriction is \file{twoCriterion}.
 For \cref{thm:probes} see
 \href{../extension/TwoProbes.lean}{\file{reindexExact} and \file{probeCriterion}}.
+The labels and termination proof are in
+\href{../extension/Rank.lean}{\file{Rank.lean}} and
+\href{../extension/RankPath.lean}{\file{safeAll}}.
+For \cref{lem:event} see
+\href{../extension/RootEvent.lean}{\file{Pop.bounds}, \file{Pop.path}} and
+\href{../extension/EventProjection.lean}{\file{Flow.project}}.
+The comparison of runs and their cuts uses
+\href{../extension/EventOrder.lean}{\file{Link.run}} and
+\href{../extension/EventAlignment.lean}{\file{aligned}, \file{Flow.cut}}.
+For \cref{thm:events,thm:skew} see
+\href{../extension/ClockDescent.lean}{\file{boundedTurns},
+\file{strictTurns}, \file{compatible}}.
+The example in \cref{ex:growing} is
+\href{../extension/OneTurn.lean}{\file{Growing.separates} and
+\file{Growing.permanent}}.
+
 The iteration in \cref{ex:binary} and the discussion of Selinger are
-informal. See \href{../checks/Comparison.lean}{\file{checks/Comparison.lean}}
-for expanded statements.
+informal. The \href{../checks/Comparison.lean}{expanded statement checks}
+use the original equality and comparison relations.
 
 \subsection{Reproduction}
 
@@ -1816,7 +2025,7 @@ Use Lean~4.33.1 with no external packages. From the repository root run
 \begin{center}
 \file{python3 scripts/verify\_orders.py}
 \end{center}
-This checks 392 exact axiom sets and runs ordinary and fresh kernel
+This checks 456 exact axiom sets and runs ordinary and fresh kernel
 replay on one import-free proof. The main results use
 \file{propext}, \file{Classical.choice} and \file{Quot.sound}.
 The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/output/orders.json}{earlier record}
