@@ -1,6 +1,8 @@
 import extension.FixedInputs
 import extension.Obstruction
 import extension.Preorders
+import extension.Antichain
+import extension.BinaryTree
 
 open RangeH RangeH.Tm RangeH.Frontier RangeH.Marks
 
@@ -58,6 +60,29 @@ example {α : Type} (all : List α) (full : ∀ a, a ∈ all) (r : α → α →
     ((∀ u v, Below u v → Below v u → H u v) → ∀ a b, r a b → r b a → a = b) :=
   uniqueLeastSpectrum all full refl trans z least only
 
+-- The same equivalence holds at each fixed size from three on.
+example (n) (hn : 3 ≤ n) : (∀ a b, Below a b → Below b a → H a b) ↔
+    ∀ f, ExactRange f n → ∀ x y, Closed x → Closed y →
+      Below (ap f x) (ap f y) → Below (ap f y) (ap f x) → H (ap f x) (ap f y) :=
+  sizeCriterion n hn
+
+example {x y z} (p : Approx x y) (q : Approx y z)
+    (r : BetaStar x z ∨ BetaStar z x) : H x y := by
+  simp only [← red_iff_beta] at r
+  exact intervalOfRed p q r
+
+example {a b} (l : Below a b) (r : Below b a) (ne : ¬ H a b) :
+    ∀ u, Red a u → ∀ n, ∃ f : Fin n → Tm, (∀ i, Red u (f i)) ∧
+      (∀ i j, i < j → Approx (f j) (f i)) ∧ (∀ i j, Red (f i) (f j) → i = j) :=
+  fun _ p => betaAntichains l r ne p
+
+example {a b} (l : Below a b) (r : Below b a) (ne : ¬ H a b) :
+    ∀ n u, Red a u → ∃ x, Red u x ∧ ∀ y, Red x y → n < pendingSize y :=
+  fun n _ h => pendingUnbounded l r ne n h
+
+example {b} (l : Below binaryTree b) (r : Below b binaryTree) : H binaryTree b :=
+  treeCriterion l r
+
 #print axioms RangeH.Marks.reflectH
 #print axioms RangeH.Marks.imageH
 #print axioms RangeH.Marks.Family.exact
@@ -79,3 +104,17 @@ example {α : Type} (all : List α) (full : ∀ a, a ∈ all) (r : α → α →
 #print axioms RangeH.Marks.partialNormalCriterion
 #print axioms RangeH.Marks.preorderTags
 #print axioms RangeH.Marks.uniqueLeastSpectrum
+#print axioms RangeH.Marks.unabsH
+#print axioms RangeH.Marks.sizeCriterion
+#print axioms RangeH.Marks.Grows.unbounded
+#print axioms RangeH.Marks.liveGrows
+#print axioms RangeH.Marks.comparableTwin
+#print axioms RangeH.Marks.intervalOfRed
+#print axioms RangeH.Marks.betaAntichains
+#print axioms RangeH.Marks.boundedWidthCriterion
+#print axioms RangeH.Marks.pendingUnbounded
+#print axioms RangeH.Marks.pendingCriterion
+#print axioms RangeH.Marks.treeUnfold
+#print axioms RangeH.Marks.treeCriterion
+#print axioms RangeH.Marks.splitNeutral
+#print axioms RangeH.Marks.treeGrowth

@@ -26,7 +26,7 @@ private theorem fromHole (u : ¬ Sol a) (b) :
   · exact .inr ⟨h.symm,.erase u (fun _ => liveZero.mp h)⟩
   exact .inl (by omega)
 
-/-- A strict change of H-class must increase the pruned size. -/
+/-- Along a structural approximation a change of H-class increases the pruned size. -/
 theorem liveCompare (e : Approx a b) :
     liveSize a < liveSize b ∨ (liveSize a = liveSize b ∧ Twin a b) := by
   induction e with
@@ -51,21 +51,26 @@ theorem liveCompare (e : Approx a b) :
       exact .inr ⟨by omega,.app k j⟩
     exact fromHole s _
 
+/-- Any natural number measure growing strictly across structural
+    approximations between distinct, mutually comparable H-classes. -/
+def Grows (size : Tm → Nat) :=
+  ∀ {a b}, Approx a b → Below b a → (¬ H a b) → size a < size b
+
 /-- Copy every further reduction on the right to the left. The
     separation of H-classes, and hence strict growth, persists. -/
-private theorem gain {n} (e : Approx a b) (ne : ¬ H a b)
-    (bound : ∀ t, Red a t → n ≤ liveSize t) :
-    ∀ t, Red b t → n+1 ≤ liveSize t := by
+private theorem gain {size n} (g : Grows size) (e : Approx a b) (back : Below b a)
+    (ne : ¬ H a b) (bound : ∀ t, Red a t → n ≤ size t) :
+    ∀ t, Red b t → n+1 ≤ size t := by
   intro t r
   obtain ⟨u,p,k⟩ := followRight e r
-  rcases liveCompare k with l|⟨_,h⟩
-  · exact Nat.lt_of_le_of_lt (bound u p) l
-  exact (ne (p.eqH.trans (h.eqH.trans r.eqH.symm))).elim
+  exact Nat.lt_of_le_of_lt (bound u p) (g k ((Below.congr r.eqH p.eqH).mp back)
+    (fun h => ne (p.eqH.trans (h.trans r.eqH.symm))))
 
-/-- In a counterexample, from any reduct one can force any lower
-    bound on the live size of *every* subsequent reduct. -/
-theorem unbounded (l : Below a b) (r : Below b a) (ne : ¬ H a b)
-    (n) {u} (p : Red a u) : ∃ x, Red u x ∧ ∀ y, Red x y → n ≤ liveSize y := by
+/-- From any reduct of a bad pair one can force any lower bound on
+    the measure of every subsequent reduct. -/
+theorem Grows.unbounded {size} (g : Grows size)
+    (l : Below a b) (r : Below b a) (ne : ¬ H a b)
+    (n) {u} (p : Red a u) : ∃ x, Red u x ∧ ∀ y, Red x y → n ≤ size y := by
   induction n with
   | zero => exact ⟨_,.refl _,fun _ _ => Nat.zero_le _⟩
   | succ n ih =>
@@ -75,10 +80,21 @@ theorem unbounded (l : Below a b) (r : Below b a) (ne : ¬ H a b)
       sandwich (Below.trans (.eq et.symm) l) (r.trans (.eq et))
     have ex := et.trans i.eqH
     have ez := et.trans k.eqH
-    have gy := gain e (fun m => ne (ex.trans (m.trans j.eqH.symm)))
-      (fun _ s => h _ (i.trans s))
-    have gz := gain d (fun m => ne (ez.trans (m.symm.trans j.eqH.symm))) gy
+    have gy := gain g e ((Below.congr j.eqH ex).mp r)
+      (fun m => ne (ex.trans (m.trans j.eqH.symm))) (fun _ s => h _ (i.trans s))
+    have gz := gain g d ((Below.congr ez j.eqH).mp l)
+      (fun m => ne (ez.trans (m.symm.trans j.eqH.symm))) gy
     exact ⟨z,q.trans k,fun _ s => Nat.le_of_succ_le (gz _ s)⟩
+
+theorem liveGrows : Grows liveSize := by
+  intro a b e _ ne
+  rcases liveCompare e with h|⟨_,t⟩
+  · exact h
+  exact (ne t.eqH).elim
+
+theorem unbounded (l : Below a b) (r : Below b a) (ne : ¬ H a b)
+    (n) {u} (p : Red a u) : ∃ x, Red u x ∧ ∀ y, Red x y → n ≤ liveSize y :=
+  liveGrows.unbounded l r ne n p
 
 /-- Thus a single cone containing arbitrarily late reducts of bounded
     live size rules out any distinct mutually comparable partner. -/

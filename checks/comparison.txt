@@ -19,3 +19,17 @@ RangeH.Marks.PartialNormal.bound Classical.choice Quot.sound propext
 RangeH.Marks.partialNormalCriterion Classical.choice Quot.sound propext
 RangeH.Marks.preorderTags Classical.choice Quot.sound propext
 RangeH.Marks.uniqueLeastSpectrum Classical.choice Quot.sound propext
+RangeH.Marks.unabsH Classical.choice Quot.sound propext
+RangeH.Marks.sizeCriterion Classical.choice Quot.sound propext
+RangeH.Marks.Grows.unbounded Classical.choice Quot.sound propext
+RangeH.Marks.liveGrows Classical.choice Quot.sound propext
+RangeH.Marks.comparableTwin Classical.choice Quot.sound propext
+RangeH.Marks.intervalOfRed Classical.choice Quot.sound propext
+RangeH.Marks.betaAntichains Classical.choice Quot.sound propext
+RangeH.Marks.boundedWidthCriterion Classical.choice Quot.sound propext
+RangeH.Marks.pendingUnbounded Classical.choice Quot.sound propext
+RangeH.Marks.pendingCriterion Classical.choice Quot.sound propext
+RangeH.Marks.treeUnfold propext
+RangeH.Marks.treeCriterion Classical.choice Quot.sound propext
+RangeH.Marks.splitNeutral Quot.sound propext
+RangeH.Marks.treeGrowth Classical.choice Quot.sound propext

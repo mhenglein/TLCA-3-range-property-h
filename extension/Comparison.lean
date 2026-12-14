@@ -81,7 +81,7 @@ theorem sandwich (l : Below a b) (r : Below b a) :
   obtain ⟨_,t',j'⟩ := followLeft j s'
   exact ⟨_,_,_,u.trans u',v.trans v',t.trans t',i',j'⟩
 
-private theorem unabsH (h : H (lam a) (lam b)) : H a b := by
+theorem unabsH (h : H (lam a) (lam b)) : H a b := by
   obtain ⟨_,_,r,t,e⟩ := h.join
   obtain ⟨_,rfl,u⟩ := splitLam r
   obtain ⟨_,rfl,v⟩ := splitLam t

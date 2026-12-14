@@ -133,4 +133,35 @@ theorem uniqueLeastSpectrum (all : List α) (full : ∀ a, a ∈ all)
     have e (a) : a = z := Classical.byContradiction fun n => nz ⟨a,n⟩
     exact pos (fun a b _ _ => (e a).trans (e b).symm)
 
+/-- A single prescribed size n ≥ 3 tests the global question. If it
+    fails, realize a least point with all n-1 other points tied. -/
+theorem sizeCriterion (n : Nat) (hn : 3 ≤ n) :
+    AntisymmetricH ↔ ∀ f, ExactRange f n → Spaced.AntisymmetricImage f := by
+  refine ⟨fun h _ _ _ _ _ _ => h _ _,fun test => ?_⟩
+  apply Classical.byContradiction
+  intro bad
+  let z : Fin n := ⟨0,by omega⟩
+  let r (i j : Fin n) := i = z ∨ j ≠ z
+  have occ : Occurs r := by
+    apply (uniqueLeastSpectrum (List.ofFn id) (fun _ => by simp) _ _ z _ _).mpr
+    · intro h; exact (bad h).elim
+    · intro i; exact Classical.em _
+    · intro i j k l q
+      rcases l with h|h
+      · exact .inl h
+      exact .inr (q.resolve_left h)
+    · intro i; exact .inl rfl
+    · intro i h; exact h.resolve_right (fun p => p rfl)
+  obtain ⟨f,cf,w,_,cover,hit,sep,ord⟩ := occ
+  have ex : ExactRange f n :=
+    ⟨cf,w,hit,fun i j d h => d ((sep i j).mp h),cover⟩
+  let i : Fin n := ⟨1,by omega⟩
+  let j : Fin n := ⟨2,by omega⟩
+  obtain ⟨x,cx,hx⟩ := hit i
+  obtain ⟨y,cy,hy⟩ := hit j
+  have ij := (Below.congr hx hy).mpr ((ord i j).mpr (.inr (by simp [j,z])))
+  have ji := (Below.congr hy hx).mpr ((ord j i).mpr (.inr (by simp [i,z])))
+  have eq := (sep i j).mp (hx.symm.trans ((test f ex x y cx cy ij ji).trans hy))
+  exact (by simp [i,j] at eq)
+
 end RangeH.Marks
