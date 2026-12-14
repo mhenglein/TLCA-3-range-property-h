@@ -20,7 +20,9 @@ The common lower bounds of `1110` and `1101` are `0000`, `1000` and `0100`. The 
 
 A [test on two inputs](extension/FixedInputs.lean) asks whether `F I ≼ F Ω` implies `F I =ℋ F Ω` for every closed `F`. This is equivalent to the open question, even without a range bound on `F`.
 
-[Theorem 6.45](paper/FinitePatterns.pdf#page=40) isolates the gap in a reduction argument. Start with one term and take two paths using only two specified β moves. Each contraction immediately returns an abstraction. If the results are structurally comparable, every term structurally between them equals both in ℋ. **Does this still hold if we first develop all current redexes once on each side?** That single change gives the full open question. The [proof notes](Proof.md#mutual-comparison) explain the moves and why the intermediate term matters.
+[Theorem 6.45](paper/FinitePatterns.pdf#page=40) isolates the gap in a reduction argument. Start with one term and take two paths using only two specified β moves. Each contraction immediately returns an abstraction. If the results are structurally comparable, every term structurally between them equals both in ℋ. **Does this still hold if we first develop all current redexes once on each side?** That single change gives the full open question. The [proof notes](Proof.md#mutual-comparison) explain why the intermediate term matters.
+
+[Theorem 6.50](paper/FinitePatterns.pdf#page=44) narrows the question further. Remove selected delays after each path. Each removal discards `I` and returns an application already ending in `I`. Unequal stacks of these removals at corresponding disjoint positions [preserve agreement](extension/FinalRuns.lean). A failure requires a second discrepancy inside the operators. The [exact test](extension/MarkerCriterion.lean) asks about the middle operator applied to `I`. In a [checked example](extension/OffsetExample.lean) both structural comparisons are proper, yet all three applications agree in ℋ.
 
 Suppose two reductions from one term give structurally comparable results. Both results and every structural intermediate agree in ℋ if one reduction meets any of these conditions.
 
@@ -59,7 +61,7 @@ python3 scripts/verify_orders.py
 python3 scripts/build_papers.py
 ```
 
-The [proof checker](scripts/verify_orders.py) combines all proofs, checks the expanded [order](checks/Five.lean) and [comparison](checks/Comparison.lean) statements and 1064 exact axiom sets, then runs ordinary and fresh kernel replay. It writes the standalone source to `.work/Orders.lean`. See the [receipt](output/orders.json).
+The [proof checker](scripts/verify_orders.py) combines all proofs, checks the expanded [order](checks/Five.lean) and [comparison](checks/Comparison.lean) statements and 1184 exact axiom sets, then runs ordinary and fresh kernel replay. It writes the standalone source to `.work/Orders.lean`. See the [receipt](output/orders.json).
 
 To build just the papers, run `python3 scripts/build_papers.py` at the root of the checkout or extracted package. The [paper builder](scripts/build_papers.py) uses Tectonic 0.17.0. Add `--only-cached` for a populated offline cache.
 

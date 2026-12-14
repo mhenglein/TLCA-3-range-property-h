@@ -71,6 +71,31 @@ For the five points, a tag records the points below its index as a tuple of `I` 
 | [`H`](RangeH/Theory.lean) | [`Twin`](RangeH/Generic.lean) matches constructors and permits erasing a pair of unsolvable subterms. |
 | [`Below`](extension/OrderedRanges.lean) | `Approx` matches constructors and permits any term opposite an unsolvable on the left. |
 
+### The remaining operator test
+
+Write X ⊑₀ Y for structural comparison. It can replace unsolvable subterms of X by arbitrary terms. A [root event](paper/FinitePatterns.pdf#page=25) exposes a lambda in operator position and contracts the outer application once. Use the following conventions in [Theorem 6.50](paper/FinitePatterns.pdf#page=44).
+
+| Symbol | Meaning |
+| --- | --- |
+| R | Contract (λx.λy.B) A anywhere. The open body must start with a lambda. |
+| K[T] | λk.T for fresh k |
+| L(T) | K[T] I |
+| Trim | One parallel step removing selected L(P I) → P I. The removals can be nested. |
+
+Start with operators G ⊑₀ C ⊑₀ H. Each endpoint is an application to a delay K[T], and G I is solvable. Suppose A trims to G and B trims to H. Before trimming, neither A ⊑₀ B nor B ⊑₀ A holds. Require one more fact, allowing A and B to swap roles in the following display.
+
+```text
+F →R* K[Lⁿ(A I)]       F →R* B       n ≥ 0
+```
+
+**Does G I =ℋ C I follow in every such case?** The [operator criterion](extension/MarkerCriterion.lean) proves this equivalent to the original question. Operators can be open. Applying F to I produces n+1 layers on one side. It already gives G I =ℋ H I. The middle application is the only missing equality. The [worked example](extension/OffsetExample.lean) meets every hypothesis, with proper structural enlargements at both steps, yet all three applications reduce to I.
+
+Here is why the test suffices. [Encode](extension/Thunks.lean) a variable as x I, an abstraction as λx.K[encoded body] and an application as the encoded function applied first to K[encoded argument] and then to I. The translation [preserves and reflects both relations](extension/ThunkComparison.lean). Every ordinary β-reduction [lifts](extension/ThunkTrim.lean) to R followed by a trim. Start with a closed fork from a common term and carry the intermediate term through this encoding.
+
+Descend through matching applications and abstractions. When both trims remove a layer at the root, take one root event on the common source. The [projection lemma](extension/ProjectRuns.lean) keeps the remaining reductions in R. When only one trim removes a root layer, the common source splits into an operator F and an argument reducing to I. The [shape of the encoding](extension/MarkerSites.lean) forces an interval of calls at I, as above. If A and B are already comparable, [Theorem 6.48](paper/FinitePatterns.pdf#page=42) gives agreement after the outer removals. Trimming below them does not affect complete development.
+
+More generally, after R on each path we may perform arbitrary runs at corresponding disjoint positions. The lengths may differ. [Further descent](extension/FinalRuns.lean) is justified after matched events or two completed runs. A separate [identity argument](extension/BypassAgreement.lean) allows R and I A → A to mix throughout a path. Each whole path may independently use this mixture or the open-body test described below.
+
 ### The one-pass question
 
 Write X ⊑₀ Y for structural comparison (`Approx`) and D for one complete development. It contracts the redexes present at the start, including nested ones. Let E(M) = λk.M k for fresh k. Use these two ordinary β moves in any context.
