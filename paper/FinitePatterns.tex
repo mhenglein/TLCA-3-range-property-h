@@ -2150,14 +2150,15 @@ label zero and its increment is one. All variable occurrences,
 argument roots and returned roots have label one. The only
 possible new operator lambdas are a substituted abstraction used
 as operator or an abstraction returned to the immediately
-surrounding application \cite[\S2]{levy} \cite[p.~20]{super}. In their absence
+surrounding application \cite[\S2]{levy}, \cite[p.~20]{super}. In their absence
 the step preserves the prescribed labelling. Compose the steps
 and apply \cref{lem:select}.
 \end{proof}
 
 The step creating a redex and the step of unbounded loss
-in \cref{thm:loss} may be different witnesses. In a one-step
-reduction the redex itself must be solvable. Indeed zero loss on
+in \cref{thm:loss} may be different witnesses. In a failing diagram,
+if a whole reduction takes one step, its redex must be solvable.
+Indeed zero loss on
 all paths is equivalent, for a reduction, to $\simeq_0$. Matching
 terms have identical run lengths and matching results, so induction
 on a path gives zero loss. Conversely at a solvable root the
@@ -2199,7 +2200,8 @@ followed by an application with a lambda at its head if $m>0$,
 and more than $k$ initial lambdas if $m=0$. In an operand of
 the tested head, the change has no effect.
 
-A returned lambda cannot qualify. If $k>0$ and $m>0$ it has too
+No returned abstraction other than $A$ itself can qualify.
+If $k>0$ and $m>0$ it has too
 few leading lambdas. For $k>0$ and $m=0$ the returned term is
 $\lambda y_1\ldots y_k.A$, in which the head cannot refer to
 $y_1$. If $k=m=0$ the result is $A$ itself. Thus only $A$ can
@@ -2258,7 +2260,10 @@ Count a head contraction of
        (\lambda x.xD_1\cdots D_m)A,\qquad m>0,
 \]
 and continue the count at $A(D_1[x:=A])$. Stop as soon as the
-form fails. This count differs from the number of root events.
+form fails. At each new call the positive arity may change and
+the operands are unrestricted. Only the initial contraction in
+the theorem has a condition on all the $D_i$.
+This count differs from the number of root events.
 Each counted step is an actual contraction on the head path.
 The ignored trailing operands stay on the evaluator stack, so
 a successful head evaluation bounds the count. Let $N\ge 1$
@@ -2296,13 +2301,14 @@ Let $P(z)=\lambda x k.k(x x)(z z)$. Then
 \]
 The new redex under the guard is a copy of the old one, weakened
 under $k$. Any test selecting the original and preserved by
-outside substitution selects this copy too. Thus the local
-argument by selection alone can fail. This observation supplies
-no reverse comparison.
+outside substitution selects this copy too. This obstructs the local
+selection argument. It gives no diagram failing agreement.
 
-The question remains open. Can the single deletion in
-\cref{thm:one} preserve mutual comparison while changing the
-$\HH$-class? An apparent precedent is Selinger's
+Can the single deletion in \cref{thm:one} preserve mutual comparison
+while changing the $\HH$-class? This remains open. Although the
+step $P_T\to_\beta Q_T$ has a closed normal operator, a certificate
+for $Q_T\preceq M$ need not use this step as a whole reduction in
+the diagram. An apparent precedent is Selinger's
 construction for $\beta$ and $\beta\eta$ \cite[Proposition~2.1 and
 \S4.4.2]{selinger}. There the recursive head call repeats without
 reaching a head variable. The terms it separates are unsolvable and
@@ -2527,7 +2533,9 @@ solvability. The \href{../extension/BinderTest.lean}{operator tests}
 use the \href{../extension/TestStep.lean}{local marking lemma}.
 See \href{../extension/PrefixTest.lean}{\file{shortAgreement}},
 \href{../extension/HeadTest.lean}{\file{Disagree.single}} and
-\href{../extension/Single.lean}{\file{intervalSingle}}.
+\href{../extension/Single.lean}{\file{Disagree.singleNecessary}}.
+The last file gives \file{intervalSingle} for two reductions
+from the same term with a strict intermediate in $\HH$.
 For normal operators see
 \href{../extension/Selected.lean}{\file{Disagree.clear}} and
 \href{../extension/NormalTest.lean}{\file{normalAgreement}}.

@@ -1,12 +1,12 @@
 # TLCA 3 · Research checkpoint
 
-14 December 2026 · [Current baseline](https://github.com/mhenglein/TLCA-3-range-property-h/tree/368b82ed52213d9be610afb7716014278538b308) · [Research issue](https://github.com/mhenglein/TLCA-3-range-property-h/issues/1) · [Previous snapshot](https://github.com/mhenglein/TLCA-3-range-property-h/tree/5c1f5a328374800ae4816ad94b1e050ae75519dc)
+14 December 2026 · [Current baseline](https://github.com/mhenglein/TLCA-3-range-property-h/tree/fea5258002015d68d9327cf5281da308d043fc78) · [Research issue](https://github.com/mhenglein/TLCA-3-range-property-h/issues/1) · [Previous snapshot](https://github.com/mhenglein/TLCA-3-range-property-h/tree/6479d598bc0395d0961ad19065b222a30c2e70f2)
 
-Main includes the verified work through `b3eebbcddda258ce3cf1010c0600c6885405ea66` and supersedes the earlier draft for those results. This snapshot uses research revision `04a7a033292f785245c7fae2a0d1d2734cf65459` and selected working files. Cite main for established results. Changes below are provisional.
+Main includes the verified work through `74df37149562dc23e7f81cc8a044ac55bbc4a590` and supersedes the earlier draft for those results. This snapshot uses research revision `74df37149562dc23e7f81cc8a044ac55bbc4a590`. This snapshot includes selected working files. Cite main for established results. Changes below are provisional.
 
 ## Where to resume
 
-Main contains the recurring loss example and the two-sided necessary condition. Check the single-step return and closed normal operator proof against the updated comparison inventory. Rebuild the revised manuscript and cross-check the theorem numbers against the proof revision. Mutual comparison versus equality remains open.
+The one-contraction proof on main leaves arbitrary returns after a deletion open. Test whether guarded copies of the initial redex can be followed through a longer reduction. Rebuild the combined Comparison file, regenerate the receipt and check the exact audit sets.
 
 ## Verification
 
@@ -22,22 +22,13 @@ Only file integrity was checked for the unfinished changes. Confirm the imports,
 
 - `checks/Comparison.lean`
 - `checks/comparison.txt`
-- `extension/BinderTest.lean`
-- `extension/Creation.lean`
-- `extension/HeadBlock.lean`
-- `extension/HeadChain.lean`
-- `extension/HeadFeed.lean`
-- `extension/HeadTest.lean`
-- `extension/NormalTest.lean`
-- `extension/PrefixTest.lean`
-- `extension/RedexTest.lean`
-- `extension/Selected.lean`
-- `extension/Single.lean`
-- `extension/TestStep.lean`
-- `extension/ZeroLoss.lean`
-- `output/orders.json`
-- `paper/FinitePatterns.pdf`
-- `paper/FinitePatterns.tex`
-- `paper/LaTeX.zip`
-- `paper/references.bib`
+- `extension/Cofinal.lean`
+- `extension/Depth.lean`
+- `extension/Frames.lean`
+- `extension/FreeRoot.lean`
+- `extension/GuardedCopies.lean`
+- `extension/Idle.lean`
+- `extension/Offers.lean`
+- `extension/Restricted.lean`
+- `extension/Slide.lean`
 - `scripts/verify_orders.py`
