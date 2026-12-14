@@ -2710,8 +2710,9 @@ back, an abstraction stays an abstraction and the application
 $L N$ in the second case can only reduce component by component.
 
 For solvable $F A$ count how often we can repeat the following
-operation. Reduce $F$ to $\lambda x.L N$ as in the second case,
-then continue from $(L N)[x:=A]$. Take the maximum count $c(F A)$.
+operation. Reduce $F$ to $\lambda x.L N$ with $L$ unable to reduce to an
+abstraction in this open body. Here we make no outside substitution.
+Continue from $(L N)[x:=A]$. Take the maximum count $c(F A)$.
 Each operation uses at least two units of head evaluation cost
 for application and substitution, since the intervening reductions
 cannot increase cost. Thus the maximum exists.
@@ -2729,7 +2730,8 @@ The exposed abstraction, its body and the operator $L$ are solvable,
 so their constructors must match. Having an abstraction as a reduct
 is itself preserved and reflected by such copying. Substitution
 preserves structural comparison for the next count. Passing through
-the two directed certificates now gives
+the two directed certificates, one for the operators and one for the
+arguments, now gives
 \[
   P\preceq_{\rm c}Q,\quad P\text{ solvable}
       \quad\Longrightarrow\quad c(P)=c(Q).
@@ -2750,7 +2752,8 @@ pairs agree by erasure. Variables are fixed and at abstractions
 we can descend to the bodies. At applications, if both paths split
 into their children we can again descend to a failing child.
 If both cross, perform one root event on each source. These events
-match under structural comparison. Both paths still reach their
+match under structural comparison. The events themselves need no
+permission. Both paths still reach their
 original targets by permitted steps. Indeed when the operator is
 already an abstraction we can substitute first and perform the
 component reductions on the copies. Otherwise apply the same
@@ -2891,7 +2894,7 @@ abstraction from a wrapper, since only the latter has application
 body. For two wrappers strip the fresh binders and the common last
 argument. All other matches descend directly, and erasures use
 the solvability equivalence. Applying this to the two kinds of
-certificates around \cref{lem:directed}, and using simulation in the
+certificates in \cref{sec:order}, and using simulation in the
 other direction, proves separately
 \[
  \widehat X\eqh\widehat Y\ \Longleftrightarrow\ X\eqh Y,\qquad
@@ -2936,16 +2939,293 @@ since either comparison gives $T\asymp U$ by \cref{thm:calls}.
 Even $S\asymp T$ or $S\asymp U$ would suffice by the argument
 in \cref{sec:onearm} applied after one pass.
 
-Can the single deletion in \cref{thm:one} preserve mutual comparison
-while changing the $\HH$-class? This remains open. Although the
-step $P_T\to_\beta Q_T$ has a closed normal operator, a certificate
-for $Q_T\preceq M$ need not use this step as a whole reduction in
-the diagram. An apparent precedent is Selinger's
-construction for $\beta$ and $\beta\eta$ \cite[Proposition~2.1 and
-\S4.4.2]{selinger}. There the recursive head call repeats without
-reaching a head variable. The terms it separates are unsolvable and
-therefore equal in $\HH$. We make no claim of priority for the order
-results or their formalization.
+\subsection{Identity steps and final runs}\label{sec:final}
+
+Write $R$ for the contractions $(\lambda x.\lambda y.B)A$.
+The body itself must start with a lambda. For example $I I$
+returns a lambda but is outside $R$. We give two ways to extend
+the agreement result for $R$. Each reduction may take steps
+under binders.
+
+\begin{theorem}\label{thm:identity}
+In \eqref{eq:call} each \emph{whole} reduction can independently
+use the test of \cref{thm:calls} or any mixture of $R$ and
+$I A\to A$. Then $X\asymp Y$ and $V\asymp U$.
+\end{theorem}
+\begin{proof}
+Write $J$ for the mixed rule. For two paths passing the open
+body test use \cref{thm:calls}. Otherwise first reduce to a
+structural comparison with a common target. If $Y\to_J^* V$,
+copy this path down to $X\to_J^* T$ with $T\sqsubseteq_0 V$.
+Permission passes down at solvable redexes since both a lambda
+body and the body $x$ are recognizable at a live match.
+Commuting this copy with the path to $U$ as in
+\cref{thm:restricted} gives paths from $T,U$ to a common target
+with their restrictions interchanged across the square.
+Agreement on $T\sqsubseteq_0 V\sqsubseteq_0 U$ suffices,
+by the interval property at a common stage and lifting back
+through the paired copy. If instead $X\to_J^* U$, copy upwards
+to $Y\to_J^* T$. The same proof uses
+$V\sqsubseteq_0 U\sqsubseteq_0 T$.
+
+For the common target use the two minima of \cref{thm:calls}.
+The only new case has sources $F A,G B$ and target $P Q$.
+One path crosses the root and the other splits. The count in
+\cref{sec:calls} excludes a crossing by the open body rule.
+A $J$-crossing must expose $I$ since a lambda result could
+never reach $P Q$. Suppose $F\to_J^* I$ and $A\to_J^* P Q$.
+Copy the first reduction to $G$. Its result must be $I$,
+by inspection of a live match with $I$, so $F\asymp G$.
+Commute $G\to_J^* I$ with the reduction to $P$. Since $I$ is
+normal, $P\to_J^* I$. Thus $A\to_J^* P Q\to_J^* Q$ and
+$B$ also reduces to $Q$. The smaller target gives $A\asymp B$.
+If $G$ exposes $I$, copy downwards instead. Agreement on both
+children lifts to the original comparison.
+\end{proof}
+
+\begin{theorem}\label{thm:final}
+In \eqref{eq:call} suppose both paths use $R$ followed by
+runs of root events at corresponding disjoint positions.
+The two run lengths at each such position may be arbitrary,
+including zero. Then $X\asymp Y$ and $V\asymp U$.
+
+More generally, on the pair of terms after the $R$-paths we may
+descend through two abstractions or through both children of
+two applications. At a chosen position we may finish with the
+two arbitrary runs. We may also take one event on each side,
+or finish both complete runs, and repeat the procedure there.
+\end{theorem}
+\begin{proof}
+Project a permitted path through the complete runs at its two
+ends. The residual path has the same permission. Indeed a
+crossing absorbs the first source event as in \cref{thm:calls}.
+A split projects it to one target event. When the source operator
+is already a lambda, substitute using the two component paths.
+Otherwise follow the events exposing that lambda. Each operator
+event is absorbed or projected by the same argument, until the
+outer contraction is reached. Once the source has stopped, so has
+the target by monotonicity of complete run length.
+
+At a terminal pair of runs, finish them. The complete runs from
+$X,Y$ match, as do those from $V,U$. Projecting the two initial
+paths therefore leaves a diagram with only $R$-steps. Apply
+\cref{thm:calls} there and lift agreement through the matching
+events. This also proves the recursive case of taking two complete
+runs, using induction on the remaining procedure instead.
+
+For a single paired event, the initial $R$-paths end at applications,
+so both split. Their sources have a root event since their targets do.
+Take it on each side. The projected events are the prescribed ones
+by determinism and the remaining paths still use $R$. For descent
+at applications the same split lets us use induction on each child.
+At abstractions, complete the source runs first. They too expose
+abstractions, since the projected paths reach abstractions and a
+stopped application cannot do so. Descend to their bodies.
+Throughout, a failure requires all four terms of the current diagram
+to be solvable, since otherwise both comparisons agree by erasure.
+\end{proof}
+
+\subsection{One unmatched stack of erasures}\label{sec:marker}
+
+There is a way to make the final reduction particularly simple.
+Put $\overline T=\lambda k.T$ with $k$ fresh, and
+$L_m(T)=\overline T\,m$ for a fixed closed marker $m$.
+A \emph{trim} contracts only
+\begin{equation}\label{eq:trim}
+ L_m(Pm)\longrightarrow Pm .
+\end{equation}
+It is one parallel step, allowing nested choices. More precisely
+it matches constructors recursively, and given a trim $Pm\Rightarrow Qm$
+it may also take $L_m(Pm)\Rightarrow Qm$. It never changes an
+application into a lambda. Since $D(L_m(T))=DT$, it leaves $D$
+unchanged even at enclosing applications. By \cref{thm:final},
+after $R$-paths even unequal stacks of these removals at
+corresponding disjoint positions cause no difficulty. The issue
+is what can happen \emph{inside} an unmatched stack.
+
+\begin{lemma}\label{lem:thunks}
+For each fixed closed $m$ the test in \cref{thm:interval} is
+still equivalent to $\mathcal A$ when each of the four reductions
+in the closed diagram must use $R$ followed by a trim. Even the
+two kinds of $R$-contraction displayed below suffice. We need
+only the two paths out of $A$, or only the two paths to $W$.
+\end{lemma}
+\begin{proof}
+We delay arguments and supply a marker at variables. This is
+related to the thunk translation of Hatcliff and Danvy
+\cite[Fig.~3]{thunks}. Here we also delay the result of each
+abstraction and supply the marker after each application. Write
+\[
+ [x]=x m,\qquad [\lambda x.B]=\lambda x.\overline{[B]},
+ \qquad [F A]=[F]\,\overline{[A]}\,m .
+\]
+Call a term decorated if built by these clauses with extra
+$L_m$'s allowed around any translated subterm. Substitution for
+$x$ supplies a \emph{delayed} decorated argument $\overline U$.
+Thus an occurrence $x m$ becomes $L_m(U)$, still a decoration
+of the substituted term. The closed marker is unchanged.
+
+On decorations we can follow every ordinary reduction by repeated
+use of the two moves
+\[
+  (\lambda x.\overline B)\,\overline A\to
+       \overline{B[x:=\overline A]},\qquad
+  L_m(\lambda x.\overline B)\to\lambda x.\overline B .
+\]
+Indeed for a redex, expose the operator abstraction by the second
+move from the inside out. The first move then leaves a decoration
+of the contractum with an extra $L_m$ at the root. Both moves
+work under any surrounding syntax. Finally remove the extra
+$L_m$'s on abstractions by the second move. All remaining extra
+layers surround applications ending in $m$, so one trim suffices.
+
+For reflection, allow arbitrary markers, even different ones at
+different occurrences. A parallel step on a representative still
+represents a parallel step on the original. In the variable case
+only the marker can change. A delayed term stays delayed under
+internal reduction. Applying an encoded abstraction to a delayed
+argument uses the substitution property and leaves an extra
+layer. Contracting such a layer discards the marker and decodes
+to the step in its body. These cases and descent through the
+constructors give the assertion by induction.
+
+Solvability holds on a representative exactly when it holds on
+the original. Match each pending argument in head evaluation
+with a delayed representative followed by its marker. An application
+pushes that pair. An abstraction consumes it by substitution and
+discarding the marker. With an empty stack the two binders expose
+the represented body with a fresh unused variable. A variable
+head succeeds on both sides and an extra layer simply consumes
+its marker. This gives the two inductions on successful head
+evaluations, stripping extra layers when simulating the original.
+
+At a live application the left child distinguishes the three
+forms of representation. It is a variable for a variable, an
+application for an application and a lambda for an extra layer.
+It too is live. Hence a structural match decodes recursively,
+stripping unused binders and using solvability at erased positions.
+Encoding with the same marker preserves both structural relations
+directly. Applying this to the two certificates of \cref{sec:order}
+gives, separately, $[X]\eqh[Y]$ iff $X\eqh Y$ and
+$[X]\preceq[Y]$ iff $X\preceq Y$, even on open terms.
+Encode the diagram of \cref{thm:interval}, retaining $[Y]$ in
+the middle, and use the simulation on all four paths. The reverse
+implications use only that either pair of paths already gives
+$X\eqh Z$.
+\end{proof}
+
+Take $m=I$ and abbreviate $L_I$ to $L$. Say that $A$ is
+\emph{ahead of} $B$ if for some $F$ and $n\geq0$,
+\begin{equation}\label{eq:ahead}
+   F\to_R^*\overline{L^n(AI)},\qquad F\to_R^* B .
+\end{equation}
+Applying $F$ to $I$ puts $n+1$ layers above $AI$ on the first side
+and none above $BI$ on the second. In particular $AI\eqh BI$.
+
+\begin{theorem}\label{thm:marker}
+The following test on possibly open terms is equivalent to $\mathcal A$.
+Take
+\[
+  G\sqsubseteq_0 C\sqsubseteq_0 H,\qquad
+  A\Rightarrow G,\qquad B\Rightarrow H ,
+\]
+where the arrows are trims. Require $GI$ solvable, each of $G,H$
+of the form $P\,\overline Q$, and $A,B$ structurally incomparable
+in both directions. Require either $A$ ahead of $B$ or $B$ ahead
+of $A$. The question is whether always
+\[
+                       GI\eqh CI .
+\]
+\end{theorem}
+
+\begin{proof}
+The two ends already satisfy $GI\eqh HI$ by \eqref{eq:ahead},
+so $\mathcal A$ suffices. For the converse take an arbitrary closed
+$\beta$-fork from \cref{thm:interval} and encode it as in the proof
+of \cref{lem:thunks}. Its two simulated paths use the indicated
+subset of $R$ before trimming. We prove equality with the
+structural intermediate by induction on the sum of the sizes of the
+two terms just before trimming. We retain a common source and
+endpoints which are subterms of encodings. Both endpoints and
+the intermediate may be assumed solvable, since otherwise they
+are all unsolvable.
+
+If both trims remove a layer at the root, take one root event
+on the common source. Both paths to the two applications split,
+so the event projects to exactly the removal on each side.
+This leaves $R$-paths to the smaller terms before the remaining
+trims. If neither trim acts at the root, descend to the children.
+For applications the common source splits. For abstractions first
+finish its complete run as in \cref{thm:final}. Variables are fixed.
+The live structural comparisons expose the same outer constructor
+on the intermediate term. Congruence combines the answers.
+
+If just one trim acts at the root, separate its maximal stack
+of removals. The terms before trimming are
+\[
+                  L^{n+1}(AI),\qquad B N .
+\]
+Indeed peeling ends at an application with the same marker,
+since each removal has form \eqref{eq:trim}.
+Both $R$-paths split at the common source $F E$. The operators
+give \eqref{eq:ahead}. Also $E\to_R^* I$ and $E\to_R^* N$,
+so $N\red I$ by confluence. Its trim is solvable and structurally
+comparable with $I$. Inspection of the two constructors of $I$
+forces this trim to be $I$. Only $I$ trims to $I$, so $N=I$.
+Consequently the two final endpoints and intermediate are
+$GI,CI,HI$ in increasing order, with the operator trims as in
+the statement, interchanging $A,B$ if necessary.
+
+At any occurrence of $P I$ in an encoding, $P$ is a variable or
+a call $P_0\,\overline Q$, since a delay cannot be $I$. The
+operator on the side without the outer layers cannot trim to a
+variable. It would already be that variable, yet it has a lambda
+reduct by \eqref{eq:ahead} and confluence. Structural comparison
+of the live operators forces both to be calls.
+
+Finally, if the operators before the two inner trims are already
+comparable in either direction, apply \cref{thm:final} to the two
+paths from $FI$, finishing by the $n+1$ root events on just one side.
+This gives $AI\asymp BI$. Trimming leaves complete development unchanged,
+so $GI\asymp HI$. The intermediate agrees by the interval property
+at that stage. In the remaining case the proposed test gives
+exactly the required equality.
+\end{proof}
+
+\begin{example}\label{ex:offset}
+All the hypotheses can hold with two proper structural enlargements.
+For a variable $v$ use the terms
+\[
+ P(a)=v\,\overline a\,I,\qquad
+ J(T)=\overline{\overline I}\,\overline T,\qquad
+ Q(a)=J(P(a)).
+\]
+Take $G=Q(\Omega)$, $C=Q(v\Omega)$ and $H=Q(vI)$.
+The two comparisons hold and neither is two-sided structurally,
+as is seen by following the live positions down to the data.
+Take $A=J(L(P(\Omega)))$ and $B=H$. These trim to $G,H$.
+Before trimming they are incomparable. The live operators in
+$L(P(\Omega))$ and $P(vI)$ are a lambda and an application.
+Moreover
+\[
+ F=\overline{\overline{AI}}\,\overline{P(vI)}
+\]
+reduces by $R$ either to $\overline{AI}$ or to $B$, since
+$J(T)I\to_R^* I$ for every $T$. Thus \eqref{eq:ahead} holds with
+$n=0$. The same calculation gives $GI\eqh CI\eqh HI$.
+\end{example}
+
+Whether $CI$ can change class in \cref{thm:marker} remains open.
+A failure needs both an unmatched outer stack and a further
+discrepancy inside the operators. Equivalently, can the single
+deletion in \cref{thm:one} preserve mutual comparison while changing
+class? There $P_T\to_\beta Q_T$ has a closed normal operator, but
+the certificate for $Q_T\preceq M$ need not use this step as a whole
+reduction. In Selinger's construction for $\beta$ and $\beta\eta$
+\cite[Proposition~2.1 and \S4.4.2]{selinger} the recursive head
+call never reaches a head variable. His separated terms are thus
+unsolvable and equal in $\HH$. Priority for the order results and
+formalization is unconfirmed.
 
 \appendix
 \section{Formal verification}\label{sec:formal}
@@ -3040,7 +3320,7 @@ The declarations \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob
 
 \paragraph{Mutual comparison.}
 The remaining proof links refer to files in the local checkout at revision
-\file{25003a16004569cfb41b92f7e2fd3cc8d15221cf}.
+\file{65efd61b82c5dda96b6d37ea1f612efbe3614e68}.
 
 In
 \href{../extension/Comparison.lean}{\file{Comparison.lean}},
@@ -3236,6 +3516,30 @@ results}. The proofs of
 \href{../extension/WrappedStages.lean}{\file{stage}, \file{lag}
 and \file{aligned}}.
 
+For \cref{thm:identity} see
+\href{../extension/CopyUp.lean}{\file{Path.copyUp}},
+\href{../extension/IdentitySteps.lean}{\file{directBypass}} and
+\href{../extension/BypassAgreement.lean}{\file{Options.agree}}.
+\Cref{thm:final} uses
+\href{../extension/ProjectRuns.lean}{\file{Path.project}} and
+\href{../extension/FinalRuns.lean}{\file{FinalRuns.agree}}.
+
+For \cref{lem:thunks}, in the namespace \file{Thunk}, see
+\href{../extension/Thunks.lean}{\file{Rep.par}},
+\href{../extension/ThunkHead.lean}{\file{Rep.live}},
+\href{../extension/ThunkOrder.lean}{\file{Rep.reflect}},
+\href{../extension/ThunkSteps.lean}{\file{Decor.simulate}} and
+\href{../extension/ThunkTrim.lean}{\file{simulate}}.
+The \href{../extension/ThunkComparison.lean}{comparison theorems}
+include \file{equality}, \file{order}, \file{forkCriterion} and
+\file{joinCriterion}. For \cref{thm:marker} the
+\href{../extension/MarkerSites.lean}{marker invariant} is
+\file{Plain}. The \href{../extension/Offset.lean}{operator test}
+is \file{Test}. Its equivalence is
+\href{../extension/MarkerCriterion.lean}{\file{operatorCriterion}}.
+\Cref{ex:offset} is
+\href{../extension/OffsetExample.lean}{\file{Sample.proper}}.
+
 The iteration in \cref{ex:binary} and the discussion of Selinger are
 informal. The \href{../checks/Comparison.lean}{expanded statement checks}
 use the original equality and comparison relations.
@@ -3246,7 +3550,7 @@ Use Lean~4.33.1 with no external packages. From the repository root run
 \begin{center}
 \file{python3 scripts/verify\_orders.py}
 \end{center}
-This checks 1064 exact axiom sets and runs ordinary and fresh kernel
+This checks 1184 exact axiom sets and runs ordinary and fresh kernel
 replay on one import-free proof. The main results use
 \file{propext}, \file{Classical.choice} and \file{Quot.sound}.
 The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/output/orders.json}{earlier record}
