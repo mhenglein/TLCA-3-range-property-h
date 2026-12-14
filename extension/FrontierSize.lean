@@ -61,7 +61,7 @@ private theorem neutralLeft (e : Approx a b) (s : Sol a) (p : Neutral b) : Neutr
 
 /-- Starting from x ⊑ y, extend downwards, alternating between the
     H-classes of the last two entries. The two H-classes may coincide. -/
-private def Alternates : Nat → Tm → Tm → Prop
+def Alternates : Nat → Tm → Tm → Prop
   | 0, _, _ => True
   | n+1, x, y => ∃ z, Approx z x ∧ H z y ∧ Alternates n z x
 
@@ -108,7 +108,7 @@ private theorem solOfDistinct (r : Below y x) (d : ¬ H x y) : Sol x :=
   Classical.byContradiction fun u =>
     d ((H.toBot u).trans (H.toBot (fun t => u (belowSol r t))).symm)
 
-private theorem Alternates.pending (k : Alternates n x y) (e : Approx x y) (r : Below y x)
+theorem Alternates.pending (k : Alternates n x y) (e : Approx x y) (r : Below y x)
     (d : ¬ H x y) : n+1 ≤ pendingSize y := by
   have s := solOfDistinct r d
   induction y generalizing x with

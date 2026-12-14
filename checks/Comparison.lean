@@ -4,6 +4,7 @@ import extension.Preorders
 import extension.Antichain
 import extension.BinaryTree
 import extension.TiedMeets
+import extension.Rounds
 
 open RangeH RangeH.Tm RangeH.Frontier RangeH.Marks
 
@@ -35,6 +36,41 @@ example : (∀ a b, Below a b → Below b a → H a b) ↔
       Shape false x y → Shape false y z → H x y := by
   simp only [← red_iff_beta]
   exact betaCriterion
+
+-- A single ordinary reduction to a complete development suffices.
+example : (∀ a b, Below a b → Below b a → H a b) ↔
+    ∀ x y z n, Closed x → Closed y → Closed z →
+      Shape false x y → Shape false y z → BetaStar z (passes n x) → H x y := by
+  simp only [← red_iff_beta]
+  exact passCriterion
+
+example {a b} (l : Below a b) (r : Below b a) (ne : ¬ H a b) :
+    ∃ c, 0 < c ∧ ∀ n w, BetaStar (passes (n*c) a) w → 2*n ≤ pendingSize w := by
+  simp only [← red_iff_beta]
+  exact pendingLinear l r ne
+
+example {x y z m n} (e : Approx x y) (d : Approx y z)
+    (r : Rounds m z (passes n x) ∨ Rounds m x (passes n z)) (le : m ≤ n) :
+    H x y := by
+  rcases r with r|r
+  · exact shortReturn e d (.inl ⟨_,r,.refl _ _⟩) le
+  · exact shortReturn e d (.inr ⟨_,r,.refl _ _⟩) le
+
+-- In a shortest remaining interval, both offsets are positive.
+-- A test for any shorter return includes all simultaneous developments.
+example : (∀ a b, Below a b → Below b a → H a b) ↔
+    ∀ x y z n p, Closed x → Closed y → Closed z →
+      Shape false x y → Shape false y z → 0 < n → 0 < p →
+      (∃ u, Rounds (n+p) z u ∧ Approx u (passes n x)) →
+      (∃ v, Rounds (n+p) x v ∧ Approx (passes p z) v) →
+      (∀ k m q, m < n+p → ¬ (Timed m q (passes k z) (passes k x) ∨
+        Dual m q (passes k z) (passes k x))) → H x y := by
+  refine tightCriterion.trans ?_
+  constructor
+  · intro h x y z n p a b c e d i j l r f
+    exact h x y z n p a b c e d ⟨i,j,l,r,f⟩
+  · intro h x y z n p a b c e d t
+    exact h x y z n p a b c e d t.pos t.other t.down t.up t.minimal
 
 -- This program need not have finite range.
 example : (∀ a b, Below a b → Below b a → H a b) ↔
@@ -155,3 +191,34 @@ example (n : Nat) :
 #print axioms RangeH.Marks.tiedMeetSpectrum
 #print axioms RangeH.Marks.containsFive
 #print axioms RangeH.Marks.doubledNonleast
+#print axioms RangeH.Marks.Alternates.pending
+#print axioms RangeH.Marks.twinInterval
+#print axioms RangeH.Marks.passesApprox
+#print axioms RangeH.Marks.passesSum
+#print axioms RangeH.Marks.repeatInterval
+#print axioms RangeH.Marks.intervalRate
+#print axioms RangeH.Marks.passCriterion
+#print axioms RangeH.Marks.pendingLinear
+#print axioms RangeH.Marks.sublinearCriterion
+#print axioms RangeH.Marks.Rounds.red
+#print axioms RangeH.Marks.Rounds.trans
+#print axioms RangeH.Marks.Rounds.develop
+#print axioms RangeH.Marks.Rounds.complement
+#print axioms RangeH.Marks.Rounds.cofinal
+#print axioms RangeH.Marks.Rounds.left
+#print axioms RangeH.Marks.Rounds.right
+#print axioms RangeH.Marks.timedCriterion
+#print axioms RangeH.Marks.Timed.trans
+#print axioms RangeH.Marks.balanced
+#print axioms RangeH.Marks.Timed.iterate
+#print axioms RangeH.Marks.savingCriterion
+#print axioms RangeH.Marks.passRounds
+#print axioms RangeH.Marks.timedTwin
+#print axioms RangeH.Marks.Return.develop
+#print axioms RangeH.Marks.Timed.complement
+#print axioms RangeH.Marks.Dual.complement
+#print axioms RangeH.Marks.Return.twin
+#print axioms RangeH.Marks.shortReturn
+#print axioms RangeH.Marks.zeroReturn
+#print axioms RangeH.Marks.Tight.disagree
+#print axioms RangeH.Marks.tightCriterion

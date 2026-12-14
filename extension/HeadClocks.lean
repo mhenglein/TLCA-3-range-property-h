@@ -85,7 +85,7 @@ theorem comparableTwin (e : Approx a b) (r : Red a b ∨ Red b a) : Twin a b := 
         exact .app (ih (.inr l)) (ik (.inr t))
     exact unsTwin s r
 
-private theorem twinInterval (p : Approx a b) (q : Approx b c) (r : Twin a c) :
+theorem twinInterval (p : Approx a b) (q : Approx b c) (r : Twin a c) :
     Twin a b := by
   induction p generalizing c with
   | var => exact .var _

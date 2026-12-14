@@ -42,3 +42,34 @@ RangeH.Marks.tiedMeetExamples Classical.choice Quot.sound propext
 RangeH.Marks.tiedMeetSpectrum Classical.choice Quot.sound propext
 RangeH.Marks.containsFive Classical.choice Quot.sound propext
 RangeH.Marks.doubledNonleast Classical.choice Quot.sound propext
+RangeH.Marks.Alternates.pending Classical.choice Quot.sound propext
+RangeH.Marks.twinInterval Quot.sound propext
+RangeH.Marks.passesApprox Quot.sound propext
+RangeH.Marks.passesSum propext
+RangeH.Marks.repeatInterval Quot.sound propext
+RangeH.Marks.intervalRate Classical.choice Quot.sound propext
+RangeH.Marks.passCriterion Classical.choice Quot.sound propext
+RangeH.Marks.pendingLinear Classical.choice Quot.sound propext
+RangeH.Marks.sublinearCriterion Classical.choice Quot.sound propext
+RangeH.Marks.Rounds.red
+RangeH.Marks.Rounds.trans
+RangeH.Marks.Rounds.develop Quot.sound propext
+RangeH.Marks.Rounds.complement Quot.sound propext
+RangeH.Marks.Rounds.cofinal Quot.sound propext
+RangeH.Marks.Rounds.left Classical.choice Quot.sound propext
+RangeH.Marks.Rounds.right Quot.sound propext
+RangeH.Marks.timedCriterion Classical.choice Quot.sound propext
+RangeH.Marks.Timed.trans Quot.sound propext
+RangeH.Marks.balanced Classical.choice Quot.sound propext
+RangeH.Marks.Timed.iterate Quot.sound propext
+RangeH.Marks.savingCriterion Classical.choice Quot.sound propext
+RangeH.Marks.passRounds propext
+RangeH.Marks.timedTwin Classical.choice Quot.sound propext
+RangeH.Marks.Return.develop Quot.sound propext
+RangeH.Marks.Timed.complement Classical.choice Quot.sound propext
+RangeH.Marks.Dual.complement Quot.sound propext
+RangeH.Marks.Return.twin Classical.choice Quot.sound propext
+RangeH.Marks.shortReturn Classical.choice Quot.sound propext
+RangeH.Marks.zeroReturn Classical.choice Quot.sound propext
+RangeH.Marks.Tight.disagree propext
+RangeH.Marks.tightCriterion Classical.choice Quot.sound propext
