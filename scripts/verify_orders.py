@@ -28,7 +28,7 @@ def check():
               "comparison.txt")]
     rows = [line.split() for f in specs for line in f.read_text().splitlines() if line.strip()]
     expected = {r[0]: sorted(r[1:]) for r in rows}
-    require(len(rows) == len(expected) == 1563 and
+    require(len(rows) == len(expected) == 1692 and
             all(set(a) <= {"propext", "Classical.choice", "Quot.sound"} for a in expected.values()),
             "Unexpected list of axiom sets")
     earlier = ["extension/OrderedRanges", "extension/Spaced", "extension/NoLattice",
@@ -95,7 +95,17 @@ def check():
                   "extension/SentEdge", "extension/SentSelection", "extension/SentCriterion",
                   "extension/SentTransfer", "extension/PaddedRows", "extension/PaddedMasks",
                   "extension/PaddedSelection", "extension/PaddedPieces", "extension/PaddedBound",
-                  "extension/PaddedTest", "checks/Comparison"]
+                  "extension/PaddedTest",
+                  "extension/Veil", "extension/VeiledArgument", "extension/VeiledChart",
+                  "extension/VeiledBody", "extension/ExposedBody", "extension/VeiledArms",
+                  "extension/VeiledChildren", "extension/QuietShadow", "extension/VeiledCut",
+                  "extension/VeiledCommon", "extension/VeiledDelayed", "extension/VeiledEdge",
+                  "extension/VeiledRows", "extension/VeiledSelection", "extension/PureCriterion",
+                  "extension/PureBounds", "extension/PurePadded", "extension/RepackedRows",
+                  "extension/RepackedMasks", "extension/RepackedNormal",
+                  "extension/RepackedSelection", "extension/RecurrentSeed",
+                  "extension/RecurrentLimit", "extension/CallIntervals", "extension/LongColumn",
+                  "checks/Comparison"]
     files = [ROOT / (n + ".lean") for n in earlier + added + comparison]
     inputs = [base, old, *specs, *files, ROOT / "scripts/verify.py",
               ROOT / "scripts/verify_patterns.py", ROOT / "lean-toolchain", Path(__file__).resolve()]
