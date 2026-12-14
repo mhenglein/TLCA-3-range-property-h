@@ -17,6 +17,7 @@ import extension.RedexLadder
 import extension.Recurring
 import extension.Cofinal
 import extension.RunExamples
+import extension.WrappedStages
 
 open RangeH RangeH.Tm RangeH.Frontier RangeH.Marks
 
@@ -580,6 +581,81 @@ example {x y} (l : Below x y) (r : Below y x) (e : ¬ H x y) :
   exact ⟨w,(Below.congr b.eqH a.eqH).mp r,fun h => e (a.eqH.trans (h.trans b.eqH.symm))⟩
 
 end OrderedEvents
+
+section OpenCalls
+open RangeH.Marks.Clock
+
+-- The test inspects the body with the innermost variable still free.
+example {x y u v} (l : Shape false x y) (p : Rule.exposed.Path x u)
+    (q : Rule.exposed.Path y v) (r : Shape false v u) :
+    (∃ n, Shape true (passes n x) (passes n y)) ∧
+    (∃ m, Shape true (passes m v) (passes m u)) :=
+  Rule.exposedAgree l p q r
+
+example {x y u v ps qs} (l : Shape false x y) (p : Serial x ps u) (q : Serial y qs v)
+    (r : Shape false v u) (e : ¬ (Sync x y ∧ Sync v u)) :
+    ∃ i, (i ∈ ps ∨ i ∈ qs) ∧ Sol (ap (lam i.body) i.arg) ∧
+      (¬ Rule.Exposed i.body i.arg) ∧
+      ∃ b a f d n, (∃ s, BetaStar (sub (up s) i.body) b ∧ BetaStar (sub s i.arg) a) ∧
+        Sol (ap (lam b) a) ∧ (b = Tm.v 0 ∨ ∃ g c k, b = ap g c ∧ BetaStar g (lam k)) ∧
+        inst b a = ap f d ∧ Calls n (ap f d) ∧ ¬ Calls (n+1) (ap (lam b) a) := by
+  have k : ∃ i, (i ∈ ps ∨ i ∈ qs) ∧ ExceptionAt i := by
+    rcases Disagree.exception ⟨l,p.red,q.red,r,e⟩ p q with ⟨_,i,j⟩|⟨_,i,j⟩
+    · exact ⟨_,.inl i,j⟩
+    exact ⟨_,.inr i,j⟩
+  obtain ⟨_,i,j,a,_,_,_,_,_,⟨_,s,t⟩,d,h,z⟩ := k
+  refine ⟨_,i,j,a,_,_,_,_,_,⟨_,red_iff_beta.mp s,red_iff_beta.mp t⟩,d,?_,z⟩
+  rcases h with h|⟨_,_,_,rfl,h⟩
+  · exact .inl h
+  exact .inr ⟨_,_,_,rfl,red_iff_beta.mp h⟩
+
+end OpenCalls
+
+section Wrapped
+open RangeH.Marks.Wrap
+
+-- All terms here may have free variables.
+example (x y) : (H (encode x) (encode y) ↔ H x y) ∧
+    (Below (encode x) (encode y) ↔ Below x y) ∧
+    (Shape false (encode x) (encode y) ↔ Shape false x y) :=
+  ⟨Wrap.equality,Wrap.order,shapeIff⟩
+
+example {x y} (p : BetaStar x y) : ∃ u, Grow (encode x) u ∧ Decor u y ∧
+    Trim u (encode y) ∧ Par u (encode y) ∧ pass u = pass (encode y) := by
+  obtain ⟨u,g,d⟩ := (start _).simulate (red_iff_beta.mpr p)
+  exact ⟨u,g,d,d.trim,d.trim.par,d.trim.pass⟩
+
+example {t u x y n} (d : Rep t x) (e : Rep u y) (h : Shape true (passes n t) (passes n u)) :
+    Shape true (passes n x) (passes n y) := (d.passes n).reflect (e.passes n) h
+
+example {s x y z} (p : Grow s x) (q : Grow s z)
+    (i : Shape false x y) (j : Shape false y z) : H x y :=
+  (p.agree q i j).2
+
+example : (∀ a b, Below a b → Below b a → H a b) ↔
+    ∀ s x y z, Closed s → Closed y → Grow s x → Grow s z →
+      Shape false (pass x) y → Shape false y (pass z) → H (pass x) y :=
+  nextFork
+
+example {x y z w} (p : Grow x w) (q : Grow z w)
+    (i : Shape false x y) (j : Shape false y z) : H x y :=
+  (p.meet q i j).2
+
+example : (∀ a b, Below a b → Below b a → H a b) ↔
+    ∀ x y z t u, Closed x → Closed y → Closed z → Grow x t → Grow z u →
+      pass t = pass u → Shape false x y → Shape false y z → H x y :=
+  nextJoin
+
+example (x y n) (e : Shape false x y) :
+    Shape true (passes n (encode x)) (passes n (encode y)) ↔
+      Shape true (passes n x) (passes n y) := aligned e n
+
+example : ∃ x y, Closed x ∧ Closed y ∧ pass x = pass y ∧
+    (¬ Shape false (pass (encode x)) (pass (encode y))) ∧
+    passes 2 (encode x) = passes 2 (encode y) :=
+  ⟨ident,lam (ap ident (v 0)),Wrap.lag⟩
+
+end Wrapped
 
 #print axioms RangeH.Marks.reflectH
 #print axioms RangeH.Marks.imageH
@@ -1394,3 +1470,123 @@ end OrderedEvents
 #print axioms RangeH.Marks.Clock.Pair.live
 #print axioms RangeH.Marks.Clock.Pair.finish
 #print axioms RangeH.Marks.Clock.Pair.nested
+#print axioms RangeH.Marks.Clock.Blocked.red
+#print axioms RangeH.Marks.Clock.Blocked.split
+#print axioms RangeH.Marks.Clock.Blocked.compare
+#print axioms RangeH.Marks.Clock.Calls.bound
+#print axioms RangeH.Marks.Clock.Calls.last
+#print axioms RangeH.Marks.Clock.Calls.parts
+#print axioms RangeH.Marks.Clock.Calls.compare
+#print axioms RangeH.Marks.Clock.Calls.ordered
+#print axioms RangeH.Marks.Clock.Rule.Path.casesApp
+#print axioms RangeH.Marks.Clock.Rule.Crosses.cut
+#print axioms RangeH.Marks.Clock.Rule.Crosses.moves
+#print axioms RangeH.Marks.Clock.Rule.Crosses.path
+#print axioms RangeH.Marks.Clock.Rule.Divides.order
+#print axioms RangeH.Marks.Clock.Rule.Divides.back
+#print axioms RangeH.Marks.Clock.Rule.firstCrossing
+#print axioms RangeH.Marks.Clock.Rule.noCrossing
+#print axioms RangeH.Marks.Clock.Rule.CallsShorter
+#print axioms RangeH.Marks.Clock.Rule.Crosses.drop
+#print axioms RangeH.Marks.Clock.Rule.Crosses.incomparable
+#print axioms RangeH.Marks.Clock.Rule.falling
+#print axioms RangeH.Marks.Clock.Rule.Exposed.subst
+#print axioms RangeH.Marks.Clock.Rule.Visible.step
+#print axioms RangeH.Marks.Clock.Rule.Exposed.step
+#print axioms RangeH.Marks.Clock.Rule.exposedDecreasing
+#print axioms RangeH.Marks.Clock.Rule.Exposed.dead
+#print axioms RangeH.Marks.Clock.Rule.Exposed.returns
+#print axioms RangeH.Marks.Clock.Rule.Exposed.abs
+#print axioms RangeH.Marks.Clock.Rule.Exposed.identity
+#print axioms RangeH.Marks.Clock.Rule.Exposed.openApp
+#print axioms RangeH.Marks.Clock.Rule.BlockedOfNeutral
+#print axioms RangeH.Marks.Clock.Rule.Exposed.feed
+#print axioms RangeH.Marks.Clock.Rule.exposedAgree
+#print axioms RangeH.Marks.Clock.Rule.exposedInterval
+#print axioms RangeH.Marks.Clock.InstanceOf.original
+#print axioms RangeH.Marks.Clock.InstanceOf.subst
+#print axioms RangeH.Marks.Clock.InstanceOf.live
+#print axioms RangeH.Marks.Clock.Serial.generatedPath
+#print axioms RangeH.Marks.Clock.InstanceOf.exceptional
+#print axioms RangeH.Marks.Clock.generatedDecreasing
+#print axioms RangeH.Marks.Clock.Disagree.exception
+#print axioms RangeH.Marks.Wrap.etaRen
+#print axioms RangeH.Marks.Wrap.etaSub
+#print axioms RangeH.Marks.Wrap.etaApp
+#print axioms RangeH.Marks.Wrap.freshArg
+#print axioms RangeH.Marks.Wrap.etaSol
+#print axioms RangeH.Marks.Wrap.Expansion.rename
+#print axioms RangeH.Marks.Wrap.Expansion.subst
+#print axioms RangeH.Marks.Wrap.Expansion.plug
+#print axioms RangeH.Marks.Wrap.Expansion.live
+#print axioms RangeH.Marks.Wrap.boxed
+#print axioms RangeH.Marks.Wrap.representing
+#print axioms RangeH.Marks.Wrap.Rep.expansion
+#print axioms RangeH.Marks.Wrap.Rep.rename
+#print axioms RangeH.Marks.Wrap.Rep.subst
+#print axioms RangeH.Marks.Wrap.Rep.plug
+#print axioms RangeH.Marks.Wrap.encodeRen
+#print axioms RangeH.Marks.Wrap.shape
+#print axioms RangeH.Marks.Wrap.Rep.dead
+#print axioms RangeH.Marks.Wrap.Rep.reflect
+#print axioms RangeH.Marks.Wrap.shapeIff
+#print axioms RangeH.Marks.Wrap.Boxed.par
+#print axioms RangeH.Marks.Wrap.Rep.par
+#print axioms RangeH.Marks.Wrap.Rep.red
+#print axioms RangeH.Marks.Wrap.openFn
+#print axioms RangeH.Marks.Wrap.Grow.red
+#print axioms RangeH.Marks.Wrap.Grow.rename
+#print axioms RangeH.Marks.Wrap.Grow.map
+#print axioms RangeH.Marks.Wrap.Trim.rename
+#print axioms RangeH.Marks.Wrap.Trim.map
+#print axioms RangeH.Marks.Wrap.Trim.par
+#print axioms RangeH.Marks.Wrap.Path.red
+#print axioms RangeH.Marks.Wrap.start
+#print axioms RangeH.Marks.Wrap.Decor.top
+#print axioms RangeH.Marks.Wrap.Decor.rep
+#print axioms RangeH.Marks.Wrap.Decor.rename
+#print axioms RangeH.Marks.Wrap.Decor.subst
+#print axioms RangeH.Marks.Wrap.Decor.plug
+#print axioms RangeH.Marks.Wrap.Decor.trim
+#print axioms RangeH.Marks.Wrap.Decor.expose
+#print axioms RangeH.Marks.Wrap.Decor.apply
+#print axioms RangeH.Marks.Wrap.Decor.parallel
+#print axioms RangeH.Marks.Wrap.Decor.simulate
+#print axioms RangeH.Marks.Wrap.simulate
+#print axioms RangeH.Marks.Wrap.equality
+#print axioms RangeH.Marks.Wrap.order
+#print axioms RangeH.Marks.Wrap.etaBdd
+#print axioms RangeH.Marks.Wrap.encodeBdd
+#print axioms RangeH.Marks.Wrap.criterion
+#print axioms RangeH.Marks.Wrap.forkCriterion
+#print axioms RangeH.Marks.Wrap.joinCriterion
+#print axioms RangeH.Marks.Wrap.passLam
+#print axioms RangeH.Marks.Wrap.passOther
+#print axioms RangeH.Marks.Wrap.passApply
+#print axioms RangeH.Marks.Wrap.Boxed.pass
+#print axioms RangeH.Marks.Wrap.Rep.pass
+#print axioms RangeH.Marks.Wrap.Rep.passes
+#print axioms RangeH.Marks.Wrap.Rep.sync
+#print axioms RangeH.Marks.Wrap.Trim.pass
+#print axioms RangeH.Marks.Wrap.Trim.sync
+#print axioms RangeH.Marks.Wrap.Grow.within
+#print axioms RangeH.Marks.Wrap.Grow.agree
+#print axioms RangeH.Marks.Wrap.Grow.meet
+#print axioms RangeH.Marks.Wrap.Path.develop
+#print axioms RangeH.Marks.Wrap.nextFork
+#print axioms RangeH.Marks.Wrap.nextJoin
+#print axioms RangeH.Marks.Wrap.invisible
+#print axioms RangeH.Marks.Wrap.unaligned
+#print axioms RangeH.Marks.Clock.Rule.variableFixed
+#print axioms RangeH.Marks.Wrap.tagInv
+#print axioms RangeH.Marks.Wrap.unbox
+#print axioms RangeH.Marks.Wrap.canonical
+#print axioms RangeH.Marks.Wrap.canonicalBox
+#print axioms RangeH.Marks.Wrap.Boxed.passes
+#print axioms RangeH.Marks.Wrap.stage
+#print axioms RangeH.Marks.Wrap.recover
+#print axioms RangeH.Marks.Wrap.advance
+#print axioms RangeH.Marks.Wrap.synchronize
+#print axioms RangeH.Marks.Wrap.lag
+#print axioms RangeH.Marks.Wrap.Rep.align
+#print axioms RangeH.Marks.Wrap.aligned
