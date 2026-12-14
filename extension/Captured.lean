@@ -122,7 +122,6 @@ theorem serialExists (h : Red t u) : ∃ ps, Serial t ps u := by
     obtain ⟨_,j⟩ := j
     exact ⟨_,i.append j⟩
 
-
 theorem Serial.budget (h : Serial t ps u) (e : ∀ p ∈ ps, p.escapes) :
     Budget ps.length t u := by
   induction h with
@@ -172,5 +171,88 @@ theorem intervalPersistent (l : Serial t ps u) (r : Serial t qs v) (a : Approx v
     (∃ p ∈ ps, Persistent p) ∧ (∃ q ∈ qs, Persistent q) :=
   Disagree.persistent ⟨.refl _ _,l.red,r.red,approxTrans a b,
     fun d => e (d.2.interval a b).eqH⟩ l r
+
+/-- Independent reductions on disjoint subterms. Each part is tested
+    for bounded loss only after removing the surrounding context. -/
+inductive Flat : Tm → Tm → Prop where
+  | part {s₁ s₂} : Limited s₁ s₂ → Flat s₁ s₂
+  | abs {s₁ s₂} : Flat s₁ s₂ → Flat (lam s₁) (lam s₂)
+  | app {s₁ s₂ t₁ t₂} : Flat s₁ s₂ → Flat t₁ t₂ → Flat (ap s₁ t₁) (ap s₂ t₂)
+
+theorem Flat.refl (t) : Flat t t := .part ⟨_,Layers.budget (.nil _)⟩
+
+theorem Flat.beta (b x) : Flat (ap (lam b) x) (inst b x) :=
+  .part ⟨1,Layers.budget (.next (.layer (.root _ _)) (.nil _))⟩
+
+theorem Flat.single (p : Contraction) : Flat p.start p.finish := by
+  unfold Contraction.start Contraction.finish
+  induction p.ctx with
+  | hole => exact .beta _ _
+  | left _ _ i => exact .app i (.refl _)
+  | right _ _ i => exact .app (.refl _) i
+  | abs _ i => exact .abs i
+
+theorem Flat.red (p : Flat t u) : Red t u := by
+  induction p with
+  | part h => obtain ⟨_,h,_⟩ := h; exact h
+  | abs _ i => exact i.lam
+  | app _ _ i j => exact i.ap j
+
+theorem flatAgreement (l : Approx x y) (p : Flat x u) (q : Flat y v) (r : Approx v u) :
+    Sync x y ∧ Sync v u := by
+  apply Classical.byContradiction
+  induction l generalizing u v with
+  | erase e _ =>
+    intro h
+    exact e (Disagree.sol ⟨.erase e (by simp),p.red,q.red,r,h⟩)
+  | var i =>
+    cases p with | part k =>
+    exact fun h => h (limitedAgreement (.var _) (Flat.part k).red q.red r (.inl k))
+  | abs l ih =>
+    intro h
+    have d : Disagree _ _ _ _ := ⟨.abs l,p.red,q.red,r,h⟩
+    have s := ((Shape.abs l).sol d.sol).fwd q.red
+    cases p with
+    | part k => exact h (limitedAgreement (.abs l) (Flat.part k).red q.red r (.inl k))
+    | abs p =>
+      cases q with
+      | part k => exact h (limitedAgreement (.abs l) p.red.lam (Flat.part k).red r (.inr k))
+      | abs q =>
+        cases r with
+        | erase e => exact e s
+        | abs r => exact ih p q r (fun z => h ⟨z.1.abs l,z.2.abs r⟩)
+  | app l k i j =>
+    intro h
+    have d : Disagree _ _ _ _ := ⟨.app l k,p.red,q.red,r,h⟩
+    have s := ((Shape.app l k).sol d.sol).fwd q.red
+    cases p with
+    | part e => exact h (limitedAgreement (.app l k) (Flat.part e).red q.red r (.inl e))
+    | app p a =>
+      cases q with
+      | part e => exact h (limitedAgreement (.app l k) (p.red.ap a.red) (Flat.part e).red r (.inr e))
+      | app q b =>
+        cases r with
+        | erase e => exact e s
+        | app g w =>
+          exact i p q g (fun z => j a b w (fun t =>
+            h ⟨z.1.app l t.1 k,z.2.app g t.2 w⟩))
+
+theorem flatInterval (p : Flat t u) (q : Flat t v) (l : Approx v x) (r : Approx x u) :
+    Sync v x ∧ H v x := by
+  have a := (flatAgreement (.refl _ _) p q (approxTrans l r)).2.interval l r
+  exact ⟨a,a.eqH⟩
+
+
+/-- Fix the two reducts before quantifying over all certificates
+    of the reverse comparison and all their serializations. -/
+theorem persistentWitness (l : Below x y) (r : Below y x) (e : ¬ H x y) :
+    ∃ a b, Red x a ∧ Red y b ∧ Approx a b ∧ Below b a ∧
+      ∀ u v ps qs, Serial a ps u → Serial b qs v → Approx v u →
+      (∃ p ∈ ps, Persistent p) ∧ (∃ q ∈ qs, Persistent q) := by
+  obtain ⟨_,_,h,k,g⟩ := l.directed
+  refine ⟨_,_,h,k,g,(Below.congr k.eqH h.eqH).mp r,?_⟩
+  intro u v ps qs d t m
+  exact Disagree.persistent ⟨g,d.red,t.red,m,
+    fun j => e (h.eqH.trans (j.1.eqH.trans k.eqH.symm))⟩ d t
 
 end RangeH.Marks.Clock

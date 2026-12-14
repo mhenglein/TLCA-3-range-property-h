@@ -1914,6 +1914,164 @@ $i\to i+1$ for $0\le i\le n$. The path from $0$ to $n+1$
 has length exactly $n+1$.
 \end{example}
 
+\subsection{Where a contraction can matter}\label{sec:loss}
+
+Consider again
+\[
+ X\sqsubseteq_0 Y,\quad X\red U,\quad Y\red V,\quad V\sqsubseteq_0 U .
+\]
+Here is a test on either one of the two reductions. It includes
+weak $\beta$-reduction in the sense of \c{C}a\u{g}man and Hindley
+\cite[Definition~3.1]{weak}, where no variable free in the chosen
+redex is bound by its context. It also allows some contractions that
+depend on surrounding binders.
+
+\begin{definition}
+Start with a pair $T\red W$. At a solvable $T$ let $m,n$ be the
+lengths of the complete runs of root events from $T,W$. By
+\cref{lem:event}, $m\ge n$. We permit two moves.
+\begin{enumerate}
+\item Follow both runs to their ends. Charge $m-n$.
+\item If $m=n$, descend to corresponding immediate subterms.
+Charge zero.
+\end{enumerate}
+One may stop at any time. The \emph{loss} is the total charge
+on a finite path. We say the reduction has \emph{bounded loss}
+if all these totals have a common finite bound.
+\end{definition}
+
+Each new pair is still a reduction. For the second move at an
+application, all events survive, so the first event gives a split
+by \cref{lem:event}. If the runs are empty the operator cannot
+become a lambda. Thus one can again split the reduction into
+separate reductions of operator and argument. Clocked B\"ohm trees
+also record a cost that can only decrease under reduction
+\cite[Proposition~4.5]{clocks}. Here we count only outer contractions
+and may enter subterms even before reaching head normal form.
+
+\begin{theorem}\label{thm:loss}
+If either reduction has bounded loss, then $X\asymp Y$ and
+$V\asymp U$. If either agreement fails, every decomposition
+of each reduction into ordinary steps contains a single
+$\beta$-contraction of unbounded loss in its context.
+\end{theorem}
+\begin{proof}
+Assume one agreement fails. All four terms are solvable, since
+unsolvability of $X$ would force unsolvability around the diagram.
+The complete runs from $X,Y$ have the same length $m$ and those
+from $U,V$ the same length $n$. If $m>n$, take all four runs.
+The two structural comparisons persist, and agreement afterwards
+would imply agreement before by \cref{lem:plan}. This gives the same
+positive charge on both reductions. If $m=n$, choose constructor descent and split both reductions.
+At least one pair of corresponding children still gives a failure,
+since agreement on every child gives agreement on the parents.
+A variable admits no failure. Therefore the zero-charge descents
+cannot continue indefinitely, as they strictly decrease the size
+of $X$. Repetition gives arbitrarily large losses on both sides.
+
+For the last assertion factor a reduction $T\red W$ through $S$.
+Every path splits into paths for $T\red S$ and $S\red W$ with
+losses adding to the original total. Indeed the run length at $S$
+lies between those at $T,W$. At a constructor descent all three
+agree and we can descend through the same constructor. For a run
+move take the three complete runs and add their length differences.
+This works even when one difference is zero. Induct on the path.
+Thus finitely many bounded losses in succession give bounded loss.
+\end{proof}
+
+\begin{theorem}\label{thm:local}
+For a step $C[(\lambda z.B)A]\to_\beta C[B[z:=A]]$, follow
+the path to the redex. Count only binders encountered
+\emph{after} the first move into an argument. If there is no such
+move, count none. Starting at $B[z:=A]$ in isolation, take any
+finite number of root events, possibly zero. If one can reach a
+term using none of the counted binders, the loss of the step
+is at most one.
+\end{theorem}
+\begin{proof}
+First count every enclosing binder. Allow several disjoint changes
+in a common term. At a changed position permit any reduction
+$P\red Q$ for which
+\[
+          P\leadsto^{k+1} Z,\qquad Q\leadsto^k Z
+\]
+with $Z$ independent of all enclosing binders. Call this a layer.
+With all enclosing binders counted, the proposed step is such a
+layer. Its first event is at the redex itself. Disjoint residuals in the weak
+calculus are treated by Balabonski \cite[Lemma~1]{sharing}.
+
+Applying the same substitution outside the layer preserves it.
+When a common binder fires, the arguments may themselves differ
+by a layer. The resulting bodies still differ by a layer.
+Indeed a change inside the body still has the two paths to the
+same substituted $Z$, since the paths are preserved by substitution
+and $Z$ ignores this binder. Copies of changes inserted elsewhere
+in the body remain disjoint. Thus changes inserted inside a changed
+position are accounted for by that position alone.
+
+Now allow a layer to be placed under a prefix of binders and
+operator edges with unchanged arguments. This gives the extra
+freedom needed before the first argument edge. Until the prefix
+is exhausted each binder that fires receives an unchanged
+argument. The same substitution on both sides preserves this
+extended form.
+
+Project the first root event. If a changed position is the whole
+term, the two computations agree after $k$ further events on
+the first side and $k$ events on the second. Exactly one event
+is lost and the final terms are identical. If the change is
+encountered while exposing the operator, both computations can
+first run to the same $Z$. All these events are internal to the
+pending application. In the other cases expose the operator
+recursively and use the substitution property at the outer
+contraction. Thus a retained event leaves another layer with
+the allowed prefix. This proves the assertion for complete runs
+by induction. If no event is lost, descent through a common
+constructor also preserves the condition, since moving under
+a binder removes a restriction. After the first loss the terms
+are identical, proving the bound for the entire path.
+\end{proof}
+
+Consequently if one reduction uses only such steps, the other
+can be arbitrary. There is a second useful case. Suppose each
+reduction acts on disjoint subterms, with bounded loss on each
+when taken in isolation. The two sets of positions may differ.
+Split the diagram at common constructors until one selected
+subterm is reached. There \cref{thm:loss} applies, and agreement
+passes back up through the constructors. In particular two
+single contractions from a common source always give agreement
+if their results are structurally comparable. This includes
+nested redexes in the two choices.
+
+\begin{example}\label{ex:recurring}
+Both reductions can have unbounded loss even in this last case.
+With $E$ as in \cref{ex:origin}, put
+\[
+ \begin{aligned}
+ \Delta&=\lambda x.x x, & G(x)&=\lambda k.k(\Delta x),\\
+ F&=\lambda x.E(E(G(x),I),\Omega), &
+ F_a&=\lambda x.E(G(x),a).
+ \end{aligned}
+\]
+From $T=\Delta F$, contracting the inner or outer $E$ gives
+$T_\Omega$ or $T_I$ respectively, where $T_a=\Delta F_a$.
+Then $T_\Omega\sqsubseteq_0 T_I$, and the exposed $\Omega,I$
+prevent two-sided structural agreement. Yet $DT_\Omega=DT_I$.
+The complete runs are
+\[
+        T\leadsto^4\lambda k.kT,\qquad
+        T_a\leadsto^3\lambda k.kT_a .
+\]
+In both cases $\Delta$ first duplicates its argument. The next
+event supplies the duplicate to the binder of $x$, and the
+remaining events remove the occurrences of $E$. Descend through
+the binder and into the argument of $k$. This restores the
+original pair after charging one. Iteration gives every finite
+loss on each reduction. In the inner contraction the binder of
+$x$ is the older of the two counted binders. Checking only the
+nearest one would give a false bound.
+\end{example}
+
 The question remains open. Can the single deletion in
 \cref{thm:one} preserve mutual comparison while changing the
 $\HH$-class? An apparent precedent is Selinger's
@@ -2016,7 +2174,7 @@ The declarations \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob
 
 \paragraph{Mutual comparison.}
 The remaining proof links refer to files in the local checkout at revision
-\file{f19bd55bf1115874e0ae5eeec2577f8f2450a285}.
+\file{73b2acf69c25fb51787c73b145bd4b890b5c970d}.
 
 In
 \href{../extension/Comparison.lean}{\file{Comparison.lean}},
@@ -2117,6 +2275,17 @@ at every step. The two contractions and path length in
 \href{../extension/RedexLadder.lean}{\file{Ladder.fork}
 and \file{Ladder.exactLength}}.
 
+For \cref{thm:loss}, see the
+\href{../extension/CompleteRuns.lean}{projection of complete runs} and
+\href{../extension/RunLoss.lean}{\file{Disagree.unbounded} and
+\file{Loss.factor}}. The proof of \cref{thm:local} starts with
+\href{../extension/WeakSteps.lean}{\file{OuterLayer.complete}}.
+For the bounds in context and the test at disjoint positions, see
+\href{../extension/Captured.lean}{\file{Contraction.budget},
+\file{persistentWitness} and \file{flatAgreement}}.
+The losses in \cref{ex:recurring} are proved in
+\href{../extension/Recurring.lean}{\file{Recurring.both}}.
+
 The iteration in \cref{ex:binary} and the discussion of Selinger are
 informal. The \href{../checks/Comparison.lean}{expanded statement checks}
 use the original equality and comparison relations.
@@ -2127,7 +2296,7 @@ Use Lean~4.33.1 with no external packages. From the repository root run
 \begin{center}
 \file{python3 scripts/verify\_orders.py}
 \end{center}
-This checks 516 exact axiom sets and runs ordinary and fresh kernel
+This checks 600 exact axiom sets and runs ordinary and fresh kernel
 replay on one import-free proof. The main results use
 \file{propext}, \file{Classical.choice} and \file{Quot.sound}.
 The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/output/orders.json}{earlier record}

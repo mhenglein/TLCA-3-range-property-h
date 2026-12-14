@@ -1,4 +1,4 @@
-import extension.RedexLadder
+import extension.OneTurn
 
 /- The lengths of complete root runs decrease under reduction. When
    there is no loss, the outer application has not been contracted. -/
@@ -123,7 +123,6 @@ theorem Complete.transport (p : Complete m t x) (q : Complete n u y)
   obtain ⟨_,d,g,h⟩ := p.matching l s
   obtain ⟨rfl,rfl⟩ := d.unique q
   exact ⟨rfl,g,h⟩
-
 
 private theorem separateRaw {a b : L} (h : Split i a b) :
     Separate Red a.raw b.raw := by
