@@ -213,6 +213,14 @@ To follow only the parts that matter, retain the enclosing context in the failed
 
 The [two growing examples](extension/GrowingDemand.lean) above now have at most one eligible position per run. Yet [Example 6.56](paper/FinitePatterns.pdf#page=50) passes the stronger tests along a single path. In a row of calls with the same argument, the operators all reduce to λb k.k b. Applying each output to I recovers the argument. Even the [paired selections](extension/MaskedRows.lean) work with two identical rows. The [closed starting term has no tie](extension/EtaRowsLimit.lean). What is missing from these rows is precisely the inequality in ℋ between the two sides.
 
+### When the argument passes through
+
+[Theorem 6.58](paper/FinitePatterns.pdf#page=51) tests the middle call against its one selected neighbour later in time. Suppose there are h root events between their positions. Give the middle operator a fresh z. If after h events the result is R z, the argument passes through. R may still use z. [The labelled test](extension/ForwardArgument.lean) shows how to use the projection at the later call for the argument of the earlier call. The only change to the argument is a possible increase in its root label.
+
+In the [single-term selection](extension/ForwardCriterion.lean), the interval in ≼ between the two operators in comparison order must then contain two different ℋ-classes. If R omits z, the two operators are β-convertible, so [the middle operator itself has a tie](extension/ForwardTransfer.lean). When R uses z, [Example 6.59](paper/FinitePatterns.pdf#page=52) shows that even strictly ordered operators can occur in two consecutive calls that require their arguments. In the paired selection the two middle operators must differ in ℋ. A reverse comparison between them follows with the additional hypotheses in the theorem.
+
+This [excludes Example 6.56](extension/EtaForward.lean) at radius one. It includes terms found by descending under binders, where an operator can be an iterated expansion of a free variable. The proof leaves open whether a strict witness can continually change the argument or preserve it while varying the operator interval.
+
 ### Following the original redexes
 
 [Theorem 6.28](paper/FinitePatterns.pdf#page=28) gives a test on any particular diagram X ⊑₀ Y, X →* U, Y →* V, V ⊑₀ U. Name the original redexes by their addresses. Keep the name on each surviving copy. Leave newly formed redexes unnamed. Let P and Q collect names used on the way to U and V respectively. At each live position where a named redex in V faces one in U, draw an edge **from the name in V to the name in U**. Liveness requires solvability all the way down to both redexes.

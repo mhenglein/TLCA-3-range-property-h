@@ -18,15 +18,20 @@ theorem DemandWitness.tied (h : DemandWitness .interval k x y) :
   obtain ⟨_,_,_,_,_,_,_,f,_,l,i,j,r,e,_,_,z,_,⟨d,w,_,q,_⟩,u⟩ := h
   exact ⟨_,_,_,f,intervalFailure l i j r e,z,⟨_,_,q⟩,u⟩
 
-theorem demandFailure (l : Approx x y) (i : Red x u) (j : Red y v)
-    (r : Approx v u) (ne : ¬ c.agrees x y u v) (hk : 0 < k) : DemandWitness c k x y := by
+theorem forwardFailure (l : Approx x y) (i : Red x u) (j : Red y v)
+    (r : Approx v u) (ne : ¬ c.agrees x y u v) (hk : 0 < k) : ForwardWitness c k x y := by
   obtain ⟨n,t,a,rfl⟩ := Flow.label i (mark x) (rawMark _)
   obtain ⟨m,w,b,rfl⟩ := Flow.label j (mark y) (rawMark _)
   obtain ⟨_,z⟩ := spreadPlain r (b.plain (plainMark _)) (a.plain (plainMark _))
   rw [← rawMark x,← rawMark y] at ne
-  have h := extractDemand (linkMark l) (a.mono (Nat.le_max_left n m))
+  have h := extractForward (linkMark l) (a.mono (Nat.le_max_left n m))
     (b.mono (Nat.le_max_right n m)) z ne hk
   rwa [rawMark,rawMark] at h
+
+theorem demandFailure (l : Approx x y) (i : Red x u) (j : Red y v)
+    (r : Approx v u) (ne : ¬ c.agrees x y u v) (hk : 0 < k) : DemandWitness c k x y := by
+  obtain ⟨_,_,_,_,_,_,_,f,g,z,p,q,o,e,s,d,_⟩ := forwardFailure l i j r ne hk
+  exact ⟨_,_,_,_,_,_,_,f,g,z,p,q,o,e,s,d⟩
 
 theorem DemandBound.agree (h : DemandBound x) (l : Approx x y) (i : Red x u) (j : Red y v)
     (r : Approx v u) : Sync x y ∧ Sync v u := by
