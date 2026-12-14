@@ -2679,6 +2679,266 @@ argument is $I$. Thus the bound depends on the representative,
 and unbounded selections alone do not produce a tie.
 \end{example}
 
+\subsection{A test on the open body of a redex}\label{sec:calls}
+
+Here is a test on \emph{both} reductions in the diagram
+\begin{equation}\label{eq:call}
+ X\sqsubseteq_0 Y,\qquad X\red U,\qquad Y\red V,\qquad V\sqsubseteq_0 U .
+\end{equation}
+It allows arbitrary copying. The test asks whether the last
+application of a body can disappear before the binder is used.
+
+\begin{theorem}\label{thm:calls}
+Consider each contraction $(\lambda x.B)A$ in both reductions.
+Substitute arbitrary terms for the outside variables, keeping $x$
+bound. In every instance with solvable contractum require one of
+the following.
+\begin{enumerate}
+\item The immediate contractum is an abstraction.
+\item The instantiated body, with $x$ still a variable, is $L N$
+and $L$ has no reduct that is an abstraction.
+\end{enumerate}
+Then $X\asymp Y$ and $V\asymp U$. In particular, both paths
+may freely mix abstractions as bodies with bodies $xN_1\cdots N_k$
+for $k>0$, with no restriction on the $N_i$.
+\end{theorem}
+
+\begin{proof}
+The test survives outside substitution by composition. It also
+survives reductions in the body and argument. Solvability pulls
+back, an abstraction stays an abstraction and the application
+$L N$ in the second case can only reduce component by component.
+
+For solvable $F A$ count how often we can repeat the following
+operation. Reduce $F$ to $\lambda x.L N$ with $L$ unable to reduce to an
+abstraction in this open body. Here we make no outside substitution.
+Continue from $(L N)[x:=A]$. Take the maximum count $c(F A)$.
+Each operation uses at least two units of head evaluation cost
+for application and substitution, since the intervening reductions
+cannot increase cost. Thus the maximum exists.
+
+The count is invariant under reductions of the two components.
+Indeed a choice after reduction of $F$ was available before.
+In the other direction join the chosen reduct of $F$ with the new
+operator. On the chosen side of the join the abstraction persists
+and $L N$ reduces separately in its children. Thus the two next
+applications differ by component reductions, also allowing reduction
+of $A$. Induction on the requested count proves the assertion.
+Structural comparison at a solvable lower application also preserves
+the count. Copy the operator reduction in either direction.
+The exposed abstraction, its body and the operator $L$ are solvable,
+so their constructors must match. Having an abstraction as a reduct
+is itself preserved and reflected by such copying. Substitution
+preserves structural comparison for the next count. Passing through
+the two directed certificates, one for the operators and one for the
+arguments, now gives
+\[
+  P\preceq_{\rm c}Q,\quad P\text{ solvable}
+      \quad\Longrightarrow\quad c(P)=c(Q).
+\]
+
+Factor a permitted reduction from an application either into
+reductions of its children or through a first outer contraction.
+Call the latter a crossing. These factorizations need not be unique.
+If the result is again an application, a crossing strictly lowers
+$c$. Each outer contraction must use case 2, since case 1 could
+never return to an application. It therefore supplies one operation,
+and all intervening component reductions preserve the count.
+
+Suppose agreement fails in \eqref{eq:call}. Choose such a diagram
+minimizing first the size of $U$, then the length of the complete
+run from $X$. All four terms are solvable, since otherwise both
+pairs agree by erasure. Variables are fixed and at abstractions
+we can descend to the bodies. At applications, if both paths split
+into their children we can again descend to a failing child.
+If both cross, perform one root event on each source. These events
+match under structural comparison. The events themselves need no
+permission. Both paths still reach their
+original targets by permitted steps. Indeed when the operator is
+already an abstraction we can substitute first and perform the
+component reductions on the copies. Otherwise apply the same
+argument within the operator until it exposes the abstraction.
+Agreement at the new sources would lift back by the paired steps
+of \cref{lem:plan}. This contradicts the second minimum.
+
+Hence one path crosses and the other splits. If $X\red U$ crosses,
+the split at $Y$ gives $X\preceq_{\rm c}V\preceq_{\rm c}U$.
+If $Y\red V$ crosses, we get $V\preceq_{\rm c}U\preceq_{\rm c}Y$.
+Either conclusion contradicts strict decrease.
+\end{proof}
+
+The proof needs only strict decrease at each permitted contraction
+from one solvable application to another. Thus in \emph{every} pair
+of lists of individual steps witnessing failure, at least one list
+has a step with the following property. After outside substitution
+and reductions of its body and argument there is a solvable instance
+returning an application without strict decrease. Its body is $x$
+or an application whose operator can reduce to an abstraction.
+Indeed the instances so obtained from each list form a class closed
+under both operations used in the proof.
+
+\subsection{One complete development separates two tests}\label{sec:wrap}
+
+We can now compare a proved implication with an open one.
+Let $E(T)=\lambda k.Tk$ with $k$ fresh each time. Write
+$\longrightarrow_G^*$ for finite sequences in arbitrary contexts
+of just the following two moves, with the usual fresh names.
+\begin{align*}
+ E(\lambda x.E(B)) &\longrightarrow \lambda x.E(B),\\
+ (\lambda x.E(B))\,E(A)&\longrightarrow E(B[x:=E(A)]) .
+\end{align*}
+The first contracts a $\beta$-redex under $k$, and the second
+contracts one at the root. Each individual contractum is an
+abstraction. We use $E$ as syntax. Adding an $\eta$-rule to
+$\HH$ would change the theory, as in the distinction between
+$\HH$ and its extensional closure in \cite[Notation~1.15 and
+Definition~1.16]{extensionality}.
+
+\begin{theorem}\label{thm:wrap}
+Suppose $S\longrightarrow_G^*T$ and $S\longrightarrow_G^*U$.
+Then
+\[
+ T\sqsubseteq_0 Y\sqsubseteq_0 U\quad\Longrightarrow\quad T\eqh Y .
+\]
+For closed terms, the universal validity of the following variant
+is equivalent to $\mathcal A$.
+\begin{equation}\label{eq:next}
+ DT\sqsubseteq_0 Y\sqsubseteq_0 DU\quad\Longrightarrow\quad DT\eqh Y .
+\end{equation}
+There is a dual test. Suppose $X\sqsubseteq_0 Y\sqsubseteq_0 Z$,
+$X\longrightarrow_G^*T$ and $Z\longrightarrow_G^*U$. Then $T=U$
+implies $X\eqh Y$. Replacing $T=U$ by $DT=DU$ gives another
+statement equivalent on closed terms to $\mathcal A$.
+\end{theorem}
+
+In the first test both ends are reducts of $S$, so their equality
+in $\HH$ is automatic. The question is about the term between
+them. Likewise in the dual test the ends already have a common
+reduct. The equality $DT=DU$ in its hypothesis is literal, up to bound names.
+
+\begin{proof}
+The two assertions without $D$ follow from \cref{thm:calls} with
+equal sources or equal targets in \eqref{eq:call}, followed by
+\cref{lem:clocks} at the common stage. Both variants with $D$
+follow from $\mathcal A$ by \cref{thm:interval}. For the converses
+we encode each node with its own wrapper,
+\[
+ \widehat x=E(x),\quad
+ \widehat{\lambda x.B}=E(\lambda x.\widehat B),\quad
+ \widehat{F A}=E(\widehat F\,\widehat A).
+\]
+We need two properties, including on open terms.
+
+\emph{Simulation.} Give every node any positive number of wrappers.
+Such decorations are closed under substitution of decorated terms.
+A decorated abstraction can shed all wrappers surrounding its
+binder by the first move, from inside out. At a redex use this
+operation on the operator and then the second move. The enclosing
+wrappers remain in place around the decorated result. At a
+substituted occurrence the wrappers of the variable and the
+argument accumulate. Thus
+\[
+ A\red B\quad\Longrightarrow\quad
+ \widehat A\longrightarrow_G^*T,\qquad
+ T\Rightarrow\widehat B,\qquad DT=D\widehat B
+\]
+for some decoration $T$ of $B$. Indeed the single parallel step
+$\Rightarrow$ removes surplus wrappers by $E(E(M))\to_\beta E(M)$.
+Inside the outer binder $k$ it contracts $E(M)k$. Nested removals
+are allowed, since the inner removals can be made in the body
+before substitution. Such a step leaves $D$ unchanged. Locally
+$D(E(\lambda x.M))=D(\lambda x.M)$, and the removal preserves
+the outer lambda, so enclosing applications keep their redex status.
+
+\emph{Reflection.} Say $t$ represents $X$ by the following grammar.
+Variables represent themselves. An abstraction represents an
+abstraction if the body represents its body and is itself syntactically
+an abstraction. An application represents an application component
+by component, with the same extra condition on the argument.
+Finally $E(t)$ represents whatever $t$ represents. The grammar
+includes all the decorations above.
+
+A representative is solvable exactly when its original is.
+More generally inserting finitely many wrappers anywhere preserves
+and reflects head convergence. In head evaluation with a pending
+argument the wrapper consumes that argument and passes it to the
+enclosed term. With an empty stack, $E(M)$ converges exactly when
+$M$ does. For the forward implication drop the fresh argument.
+For the reverse, reduce $M$ to head form. A variable head takes
+the extra argument, and an abstraction consumes it by renaming.
+These observations apply under substitution. Formally induct
+in each direction on successful evaluations with corresponding
+stacks, stripping outer wrappers before a step of the original
+evaluation. This proves preservation of $\sqsubseteq_0$ and
+$\simeq_0$ by encoding.
+
+An arbitrary parallel step on a representative decodes to a
+parallel step on its original, possibly doing nothing. Here are
+details of the induction. Substitution of representatives preserves
+the grammar, since a lambda body or argument required to start
+with a binder retains it. For $E(t)$ the result either keeps the
+wrapper around a parallel reduct of $t$, or drops it if $t$ was
+a lambda. In the latter case substituting the fresh variable
+just restores the binder. To handle operator position, prove at
+the same time that if a representative lambda develops to
+$\lambda x.b$, its application to a representative lambda
+developing to $a$ can decode the result $b[x:=a]$ in one parallel
+step of the original application. A genuine abstraction uses
+ordinary parallel substitution. A surviving wrapper simply
+rebuilds the application, whose argument is still a lambda.
+A dropped wrapper uses the induction assertion for its child.
+
+Both structural relations reflect through representatives.
+At a matched live lambda the body distinguishes a genuine
+abstraction from a wrapper, since only the latter has application
+body. For two wrappers strip the fresh binders and the common last
+argument. All other matches descend directly, and erasures use
+the solvability equivalence. Applying this to the two kinds of
+certificates in \cref{sec:order}, and using simulation in the
+other direction, proves separately
+\[
+ \widehat X\eqh\widehat Y\ \Longleftrightarrow\ X\eqh Y,\qquad
+ \widehat X\preceq\widehat Y\ \Longleftrightarrow\ X\preceq Y .
+\]
+
+Now take the closed diagram in \cref{thm:interval}. Simulate the
+two paths out of $A$. This gives $G$-reductions from $\widehat A$
+to $T,U$ with $DT=D\widehat X$ and $DU=D\widehat Z$. The structural
+interval persists with middle term $D\widehat Y$. Applying
+\eqref{eq:next} and reflecting equality gives $X\eqh Y$.
+For the dual test simulate instead the two paths to $W$, obtaining
+$DT=D\widehat W=DU$. Keep the original encoded interval and
+again reflect equality.
+\end{proof}
+
+\begin{remark}\label{rem:lag}
+The encoding changes the first common stage by at most one pass.
+Indeed $D$ decodes to exactly $D$, using $D(E(M)A)=D(MA)$ and
+$D(E(M))=E(DM)$ when $M$ is not a lambda. The same identities
+give $D(E(t))=D\widehat X$ for every representative $t$ of $X$,
+by induction on the grammar. For the application case insert
+a wrapper around the operator and use the induction hypothesis
+on its developed body and on the argument, which starts with a
+binder. Hence $D^{n+1}\widehat X=D(\widehat{D^nX})$. Agreement
+at stage $n$ thus lifts at stage $n+1$, and always reflects at $n$.
+
+For $I$ and $\lambda x.I x$, the originals agree after one pass.
+The encodings then have bodies $E(x)$ and $E^3(x)$, and agree
+after two. On $X\sqsubseteq_0 Y$ there is no delay. At stage $n$
+the representatives are still structurally ordered. If their
+originals match by $\simeq_0$, every erasure on the lower side
+faces an unsolvable above it by the solvability equivalence.
+Induction through the matching constructors gives $\simeq_0$
+on the representatives already at that stage.
+\end{remark}
+
+Thus the precise open step in \eqref{eq:next} is whether a
+comparison that appears after one pass suffices. Any failure
+requires $T,U$ to be structurally incomparable in both directions,
+since either comparison gives $T\asymp U$ by \cref{thm:calls}.
+Even $S\asymp T$ or $S\asymp U$ would suffice by the argument
+in \cref{sec:onearm} applied after one pass.
+
 Can the single deletion in \cref{thm:one} preserve mutual comparison
 while changing the $\HH$-class? This remains open. Although the
 step $P_T\to_\beta Q_T$ has a closed normal operator, a certificate
@@ -2783,7 +3043,7 @@ The declarations \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob
 
 \paragraph{Mutual comparison.}
 The remaining proof links refer to files in the local checkout at revision
-\file{f194e28da6e189f9dd60c5ff458f55b405422009}.
+\file{25003a16004569cfb41b92f7e2fd3cc8d15221cf}.
 
 In
 \href{../extension/Comparison.lean}{\file{Comparison.lean}},
@@ -2954,6 +3214,31 @@ Iteration from the endpoints of complete runs uses
 checked separately in \href{../extension/RunExamples.lean}{\file{Towers.bounded}
 and \file{Towers.unbounded}}.
 
+For \cref{thm:calls}, see
+\href{../extension/OpenCalls.lean}{\file{Calls.ordered}},
+\href{../extension/RootCrossing.lean}{\file{Crosses.cut}},
+\href{../extension/FirstCrossing.lean}{\file{firstCrossing}} and
+\href{../extension/CallDecrease.lean}{\file{falling}}.
+The \href{../extension/ExposedBodies.lean}{test on open bodies} is
+\file{exposedAgree}. The
+\href{../extension/CallInstances.lean}{necessary exception} is
+\file{Disagree.exception}.
+
+For \cref{thm:wrap}, the \href{../extension/EtaObservation.lean}{solvability
+argument} is \file{Expansion.live}. The grammar is
+\href{../extension/WrappedTerms.lean}{\file{Rep}}, with reduction
+proved in \href{../extension/DecodeBeta.lean}{\file{Rep.par}}.
+See \href{../extension/TwoContractions.lean}{\file{Grow} and
+\file{Trim}}, the \href{../extension/PositiveWrappers.lean}{simulation}
+and the \href{../extension/WrappedComparison.lean}{two reflection
+results}. The proofs of
+\href{../extension/WrappedPass.lean}{\file{Trim.pass}} and
+\href{../extension/GrowthAgreement.lean}{\file{nextFork} and
+\file{nextJoin}} keep the role of $D$ explicit.
+\Cref{rem:lag} uses
+\href{../extension/WrappedStages.lean}{\file{stage}, \file{lag}
+and \file{aligned}}.
+
 The iteration in \cref{ex:binary} and the discussion of Selinger are
 informal. The \href{../checks/Comparison.lean}{expanded statement checks}
 use the original equality and comparison relations.
@@ -2964,7 +3249,7 @@ Use Lean~4.33.1 with no external packages. From the repository root run
 \begin{center}
 \file{python3 scripts/verify\_orders.py}
 \end{center}
-This checks 944 exact axiom sets and runs ordinary and fresh kernel
+This checks 1064 exact axiom sets and runs ordinary and fresh kernel
 replay on one import-free proof. The main results use
 \file{propext}, \file{Classical.choice} and \file{Quot.sound}.
 The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/output/orders.json}{earlier record}

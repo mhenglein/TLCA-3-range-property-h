@@ -18,13 +18,17 @@ The common lower bounds of `1110` and `1101` are `0000`, `1000` and `0100`. The 
 
 [Theorem 6.3](paper/FinitePatterns.pdf#page=15) gives a second test. A range with both a missing meet and two distinct mutually comparable values exists at size `n` exactly when `n ≥ 6` and the general implication fails. At six, the only possible shape duplicates one point of the five-point diagram.
 
-An equivalent [test](extension/FixedInputs.lean) asks whether `F I ≼ F Ω` implies `F I =ℋ F Ω` for every closed `F`, with no restriction on its range. [Theorem 6.22](paper/FinitePatterns.pdf#page=24) reduces this to erasing one variable in the second copy of a normal form. [Theorem 6.42](paper/FinitePatterns.pdf#page=36) gives a necessary condition for a counterexample. Starting at **any representative** of either class, one can follow a single path of successively longer runs. Within those runs the operators and arguments must form arbitrarily long chains in the same direction, even after excluding identity operators. The [proof notes](Proof.md#mutual-comparison) give the precise test and the remaining question.
+A [test on two inputs](extension/FixedInputs.lean) asks whether `F I ≼ F Ω` implies `F I =ℋ F Ω` for every closed `F`. This is equivalent to the open question, even without a range bound on `F`.
+
+[Theorem 6.45](paper/FinitePatterns.pdf#page=40) isolates the gap in a reduction argument. Start with one term and take two paths using only two specified β moves. Each contraction immediately returns an abstraction. If the results are structurally comparable, every term structurally between them equals both in ℋ. **Does this still hold if we first develop all current redexes once on each side?** That single change gives the full open question. The [proof notes](Proof.md#mutual-comparison) explain the moves and why the intermediate term matters.
 
 Suppose two reductions from one term give structurally comparable results. Both results and every structural intermediate agree in ℋ if one reduction meets any of these conditions.
 
 - It is [weak](paper/FinitePatterns.pdf#page=29). No redex it contracts uses a variable bound by its context.
 - It is [a single step with a closed β-normal operator](paper/FinitePatterns.pdf#page=31). Its argument can be open.
 - It uses [a class of redexes satisfying a depth bound](paper/FinitePatterns.pdf#page=34). This allows repeated [guarded copying](extension/GuardedCopies.lean) under binders.
+
+There is also a [test on both paths](paper/FinitePatterns.pdf#page=39) that allows arbitrary copying, including repeated self-application. For other equivalent tests and necessary conditions see [the single deletion](paper/FinitePatterns.pdf#page=24) and [ordered runs from any representative](paper/FinitePatterns.pdf#page=36).
 
 These results have had internal AI review. Priority is unconfirmed.
 
@@ -55,7 +59,7 @@ python3 scripts/verify_orders.py
 python3 scripts/build_papers.py
 ```
 
-The [proof checker](scripts/verify_orders.py) combines all proofs, checks the expanded [order](checks/Five.lean) and [comparison](checks/Comparison.lean) statements and 944 exact axiom sets, then runs ordinary and fresh kernel replay. It writes the standalone source to `.work/Orders.lean`. See the [receipt](output/orders.json).
+The [proof checker](scripts/verify_orders.py) combines all proofs, checks the expanded [order](checks/Five.lean) and [comparison](checks/Comparison.lean) statements and 1064 exact axiom sets, then runs ordinary and fresh kernel replay. It writes the standalone source to `.work/Orders.lean`. See the [receipt](output/orders.json).
 
 To build just the papers, run `python3 scripts/build_papers.py` at the root of the checkout or extracted package. The [paper builder](scripts/build_papers.py) uses Tectonic 0.17.0. Add `--only-cached` for a populated offline cache.
 
