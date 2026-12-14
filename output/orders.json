@@ -153,6 +153,11 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Family.exact": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Machine.exhaustive": [
       "Classical.choice",
       "Quot.sound",
@@ -187,6 +192,11 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.closedCriterion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.compile": [
       "Classical.choice",
       "Quot.sound",
@@ -207,6 +217,11 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.finiteCriterion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.finiteOrders": [
       "Classical.choice",
       "Quot.sound",
@@ -217,12 +232,22 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.imageH": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.imageOrder": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "RangeH.Marks.intercept": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.intervalCriterion": [
       "Classical.choice",
       "Quot.sound",
       "propext"
@@ -270,6 +295,11 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.reflectH": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.rejectShort": [
       "Quot.sound",
       "propext"
@@ -280,6 +310,16 @@
       "propext"
     ],
     "RangeH.Marks.stageProg": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.threeCriterion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.threeOfPair": [
       "Classical.choice",
       "Quot.sound",
       "propext"
@@ -606,14 +646,17 @@
   "lean_commit": "819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
   "replayed_module": "Orders",
   "sha256": {
+    "checks/Comparison.lean": "84df8f42ae4f4b121c561794762630c0fc4014897e4f91f896ce700c5f461015",
     "checks/Counterexample.lean": "8ccb74067d297291bd6b829af9731555691fd2d85a4a74ae394ad81c199a331c",
     "checks/Five.lean": "9c884c5e6bb65565a4eee275df562ab5f0ee1d7f67594934a426039914ebaf62",
     "checks/Meets.lean": "20bab4fbd1845a0e92f09bf671df450c4f065924b6e2333fcdc23ede2f841069",
+    "checks/comparison.txt": "d621c2a5d13e83214b50b4a1fafdcdf4a85160fa0f00dae1ef87cda3488d4328",
     "checks/counterexample.txt": "d1ee089c1479ee1ea73103a3d3eeb3851a6f755b087ade1ca91e852df3bb8673",
     "checks/expected.txt": "73bce9084d4009863762f06df63e40ff3302eb495055e17abffb2395281e7fc5",
     "checks/meets.txt": "f5e77b530b35a84480261ec2c1dca7137ac529ae058ea61bdb87ad12615fdc2b",
     "checks/orders.txt": "76b7f51ba612f8ad1f116b12048bc8c1305fc3705069a220e0da888b8a29799e",
     "checks/patterns.txt": "e85a0116d13a98b9599cdc656295ad3950d29853bf7c4c42dd1fb8f54bd2f0b8",
+    "extension/Comparison.lean": "248b8da00c98bfce296be1c971316636c34e7de7e788f3b380cdfd132ebaa379",
     "extension/FiniteOrders.lean": "c6b424991f8b62981e04dd4c761310e4754e6c9f38eff9f122bd7368742f0f06",
     "extension/Five.lean": "77949a752174229e12a419a342b48c93049924a9a5c1fd3b579fed0f26e3d11c",
     "extension/MarkArity.lean": "abbe687f8a19ac07eb0457960933d22d0981e4e84dad07426e62d58f37a05a4e",
@@ -634,9 +677,9 @@
     "output/TLCA3.lean": "88bc1cf2677c9ade16c087e070fffe00786f435b36ec612f128374220ad8cb04",
     "output/meets.json": "72a4ef8d2e1b6d97c17f129b07836aa4cac4ebebf6a6a3e77324fef989fbb5ae",
     "scripts/verify.py": "d881ad608bace21d3733059171b2fe2bbbdeb9dcfc2c3698f0c62f21a4a497ab",
-    "scripts/verify_orders.py": "773c132cae7e45adb8da236769b9148a92118dea0b0537edac3f56a6faa3f25c",
+    "scripts/verify_orders.py": "13184a1756979c8514188763b7d387fddffc88f3d25205f5a7ca12a4ea4bd15b",
     "scripts/verify_patterns.py": "b65440f53b30bbb00a0bcfda6aec6ba8586c3b86742b5063a4e4d8c308e7b1e6"
   },
-  "standalone_sha256": "04fbb0dccb39e2539fcad5d5868ec37807a81de32eaa839a471592d61e22f323",
+  "standalone_sha256": "2683d866556d7239c1e1b039aebec1db65f6e5029bf6c1757534b8298fcc2ab3",
   "status": "pass"
 }

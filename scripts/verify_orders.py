@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay the marked construction, the finite-order theorem and the exact meet spectrum."""
+"""Replay the marked construction, finite orders, meet spectrum and comparison criteria."""
 import hashlib
 import json
 import re
@@ -24,10 +24,11 @@ def check():
         for name, sha in f["sha256"].items():
             require(digest(ROOT / name) == sha, "Changed prior input " + name)
     specs = [ROOT / "checks" / name for name in
-             ("expected.txt", "patterns.txt", "counterexample.txt", "meets.txt", "orders.txt")]
+             ("expected.txt", "patterns.txt", "counterexample.txt", "meets.txt", "orders.txt",
+              "comparison.txt")]
     rows = [line.split() for f in specs for line in f.read_text().splitlines() if line.strip()]
     expected = {r[0]: sorted(r[1:]) for r in rows}
-    require(len(rows) == len(expected) == 131 and
+    require(len(rows) == len(expected) == 139 and
             all(set(a) <= {"propext", "Classical.choice", "Quot.sound"} for a in expected.values()),
             "Unexpected list of axiom sets")
     earlier = ["extension/OrderedRanges", "extension/Spaced", "extension/NoLattice",
@@ -36,7 +37,8 @@ def check():
     added = ["extension/" + name for name in
              ("MarkStep", "MarkArity", "MarkCapture", "MarkCode", "MarkDriver", "MarkOrder",
               "MarkFamily", "FiniteOrders", "Five")] + ["checks/Five"]
-    files = [ROOT / (n + ".lean") for n in earlier + added]
+    comparison = ["extension/Comparison", "checks/Comparison"]
+    files = [ROOT / (n + ".lean") for n in earlier + added + comparison]
     inputs = [base, old, *specs, *files, ROOT / "scripts/verify.py",
               ROOT / "scripts/verify_patterns.py", ROOT / "lean-toolchain", Path(__file__).resolve()]
     hashes = {str(p.relative_to(ROOT)): digest(p) for p in inputs}
@@ -46,6 +48,11 @@ def check():
         if i == len(earlier):
             require(hashlib.sha256(source.encode()).hexdigest() == prior["standalone_sha256"],
                     "Earlier standalone source mismatch")
+        if i == len(earlier) + len(added):
+            # The order construction at 76bd3fa is unchanged.
+            require(hashlib.sha256(source.encode()).hexdigest() ==
+                    "04fbb0dccb39e2539fcad5d5868ec37807a81de32eaa839a471592d61e22f323",
+                    "Finite-order standalone source mismatch")
         lines = path.read_text().splitlines(keepends=True)
         while lines and lines[0].startswith("import "):
             dep = lines.pop(0).removeprefix("import ").strip()
@@ -61,7 +68,7 @@ def check():
         checker = Path(run(cwd, "lean", "--print-prefix").strip()) / "bin/leanchecker"
         src = cwd / "Orders.lean"
         src.write_text(source)
-        out = run(cwd, "lean", "-j2", "-o", "Orders.olean", src.name)
+        out = run(cwd, "lean", "-j1", "-o", "Orders.olean", src.name)
         reports = REPORT.findall(out)
         found = {name: sorted(a.strip() for a in deps.split(",") if a.strip())
                  for name, deps in reports}
