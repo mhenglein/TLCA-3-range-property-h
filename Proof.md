@@ -71,6 +71,31 @@ For the five points, a tag records the points below its index as a tuple of `I` 
 | [`H`](RangeH/Theory.lean) | [`Twin`](RangeH/Generic.lean) matches constructors and permits erasing a pair of unsolvable subterms. |
 | [`Below`](extension/OrderedRanges.lean) | `Approx` matches constructors and permits any term opposite an unsolvable on the left. |
 
+### The local question
+
+Call U a pruning of T if U ⊑₀ T. Say that **T is protected** if every pruning U for which T ≼ U satisfies T =ℋ U. This quantifies over all prunings, including open ones. It concerns a particular term, so replacing T by an ℋ-equal term needs justification.
+
+Write ⟨X,Y⟩ = λk.k X Y with k fresh and δ = λz.⟨z,z⟩. Take X ⊑₀ A and Y ⊑₀ A. Fix a one-hole context C, which may bind variables at the hole.
+
+```text
+S = C[δ A]      →β      T = C[⟨A,A⟩]
+                         ↑ ⊑₀
+                        M = C[⟨X,Y⟩]
+```
+
+**Next decisive question.** Can S be protected while T ≼ M and T ≠ℋ M? By [Theorems 6.14 and 6.15](paper/FinitePatterns.pdf#page=20) a yes gives a strict pair, and any strict pair anywhere forces a yes with the following restrictions.
+
+- S, T and M are closed. X and Y are solvable and ℋ-distinct. A is their [least common enlargement](extension/Boundary.lean) for ⊑₀. It retains the union of their surviving syntax. This asserts no join in the range order.
+- Any further pruning U ⊑₀ M with T ≼ U either matches M up to two-sided erasure or equals T in ℋ. Choose a failing pruning of minimum live size, then retain its surrounding context on both sides. [The proof](extension/Mixed.lean) transfers protection to the pruned context with the smaller shared argument.
+
+The [factorization](extension/Factor.lean) expresses every finite β-reduction using expansions, contractions that use the argument at most once, and copies by δ. [Protection](extension/Protection.lean) survives the first two moves. If it also survives copying, choose a minimum-live-size pruning P of any A with A ≼ P. Then P and all its reducts are protected. For B mutually comparable with A, a comparison certificate from B to P puts a reduct of B below a reduct of P structurally. The reverse comparison gives B =ℋ P by protection. The same argument gives A =ℋ P.
+
+[Prunings lift](extension/Pruning.lean) through duplication if every solvable pruning of the argument equals it in ℋ. For δ alone this condition is necessary. With A = ⟨I,I⟩, one copy can be pruned to ⟨Ω,I⟩ while the other remains A. No pruning of δ A represents that mixed pair, because any two solvable projections before duplication must reduce to the very same argument. [This example](extension/CopyGap.lean) refutes unrestricted lifting. It does **not** refute antisymmetry.
+
+[Transport](extension/Transport.lean) allows β-reduction, structural enlargement within an ℋ-class, and reverse contractions satisfying the lifting condition or using the argument at most once, under all contexts. It matches prunings again by transport. In X ⊑₀ Y ⊑₀ Z, a transport path from Z to X gives equality. Pull Y back to a pruning of X. This yields a new interval ending at Y, with a strictly smaller top unless Y already matches Z. In a strict pair A,B the [loss of transport](extension/CopyRate.lean) would recur within a fixed number c of complete developments. Write D for complete development. For every n and every further reduct W of Dⁿ⁺ᶜ A there is no transport path from W to a pruning of Dⁿ A.
+
+### Certificates and parallel steps
+
 These rules apply under binders. The two inequalities can have different certificates. Confluence joins the two reductions from the middle term. [`sandwich`](extension/Comparison.lean) then copies those extensions to the outer terms. This gives
 
 ```text
@@ -82,7 +107,7 @@ Here ⊑₀ is `Approx` and the arrows are finite β-reduction. The common reduc
 
 [`intervalOfRed`](extension/HeadClocks.lean) settles the case of a β-reduction between the endpoints. On a solvable application the head cost is identical along structural comparison. A root contraction would strictly decrease that cost. We may also restrict to closed terms by abstracting all free variables and reflecting ℋ-equality through the binders.
 
-**Next decisive question.** Let D contract all redexes present at the start of a parallel step. For all closed X ⊑₀ Y ⊑₀ Z and all n, does `Z →* Dⁿ X` force `X =ℋ Y`? This [single-reduction test](extension/Rate.lean) is equivalent to the original question. If X reaches W in n parallel steps, completing those steps in reverse order takes W to Dⁿ X. Conversely, the test assumes a common reduct of the endpoints, so any failure gives a strict witness.
+Let D contract all redexes present at the start of a parallel step. For all closed X ⊑₀ Y ⊑₀ Z and all n, does `Z →* Dⁿ X` force `X =ℋ Y`? This [single-reduction test](extension/Rate.lean) is equivalent to the original question. If X reaches W in n parallel steps, completing those steps in reverse order takes W to Dⁿ X. Conversely, the test assumes a common reduct of the endpoints, so any failure gives a strict witness.
 
 [Counting parallel steps](extension/Rounds.lean) sharpens that test. Write ⇒ᵐ for at most m parallel steps. Either diagram below is a return with counts (m,n).
 

@@ -1192,8 +1192,154 @@ since $I\sqsubseteq_0 D^{h+1}Y$ forces literal equality.
 \Cref{lem:shortcut} gives the first stage admitting a shorter return.
 \end{example}
 
-The question remains open. In \cref{thm:short} can both returns
-occur with $X\neqh Y$? An apparent precedent is Selinger's
+\subsection{Where two copies can first differ}\label{sec:copies}
+
+A \emph{pruning} of $T$ is any $U\sqsubseteq_0 T$. Call $T$
+\emph{protected} if
+\[
+   U\sqsubseteq_0 T,\quad T\preceq U \quad\Longrightarrow\quad T\eqh U .
+\]
+This condition concerns the syntax of $T$. It quantifies over all
+prunings, even open ones. We ask whether a single contraction
+\[
+  \delta A \longrightarrow_\beta \pr{A}{A},
+  \qquad \delta=\lambda z.\pr{z}{z},\qquad
+  \pr{X}{Y}=\lambda k.kXY
+\]
+can destroy protection inside a one-hole context. The pair binder
+$k$ is fresh for $X,Y$. Binders in the context may bind variables
+at the hole.
+
+\begin{lemma}\label{lem:lift}
+Protection is preserved by arbitrary $\beta$-expansions and by
+contractions $(\lambda z.B)A\longrightarrow_\beta B[A/z]$ in
+which $z$ occurs free at most once in $B$. It is also preserved
+if every solvable pruning of $A$ equals $A$ in $\HH$, regardless
+of the number of occurrences. All these changes may be made in
+a context.
+\end{lemma}
+\begin{proof}
+It suffices that each pruning after the change has an
+$\HH$-equal pruning before it. Indeed, the two unpruned terms are
+equal in $\HH$, so a reverse comparison carries back and protection
+applies. The lifting property passes to contexts by matching the
+constructors down to the hole. An erasure above it already works
+on both sides. For expansions, simply copy the reduction to the
+pruning by \cref{lem:directed}.
+
+For a contraction trace a pruning of $B[A/z]$ through $B$.
+An erased subtree can be replaced by $\Omega$ in the body itself.
+At a surviving occurrence of $z$ one finds a pruning of $A$,
+with free indices shifted past any intervening binders. Undoing
+this shift and shifting back preserves the term up to $\simeq_0$,
+since any new indices occur only in unsolvable subterms.
+With at most one occurrence, use that pruning as the new argument,
+keeping $A$ if there is no surviving occurrence. With several
+occurrences under the last hypothesis, use $A$ throughout and put
+$\Omega$ in the body at each unsolvable copy. In either case
+contracting the pruned redex gives the required class.
+\end{proof}
+
+The last condition is exact for lifting through $\delta A$ itself.
+Given a solvable pruning $X$ of $A$, try lifting $\pr{X}{A}$.
+Both projections of the lift must be solvable. A pruning before
+the contraction has a single argument. Erasing either use of the
+variable makes the corresponding projection unsolvable, and
+erasing the head of the pair or an enclosing abstraction spoils
+both. Hence both projections reduce to the same pruned argument
+and $X\eqh A$. For instance, with $A=\pr{I}{I}$ and
+$X=\pr{\Omega}{I}$ the first projections differ in $\HH$.
+This is a failure of lifting. The terms $\delta A$ and
+$\pr{A}{A}$ are still equal in $\HH$.
+
+\begin{theorem}\label{thm:copies}
+Statement $\mathcal A$ holds if and only if protection of
+$C[\delta A]$ implies protection of $C[\pr{A}{A}]$ for every
+one-hole context $C$ and argument $A$.
+\end{theorem}
+\begin{proof}
+If $\mathcal A$ holds, every term is protected. Conversely suppose
+the indicated step preserves protection. We show that this implies
+preservation under every $\beta$-reduction.
+
+Factor $(\lambda z.B)A\longrightarrow_\beta B[A/z]$ by induction
+on the size of $B$. For a variable use \cref{lem:lift}. For
+$B=UV$ put $F=\lambda z.U$ and $G=\lambda z.V$. Inside the
+abstraction expand $UV$ to
+\[
+  (\delta z)(\lambda u v.Fu(Gv))
+\]
+with fresh $u,v$. This reduces back to $UV$. Now the outer
+substitution uses $z$ once. Contract $\delta A$ and apply the
+pair to the displayed continuation. The pair and the two binders in the continuation each
+use their argument once. This gives $(FA)(GA)$.
+Apply induction to $U$ and $V$. For $B=\lambda y.U$, take $y$
+fresh for $A$ and expand the body under $y$ to
+$(\lambda w.U[w/z])z$ with $w$ fresh. The outer substitution
+again uses $z$ only once. Apply induction under $y$ to the renamed
+body. This proves the factorization, also in a context.
+
+Given $A\sim B$, choose a pruning $P$ of $A$ of minimum $s(P)$
+subject to $A\preceq P$. It is protected, since a contrary
+pruning strictly decreases $s$. Thus every reduct of $P$ is
+protected. For either $T=A$ or $T=B$ we have $T\sim P$.
+Take a certificate $T\red U$, $P\red V$, $U\sqsubseteq_0 V$.
+Since $V\preceq U$, protection gives $V\eqh U$. Both $A$ and $B$
+therefore equal $P$ in $\HH$.
+\end{proof}
+
+\begin{theorem}\label{thm:mixed}
+If $\mathcal A$ fails, there are a one-hole context $C$ and terms
+$A,X,Y$ for which
+\[
+ S=C[\delta A],\qquad T=C[\pr{A}{A}],\qquad M=C[\pr{X}{Y}]
+\]
+are closed, $S$ is protected, $T\preceq M$ and $T\neqh M$.
+Moreover the following hold.
+\begin{enumerate}
+\item $X,Y$ are solvable and $X\neqh Y$. The term $A$ is a least
+      common upper bound of $X,Y$ for $\sqsubseteq_0$.
+\item Every $U\sqsubseteq_0 M$ with $T\preceq U$ satisfies
+      $U\simeq_0 M$ or $U\eqh T$.
+\end{enumerate}
+Conversely any such instance refutes $\mathcal A$.
+\end{theorem}
+\begin{proof}
+Start with a loss of protection at $C_0[\delta A_0]$ and write
+$T_0=C_0[\pr{A_0}{A_0}]$. Choose a pruning $M_0$ of $T_0$ of
+minimum $s(M_0)$ with $T_0\preceq M_0$ and $T_0\neqh M_0$.
+This gives the second condition for $T_0,M_0$.
+
+Follow the pruning down to the pair. An erasure above or at the
+pair would lift immediately. Thus we have a pruned context $C$
+and, up to $\simeq_0$, a pair of prunings $X,Y$ of $A_0$.
+Indeed the head variable of a solvable pruned pair must survive.
+Undo the shift past its binder as in \cref{lem:lift}.
+If one copy were unsolvable we could erase just that occurrence
+of $z$ in $\delta$ and supply the other copy. If $X\eqh Y$ we
+could supply $X$ for both. Either lift contradicts protection.
+
+Form $A$ by retaining the union of the surviving syntax of $X,Y$.
+Where one term is unsolvable take the other. Where both are
+solvable their outer constructors agree, so recurse on the children.
+Induction gives the asserted least upper bound, in particular
+$A\sqsubseteq_0 A_0$. This bound concerns raw syntax alone.
+
+Now $M_0\simeq_0 M\sqsubseteq_0 T\eqh S$ and $S$ is a pruning of
+$C_0[\delta A_0]$. Since $T_0\preceq M_0$, protection gives
+$S\eqh T_0$. A pruning in the same class inherits protection by
+transitivity. The second condition also transfers to $T,M$.
+Finally abstract all remaining free variables in common around
+the context. Both conditions on prunings persist, since comparison
+and equality reflect through a binder and a wholly erased
+abstraction can compare both ways only with an unsolvable.
+The converse follows from $M\sqsubseteq_0 T$.
+\end{proof}
+
+The question remains open. Under the two restrictions in
+\cref{thm:mixed}, can $T\preceq M$ hold with $T\neqh M$ when $S$
+is protected? An apparent
+precedent is Selinger's
 construction for $\beta$ and $\beta\eta$ \cite[Proposition~2.1 and
 \S4.4.2]{selinger}. There the recursive head call repeats without
 reaching a head variable. The terms it separates are unsolvable and
@@ -1292,8 +1438,10 @@ The declarations \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob
 \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/extension/MarkOrder.lean\#L43}{\file{reflect}} give exact coverage and recovery of the order.
 
 \paragraph{Mutual comparison.}
-The remaining links are relative to the local proof revision
-\file{3a0e4e6eff6946f75928187cee0e7c4f5cfbc4e7}. In
+The remaining proof links refer to files in the local checkout at revision
+\file{44618bf38ce0aecbdef1f082c5edbe9d98adcae4}.
+
+In
 \href{../extension/Comparison.lean}{\file{Comparison.lean}},
 \file{reflectH} and \file{imageH} give the equality part of
 \cref{lem:reflect}. We use it to separate outputs in
@@ -1332,6 +1480,21 @@ For \cref{lem:shortcut,ex:delay} see
 \href{../extension/Rounds.lean}{\file{Return.early}}, then
 \href{../extension/ParallelPeak.lean}{\file{ParallelPeak.lean}} for
 \file{shortcut}, \file{delayedPeak} and \file{delayedShortcut}.
+For \cref{lem:lift}, see
+\href{../extension/Pruning.lean}{\file{liftPruning}},
+\href{../extension/Transport.lean}{\file{Transport.prune}} and
+\href{../extension/CopyGap.lean}{\file{necessaryForCopy} and \file{copyGap}}.
+By \href{../extension/CopyRate.lean}{\file{liftRate}}, if $A\sim B$
+and $A\neqh B$, some $c>0$ works for all $n$ and $D^{n+c}A\red W$.
+There is no \file{Transport} path from $W$ to a pruning of $D^n A$.
+This leaves open whether each pruning of $W$ individually has an
+$\HH$-equal pruning of $D^n A$.
+For \cref{thm:copies} see
+\href{../extension/Factor.lean}{\file{Factor.beta}} and
+\href{../extension/Protection.lean}{\file{protectionCriterion}}.
+The \href{../extension/Boundary.lean}{structural bound and minimum}
+give \href{../extension/Mixed.lean}{\file{boundaryCriterion}}
+(\cref{thm:mixed}).
 The iteration in \cref{ex:binary} and the discussion of Selinger are
 informal. See \href{../checks/Comparison.lean}{\file{checks/Comparison.lean}}
 for expanded statements.
@@ -1342,7 +1505,7 @@ Use Lean~4.33.1 with no external packages. From the repository root run
 \begin{center}
 \file{python3 scripts/verify\_orders.py}
 \end{center}
-This checks 215 exact axiom sets and runs ordinary and fresh kernel
+This checks 262 exact axiom sets and runs ordinary and fresh kernel
 replay on one import-free proof. The main results use
 \file{propext}, \file{Classical.choice} and \file{Quot.sound}.
 The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/output/orders.json}{earlier record}
