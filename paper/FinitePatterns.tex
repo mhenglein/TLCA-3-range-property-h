@@ -2304,6 +2304,205 @@ under $k$. Any test selecting the original and preserved by
 outside substitution selects this copy too. This obstructs the local
 selection argument. It gives no diagram failing agreement.
 
+\subsection{An entire reduction using a specified class of redexes}\label{sec:rule}
+
+The copy under $k$ suggests a different argument. A contraction
+that immediately returns a lambda leaves a visible trace at the
+root. Two paths to the same term must either both take this step
+at the root or both leave it there. We can use this fact even
+when the contraction creates new redexes of exactly the same kind.
+
+\begin{definition}
+A rule $G$ specifies which redexes $(\lambda x.B)A$ may be
+contracted. Permission must persist under reduction inside $B,A$
+and under substitution for outside variables. Write $\red_G$ for
+finite reduction by these contractions in arbitrary contexts.
+Require also the following property. If $B'\sqsubseteq_0 B$ and
+$A'\sqsubseteq_0 A$, permission passes to $(\lambda x.B')A'$
+whenever this smaller redex is solvable.
+\end{definition}
+
+Define $d(T)$ to be the maximum number of charged applications
+on a path in $T$, ignoring all unsolvable subtrees. An application
+is charged unless it is variable-headed or is a permitted redex
+whose immediate contractum is syntactically a lambda. Impose
+one more condition on every permitted redex,
+\begin{equation}\label{eq:depth}
+ d(B[x:=A])\leq\max\{d(B),d(A)\}.
+\end{equation}
+For unrestricted reduction this fails. With $B=x x$ and
+$A=\lambda s.s I$ both depths on the right are zero. Yet $A A$
+is solvable and charged, since its immediate contractum is $A I$.
+
+\begin{theorem}\label{thm:restricted}
+In the diagram
+\[
+ X\sqsubseteq_0 Y,\qquad X\red U,\qquad Y\red V,\qquad V\sqsubseteq_0 U,
+\]
+suppose $X\red_G U$ or $Y\red_G V$ for a rule satisfying the
+conditions above. Then $X\asymp Y$ and $V\asymp U$.
+\end{theorem}
+
+\begin{proof}
+Write $L,R$ for the restrictions on the paths out of $X,Y$.
+One is $G$ and the other permits everything. We use two facts.
+
+\emph{Commutation.} A fork of an $L$-path and an $R$-path
+can be completed by an $R$-path from the first endpoint and
+an $L$-path from the second. For parallel steps prove the square
+by induction. At an application first complete the squares on
+both children. If one side took the root step, the other can
+still take it by persistence under internal reduction. On the
+contracted side substitute the remaining steps on the argument
+into those on the body. This respects the rule by persistence
+under outside substitution. If both took the root step, substitute
+on both sides. Each restricted parallel step can be serialized
+children first, since permission persists. Composing squares
+gives the assertion for paths.
+
+\emph{Copying.} Copy an $R$-path out of $Y$ down to $X$.
+At a live match permission passes downwards. Below an erasure
+leave the smaller term alone. By the paired steps in the proof
+of \cref{lem:plan}, the endpoints are still structurally
+comparable, and agreement there implies $X\asymp Y$.
+
+It now suffices to prove $S\asymp T$ for every diagram
+\begin{equation}\label{eq:span}
+ S\sqsubseteq_0 T,\qquad S\red_L Z,\qquad T\red_R Z .
+\end{equation}
+Indeed, copying $Y\red_R V$ gives $X\red_R W$ with
+$W\sqsubseteq_0 V\sqsubseteq_0 U$. Commutation gives
+\eqref{eq:span} with $S=W$ and $T=U$. Agreement of the extremes
+gives agreement throughout the interval and hence at $X,Y$.
+Call a diagram \eqref{eq:span} with $S\not\asymp T$ a failure.
+Every failure gives a new failure with upper term $Z$. Copy $T\red_R Z$ down to $S$, then commute that
+copy with $S\red_L Z$ just as above.
+
+Depth is monotone under $\sqsubseteq_0$. At a solvable lower
+application, an uncharged upper root forces an uncharged lower
+root, by the rule for pruning and structural comparison of the
+contracta. Depth cannot increase along a $G$-path. Indeed,
+an uncharged application stays uncharged during reductions of
+its children, and \eqref{eq:depth} handles contraction at the root.
+
+Assume a failure with $d(T)$ least.
+All three terms must be solvable. We first exclude a charged
+root at this least depth. Among such failures minimize the length
+of the complete run from $T$. The run from $S$ has the same
+length and that from $Z$ is no longer. In case of equal lengths
+both reductions act separately on the two children, as in
+\cref{sec:loss}. Some child must still fail, at smaller depth.
+
+Otherwise take the new failure with upper term $Z$. If the
+$G$-path took a root step, \eqref{eq:depth} at its first such
+step bounds $d(Z)$ by the maximum of the depths of the children
+of $T$. This works also when the path starts at $S$, by
+monotonicity. The same bound holds if that path spared the
+root but $Z$ has an uncharged root. Either case contradicts
+minimal depth. Thus $Z$ is charged at the same depth and has
+a shorter run, also impossible.
+
+Finally, among failures of least depth minimize the syntax size
+of $Z$. Variables agree. At a lambda or a variable-headed
+application descend to a child where agreement fails, decreasing
+the size of the common target without increasing depth.
+The remaining case has a permitted redex at the root of $T$
+returning a lambda, and likewise at $S$. If $Z$ is an application
+neither path took the root step, so again descend to a child.
+Otherwise both took it. Contract these two redexes first.
+The results still fail to agree by the paired step, and they
+still reach $Z$ under the respective restrictions, since the
+earlier steps inside the redexes can be copied by substitution.
+Now strip the common lambda. The upper depth has not increased
+by \eqref{eq:depth} and the target has become smaller. This
+last contradiction proves the theorem.
+\end{proof}
+
+\begin{example}\label{ex:frames}
+Here is one rule allowing mixed sequences of copying and erasing.
+For a distinguished variable $x$ in the body of $\lambda x.B$
+use the following three classes of expressions. In all three,
+admit $x$ and any expression in which all occurrences of $x$ lie
+inside unsolvable subterms. Allow abstraction and application
+$F T$ of two admitted expressions when the head of $F$ is a
+variable bound between the binder of $x$ and this application.
+Call these the plain clauses. In a redex $(\lambda x.B)A$
+use any one row below for the entire body $B$.
+\[
+\begin{array}{lll}
+\text{Class}&\text{Additional clause}&\text{Argument }A\\
+\hline
+\text{plain}&\text{none}&\text{arbitrary}\\
+\text{self}&x T\text{ with }T\sqsubseteq_0 x&
+   \lambda u.\lambda v.M\text{ with }\lambda v.M\text{ self in }u\\
+\text{call}&x T\text{ with }T\text{ in this class}&
+   \lambda u.\lambda v.M\text{ with }\lambda v.M\text{ plain in }u
+\end{array}
+\]
+Unsolvable arguments are always allowed. The last row allows
+$x(x T)$, with $T$ in that class. It need not allow $x T U$.
+
+For persistence, a subterm with $x$ absent outside unsolvables
+retains that property. A contraction cannot expose an occurrence
+from an unsolvable subterm, since these stay unsolvable under
+substitution. At the other applications the head is a variable
+fixed by outside substitution. Thus internal steps and outside
+substitution preserve the clauses by induction, as does pruning
+where the application remains solvable. A solvable pruning of
+a double abstraction retains both binders.
+
+To check \eqref{eq:depth}, induct on the clauses. Renaming cannot
+increase depth, and substituting inside an unsolvable subterm costs
+nothing. A locally bound head stays neutral. In the self clause
+substitution creates $A D$ with $D\sqsubseteq_0 A$ up to weakening.
+Either $A$ is unsolvable or this new redex itself qualifies by the
+self row and returns a lambda. Its depth is at most $d(A)$.
+In the last row the new application of $A$, if solvable, qualifies
+by the plain row and returns a lambda. Its depth is bounded by
+the maximum of the two child depths, as required.
+\end{example}
+
+\begin{corollary}\label{cor:escape}
+If $A\sim B$ and $A\neqh B$, there is a single $c>0$ such that
+for every $n$ and every rule $G$ of \cref{thm:restricted},
+\[
+ D^{n+c}A\red W,\qquad D^nA\red_G Z
+ \quad\Longrightarrow\quad W\not\sqsubseteq_0 Z .
+\]
+In particular $A\sim B$ implies $A\eqh B$ if the $G$-reducts
+of $A$ are cofinal, meaning that every reduct of $A$ can be
+reduced further to one of them.
+\end{corollary}
+\begin{proof}
+Use $c$ from the proof of \cref{thm:passes}. Copying down from
+$W$ there gives $S\sqsubseteq_0 T\sqsubseteq_0 W$ with
+$D^n A\red S$ and $B\red T$. If $W\sqsubseteq_0 Z$, apply
+\cref{thm:restricted} to the paths from $D^n A$ to $Z$ and $S$.
+Then $S\asymp Z$, hence $S\asymp T$ and $A\eqh B$. For cofinality
+take $n=0$ and $W=Z$.
+\end{proof}
+
+Take $G$ to be the rule of \cref{ex:frames}.
+Put $E_A=\lambda x k.k(x x)A$ with fresh $x,k$,
+and $S_A=E_A E_A$. The self row allows
+\[
+ E_A E_B\to_\beta \pr{S_B}{A}.
+\]
+Thus one entire path may unfold $S_A$ any finite number of times
+inside any context, even one binding variables of $A$. This
+includes the example $A=z z$ that obstructed selection.
+There is also a conclusion about $S_A$ itself. Write $U_0(A)=S_A$
+and $U_{n+1}(A)=\pr{U_n(A)}{A}$. Then
+$D^n S_A=U_n(D^n A)$ by induction. If the permitted reducts of
+$A$ are cofinal, take $D^n A\red B$ with $A\red_G B$. Now
+\[
+ D^n S_A\red U_n(B),\qquad S_A\red_G U_n(A)\red_G U_n(B).
+\]
+Since complete developments are cofinal, so are the permitted
+reducts of $S_A$. Hence $S_A\sim T$ forces $S_A\eqh T$ in this
+case, in particular for every normal $A$. The conclusion in
+arbitrary contexts above concerns the specified unfolding path.
+
 Can the single deletion in \cref{thm:one} preserve mutual comparison
 while changing the $\HH$-class? This remains open. Although the
 step $P_T\to_\beta Q_T$ has a closed normal operator, a certificate
@@ -2408,7 +2607,7 @@ The declarations \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob
 
 \paragraph{Mutual comparison.}
 The remaining proof links refer to files in the local checkout at revision
-\file{04a7a033292f785245c7fae2a0d1d2734cf65459}.
+\file{7417d4fd214c6b63a9842ded0e9e7c65aea25c18}.
 
 In
 \href{../extension/Comparison.lean}{\file{Comparison.lean}},
@@ -2542,8 +2741,23 @@ For normal operators see
 The \href{../extension/HeadChain.lean}{count of head calls} and
 \href{../extension/HeadBlock.lean}{invariance under exchange} give
 \href{../extension/HeadFeed.lean}{\file{feedAgreement} and
-\file{deltaAgreement}}. The open normal example following
-\cref{thm:onearm} is informal.
+\file{deltaAgreement}}. The obstruction to selection following
+\cref{thm:onearm} is an informal observation.
+
+For \cref{thm:restricted} the
+\href{../extension/Restricted.lean}{commuting reductions} and
+\href{../extension/Slide.lean}{copying argument} reduce agreement
+to a common target. The
+\href{../extension/Depth.lean}{depth bound} is used in
+\href{../extension/FreeRoot.lean}{\file{Rule.solve} and
+\file{Rule.either}}. For \cref{ex:frames}, see
+\href{../extension/Idle.lean}{occurrences in unsolvable subterms},
+\href{../extension/Frames.lean}{the three clauses} and
+\href{../extension/Offers.lean}{\file{Rule.framesBounded}}.
+The \href{../extension/GuardedCopies.lean}{examples in context}
+include \file{Copies.unfoldMany}. For \cref{cor:escape} and its
+application see \href{../extension/Cofinal.lean}{\file{Rule.escape},
+\file{Rule.Cofinal.separate} and \file{Copies.cofinal}}.
 
 The iteration in \cref{ex:binary} and the discussion of Selinger are
 informal. The \href{../checks/Comparison.lean}{expanded statement checks}
@@ -2555,7 +2769,7 @@ Use Lean~4.33.1 with no external packages. From the repository root run
 \begin{center}
 \file{python3 scripts/verify\_orders.py}
 \end{center}
-This checks 752 exact axiom sets and runs ordinary and fresh kernel
+This checks 849 exact axiom sets and runs ordinary and fresh kernel
 replay on one import-free proof. The main results use
 \file{propext}, \file{Classical.choice} and \file{Quot.sound}.
 The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/output/orders.json}{earlier record}
