@@ -156,7 +156,17 @@ Suppose one **whole** reduction contracts just (λx.B) A in context. [Theorem 6.
 
 The [proof](extension/RedexTest.lean) selects redexes whose operator lambdas receive label zero. Every other node receives one. On the single step these labels must be exactly those prescribed afresh at its result. On the other reduction a lower bound suffices. Selection must pass upwards through live matches when testing X → U, downwards when testing Y → V. This distinction lets the proof use equality to a closed normal operator in the first case and pruning of that operator in the second.
 
-The [single deletion](extension/OneRedex.lean) is still open. Although P_T → Q_T uses a closed normal operator, the return comparison from Q_T to its pruning need not use that step as an entire reduction. Even for one contraction, can agreement fail if a new redex is a copy of the contracted one under a binder? The [open normal example](paper/FinitePatterns.pdf#page=33) shows why the selection proof alone may fail.
+### When a contraction copies itself
+
+Let E_A = λx k.k (x x) A with fresh x,k and write S_A = E_A E_A. Then S_A → ⟨S_A,A⟩. Selection preserved by outside substitution cannot select the original and miss the new copy. Yet [Theorem 6.38](paper/FinitePatterns.pdf#page=34) proves agreement if one path unfolds S_A any finite number of times, even in a context binding variables in A. The other path remains arbitrary.
+
+Here is the general argument. Specify which redexes may be contracted. Permission must persist under internal reduction, outside substitution and pruning to a solvable redex. Count the most charged applications on a path in a term, discarding unsolvable subterms. Charge one except at variable-headed applications and permitted redexes immediately returning a lambda. Require the [depth of each permitted contractum](extension/Depth.lean) to be at most the larger depth of the body and argument. [Three kinds of contractions](extension/Offers.lean) can be mixed under one such rule.
+
+If one path uses only permitted redexes, [commute it](extension/Restricted.lean) with a copy of the other. This reduces the problem to S ⊑₀ T with a common target Z. A [failed agreement](extension/Slide.lean) here would also give one with Z in place of T. Among failures of minimum upper depth, [exclude charged roots](extension/FreeRoot.lean) by minimizing complete run length. Then minimize the size of Z. For uncharged redexes the common target reveals whether both paths fired at the root, since a lambda cannot turn back into an application.
+
+[Corollary 6.40](paper/FinitePatterns.pdf#page=35) gives a uniform obstruction. For a strict mutual pair A,B, some c > 0 works at every stage n and for every such rule. No reduct of Dⁿ⁺ᶜ A is structurally below any permitted reduct of Dⁿ A. Thus if permitted paths from A are cofinal among its reducts, A has no distinct mutually comparable partner. [Cofinality passes from A to S_A](extension/Cofinal.lean), covering in particular A = z z.
+
+The [single deletion](extension/OneRedex.lean) is still open. Although P_T → Q_T in that test uses a closed normal operator, the return comparison from Q_T to its pruning need not use that step as an entire reduction. The unrestricted rule fails the depth bound. For B = x x and A = λs.s I both depths are zero, but A A is solvable and charged.
 
 ### Certificates and parallel steps
 
