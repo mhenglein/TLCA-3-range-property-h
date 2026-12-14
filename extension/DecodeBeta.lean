@@ -7,7 +7,7 @@ open Tm Frontier
 
 variable {t u a b x y z f g : Tm}
 
-private theorem renameInv {r} (p : Par (ren r t) u) :
+theorem renameInv {r} (p : Par (ren r t) u) :
     ∃ v, Par t v ∧ u = ren r v := by
   induction t generalizing r u with
   | v => cases p; exact ⟨_,.var _,rfl⟩

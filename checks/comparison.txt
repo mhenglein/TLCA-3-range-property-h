@@ -931,3 +931,123 @@ RangeH.Marks.Wrap.synchronize Quot.sound propext
 RangeH.Marks.Wrap.lag Quot.sound propext
 RangeH.Marks.Wrap.Rep.align Quot.sound propext
 RangeH.Marks.Wrap.aligned Quot.sound propext
+RangeH.Marks.Wrap.renameInv Quot.sound propext
+RangeH.Marks.Clock.Rule.Dev.copyUp Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Rule.Path.copyUp Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Rule.Path.idFixed
+RangeH.Marks.Clock.Rule.Path.idAcross Quot.sound propext
+RangeH.Marks.Clock.Rule.Path.idUp Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Rule.Path.idDown Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Rule.Decreasing.bypass Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Rule.directUp Quot.sound propext
+RangeH.Marks.Clock.Rule.directDown Quot.sound propext
+RangeH.Marks.Clock.Rule.directBypass Quot.sound propext
+RangeH.Marks.Clock.Rule.Path.skip
+RangeH.Marks.Clock.Rule.bypassLeft Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Rule.bypassRight Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Rule.Span.bypass Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Rule.bypassBelow Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Rule.bypassAbove Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Rule.bypassAgree Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Rule.directAgree Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Rule.Options.agree Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Rule.Options.interval Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Turn.divide Quot.sound propext
+RangeH.Marks.Clock.Rule.Path.project Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Complete.prepend
+RangeH.Marks.Clock.Rule.Path.liftTurn Classical.choice Quot.sound propext
+RangeH.Marks.Clock.finishRuns Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Rule.returning
+RangeH.Marks.Clock.Rule.toApp Quot.sound propext
+RangeH.Marks.Clock.Rule.pullTurn Quot.sound propext
+RangeH.Marks.Clock.Rule.toLam Classical.choice Quot.sound propext
+RangeH.Marks.Clock.FinalRuns.red
+RangeH.Marks.Clock.FinalRuns.agree Classical.choice Quot.sound propext
+RangeH.Marks.Thunk.renDelay Quot.sound propext
+RangeH.Marks.Thunk.subDelay Quot.sound propext
+RangeH.Marks.Thunk.subWrap Quot.sound propext
+RangeH.Marks.Thunk.renWrap Quot.sound propext
+RangeH.Marks.Thunk.release Quot.sound propext
+RangeH.Marks.Thunk.represent
+RangeH.Marks.Thunk.Rep.rename Quot.sound propext
+RangeH.Marks.Thunk.Rep.remark
+RangeH.Marks.Thunk.Rep.subst Quot.sound propext
+RangeH.Marks.Thunk.Rep.plug Quot.sound propext
+RangeH.Marks.Thunk.delayPar Quot.sound propext
+RangeH.Marks.Thunk.absInv Quot.sound propext
+RangeH.Marks.Thunk.Rep.par Quot.sound propext
+RangeH.Marks.Thunk.Rep.red Quot.sound propext
+RangeH.Marks.Thunk.delayLive Quot.sound propext
+RangeH.Marks.Thunk.wrapEval Quot.sound propext
+RangeH.Marks.Thunk.fromOriginal Quot.sound propext
+RangeH.Marks.Thunk.toOriginal Quot.sound propext
+RangeH.Marks.Thunk.Rep.live Quot.sound propext
+RangeH.Marks.Thunk.delayShape Quot.sound propext
+RangeH.Marks.Thunk.shape Quot.sound propext
+RangeH.Marks.Thunk.undelay Quot.sound propext
+RangeH.Marks.Thunk.Rep.reflect Classical.choice Quot.sound propext
+RangeH.Marks.Thunk.shapeIff Classical.choice Quot.sound propext
+RangeH.Marks.Thunk.Make.returns Quot.sound propext
+RangeH.Marks.Thunk.Make.rename Quot.sound propext
+RangeH.Marks.Thunk.Make.map Quot.sound propext
+RangeH.Marks.Thunk.Make.hold Quot.sound propext
+RangeH.Marks.Thunk.start
+RangeH.Marks.Thunk.Decor.rename Quot.sound propext
+RangeH.Marks.Thunk.Decor.subst Quot.sound propext
+RangeH.Marks.Thunk.Decor.plug Quot.sound propext
+RangeH.Marks.Thunk.Decor.expose Quot.sound propext
+RangeH.Marks.Thunk.Decor.parallel Quot.sound propext
+RangeH.Marks.Thunk.Decor.simulate Quot.sound propext
+RangeH.Marks.Thunk.Trim.refl
+RangeH.Marks.Thunk.Trim.rename Quot.sound propext
+RangeH.Marks.Thunk.Trim.map Quot.sound propext
+RangeH.Marks.Thunk.Trim.par Quot.sound propext
+RangeH.Marks.Thunk.Trim.frames Classical.choice Quot.sound propext
+RangeH.Marks.Thunk.passWrap Quot.sound propext
+RangeH.Marks.Thunk.Trim.pass Quot.sound propext
+RangeH.Marks.Thunk.Trim.sync Quot.sound propext
+RangeH.Marks.Thunk.Path.red Quot.sound propext
+RangeH.Marks.Thunk.Decor.finish Quot.sound propext
+RangeH.Marks.Thunk.simulate Quot.sound propext
+RangeH.Marks.Thunk.equality Classical.choice Quot.sound propext
+RangeH.Marks.Thunk.order Classical.choice Quot.sound propext
+RangeH.Marks.Thunk.delayBdd
+RangeH.Marks.Thunk.encodeBdd Quot.sound propext
+RangeH.Marks.Thunk.criterion Classical.choice Quot.sound propext
+RangeH.Marks.Thunk.forkCriterion Classical.choice Quot.sound propext
+RangeH.Marks.Thunk.joinCriterion Classical.choice Quot.sound propext
+RangeH.Marks.Thunk.Plain.rename Quot.sound propext
+RangeH.Marks.Thunk.Plain.delayTerm Quot.sound propext
+RangeH.Marks.Thunk.plain Quot.sound propext
+RangeH.Marks.Thunk.Plain.sides Quot.sound propext
+RangeH.Marks.Thunk.Plain.body
+RangeH.Marks.Thunk.delayNe
+RangeH.Marks.Thunk.Plain.marked
+RangeH.Marks.Thunk.Plain.noDelay
+RangeH.Marks.Thunk.Trim.atVar
+RangeH.Marks.Thunk.Trim.atId
+RangeH.Marks.Thunk.belowId
+RangeH.Marks.Thunk.wrapTurn Quot.sound propext
+RangeH.Marks.Thunk.towerRun Quot.sound propext
+RangeH.Marks.Thunk.Trim.atMarker
+RangeH.Marks.Thunk.Ahead.paths
+RangeH.Marks.Thunk.Ahead.eqH Quot.sound propext
+RangeH.Marks.Thunk.Offset.eqH Quot.sound propext
+RangeH.Marks.Thunk.Ahead.sync Classical.choice Quot.sound propext
+RangeH.Marks.Thunk.Offset.sync Classical.choice Quot.sound propext
+RangeH.Marks.Thunk.Ahead.right Quot.sound propext
+RangeH.Marks.Thunk.Ahead.call Quot.sound propext
+RangeH.Marks.Thunk.Offset.calls Quot.sound propext
+RangeH.Marks.Thunk.Site.eqH Quot.sound propext
+RangeH.Marks.Thunk.testOf Classical.choice Quot.sound propext
+RangeH.Marks.Thunk.Test.site Classical.choice Quot.sound propext
+RangeH.Marks.Thunk.Test.collapse Classical.choice Quot.sound propext
+RangeH.Marks.Thunk.operatorCriterion Classical.choice Quot.sound propext
+RangeH.Marks.Thunk.Sample.run Quot.sound propext
+RangeH.Marks.Thunk.Sample.ahead Quot.sound propext
+RangeH.Marks.Thunk.Sample.live
+RangeH.Marks.Thunk.Sample.reflect Quot.sound propext
+RangeH.Marks.Thunk.Sample.shapeIff Quot.sound propext
+RangeH.Marks.Thunk.Sample.apart Quot.sound propext
+RangeH.Marks.Thunk.Sample.site Quot.sound propext
+RangeH.Marks.Thunk.Sample.proper Quot.sound propext

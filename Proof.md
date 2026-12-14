@@ -71,6 +71,59 @@ For the five points, a tag records the points below its index as a tuple of `I` 
 | [`H`](RangeH/Theory.lean) | [`Twin`](RangeH/Generic.lean) matches constructors and permits erasing a pair of unsolvable subterms. |
 | [`Below`](extension/OrderedRanges.lean) | `Approx` matches constructors and permits any term opposite an unsolvable on the left. |
 
+### The remaining operator test
+
+Write X ⊑₀ Y for structural comparison. It can replace unsolvable subterms of X by arbitrary terms. A [root event](paper/FinitePatterns.pdf#page=25) exposes a lambda in operator position and contracts the outer application once. Use the following conventions in [Theorem 6.50](paper/FinitePatterns.pdf#page=44).
+
+| Symbol | Meaning |
+| --- | --- |
+| R | Contract (λx.λy.B) A anywhere. The open body must start with a lambda. |
+| K[T] | λk.T for fresh k |
+| L(T) | K[T] I |
+| Trim | One parallel step removing selected L(P I) → P I. The removals can be nested. |
+
+Start with operators G ⊑₀ C ⊑₀ H. Each endpoint is an application to a delay K[T], and G I is solvable. Suppose A trims to G and B trims to H. Before trimming, neither A ⊑₀ B nor B ⊑₀ A holds. Require one more fact, allowing A and B to swap roles in the following display.
+
+```text
+F →R* K[Lⁿ(A I)]       F →R* B       n ≥ 0
+```
+
+**Does G I =ℋ C I follow in every such case?** The [operator criterion](extension/MarkerCriterion.lean) proves this equivalent to the original question. Operators can be open. Applying F to I produces n+1 layers on one side. It already gives G I =ℋ H I. The middle application is the only missing equality. The [worked example](extension/OffsetExample.lean) meets every hypothesis, with proper structural enlargements at both steps, yet all three applications reduce to I.
+
+Here is why the test suffices. [Encode](extension/Thunks.lean) a variable as x I, an abstraction as λx.K[encoded body] and an application as the encoded function applied first to K[encoded argument] and then to I. The translation [preserves and reflects both relations](extension/ThunkComparison.lean). Every ordinary β-reduction [lifts](extension/ThunkTrim.lean) to R followed by a trim. Start with a closed fork from a common term and carry the intermediate term through this encoding.
+
+Descend through matching applications and abstractions. When both trims remove a layer at the root, take one root event on the common source. The [projection lemma](extension/ProjectRuns.lean) keeps the remaining reductions in R. When only one trim removes a root layer, the common source splits into an operator F and an argument reducing to I. The [shape of the encoding](extension/MarkerSites.lean) forces an interval of calls at I, as above. If A and B are already comparable, [Theorem 6.48](paper/FinitePatterns.pdf#page=42) gives agreement after the outer removals. Trimming below them does not affect complete development.
+
+More generally, after R on each path we may perform arbitrary runs at corresponding disjoint positions. The lengths may differ. [Further descent](extension/FinalRuns.lean) is justified after matched events or two completed runs. A separate [identity argument](extension/BypassAgreement.lean) allows R and I A → A to mix throughout a path. Each whole path may independently use this mixture or the open-body test described below.
+
+### The one-pass question
+
+Write X ⊑₀ Y for structural comparison (`Approx`) and D for one complete development. It contracts the redexes present at the start, including nested ones. Let E(M) = λk.M k for fresh k. Use these two ordinary β moves in any context.
+
+```text
+E(λx.E(B))         →  λx.E(B)
+(λx.E(B)) E(A)     →  E(B[x := E(A)])
+```
+
+The first contracts under k. Both contractions immediately return an abstraction. Write →G for any finite sequence of the moves. [Theorem 6.45](paper/FinitePatterns.pdf#page=40) and [the checked statements](extension/GrowthAgreement.lean) separate two cases.
+
+| Starting data | Proved | Equivalent to the full open problem on closed terms |
+| --- | --- | --- |
+| S →G T and S →G U | T ⊑₀ Y ⊑₀ U implies T =ℋ Y | DT ⊑₀ Y ⊑₀ DU implies DT =ℋ Y |
+| X ⊑₀ Y ⊑₀ Z, X →G T and Z →G U | T = U implies X =ℋ Y | DT = DU implies X =ℋ Y |
+
+In the first row the two endpoints already equal S in ℋ. It is **the intermediate Y** that needs a proof. In the second row the hypothesis on the right asks for literal equality up to bound names after development. This equality already joins X and Z.
+
+To see why so few moves suffice, [wrap every node](extension/WrappedTerms.lean) in E. The resulting syntax [decodes through arbitrary β-reductions](extension/DecodeBeta.lean). A genuine abstraction has a lambda body. A wrapper has an application body. Every ordinary application in the grammar has a lambda argument. These features let us recover a structural comparison at every live node and treat unsolvable subterms by the appropriate erasure rule. [Both ℋ and the order are preserved and reflected](extension/WrappedComparison.lean) without an η equation.
+
+Each original β-reduction can be [simulated](extension/PositiveWrappers.lean) by →G, keeping at least one wrapper on every node, followed by one parallel step deleting extra wrappers. The latter step [does not change the result of D](extension/WrappedPass.lean). Apply this simulation to both paths out of the common source in the [certificate diagram](extension/Comparison.lean) and use the developed encoding of Y in the middle. For the second row simulate the two paths to the common target instead. [On structurally comparable terms](extension/WrappedStages.lean) encoding preserves the exact stages of two-sided agreement. On arbitrary terms an extra pass can be necessary.
+
+Why does comparison before D suffice? Consider X ⊑₀ Y, X →* U, Y →* V, V ⊑₀ U. [Theorem 6.44](paper/FinitePatterns.pdf#page=39) tests every step (λx.B) A on **both paths**. Substitute for outside variables, leaving x bound. For every instance with solvable contractum require an immediate abstraction or a body L N where L cannot reduce to a lambda while x is still a variable. This allows every body x N₁ … Nₖ with k positive.
+
+On a solvable application F A count how often one can reduce F to λx.L N of the second kind and continue on (L N)[x := A]. Take the largest count. It [stays the same](extension/OpenCalls.lean) under componentwise comparison. [Failure would force](extension/FirstCrossing.lean) a diagram in which one reduction contracts at the root and the other splits into its children. This compares the two ends of the crossing componentwise, yet a [permitted crossing](extension/CallDecrease.lean) between applications strictly lowers the count. Hence there is agreement at a common stage on each compared pair. In a failed diagram [at least one step](extension/CallInstances.lean) in every pair of lists would admit an instance violating decrease after outside substitution and reductions of its components.
+
+The final wrapper removals can escape this test. In E(E(M)) the inner application is (λx.M x) k. With M = λu.I the contractum is solvable, yet the open operator M is already a lambda. Applying the earlier proof to the combined sequence would need a new argument.
+
 ### One erasure
 
 The [fixed-input test](extension/FixedInputs.lean) asks whether F I ≼ F Ω forces F I =ℋ F Ω for every closed F. There is no restriction on its range. The other direction of comparison always holds. Here is a precise location for the difference between the two terms.
