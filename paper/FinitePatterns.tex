@@ -9,6 +9,9 @@
   pdftitle={Which finite orders occur as ranges in H?},
   pdfsubject={Untyped lambda calculus and Lean 4}}
 
+\newcommand{\proofrevision}{184783c4bbc496234a70c7cb622e21c8a6e0f6f0}
+\newcommand{\prooflink}[2]{%
+  \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/\proofrevision/#1}{#2}}
 \newcommand{\HH}{\mathcal H}
 \newcommand{\eqh}{=_{\mathcal H}}
 \newcommand{\neqh}{\ne_{\mathcal H}}
@@ -3755,6 +3758,243 @@ between any two selected calls the earlier one forwards to
 the later one, and both operators have normal forms. This
 contradicts the single-term conclusion of \cref{thm:forward}.
 
+\subsection{An argument that reduces back to its input}\label{sec:sent}
+
+A fresh argument can acquire redexes on the way to the next call.
+For closed $G$ we have
+\[
+       (\lambda x.G(Ix))z\leadsto G(Iz),\qquad Iz\red z .
+\]
+We shall test for this behaviour at one end of a selection.
+The centred test of \cref{thm:forward} still applies separately.
+
+Write $P_i=F_i A_i$ for an ordered selection of length $k+1$,
+$k\geq 1$. Let $\ell$ be the index of the earliest selected call
+in time, $j$ that of the next, $h=p_j-p_\ell$ and $i=\min(\ell,j)$.
+There are just two possibilities.
+\[
+\begin{array}{c|ccc|c}
+\text{event positions} & \ell & j & i & \text{indices from }\ell
+    \text{ in comparison order}\\ \hline
+\text{increasing} & 0 & 1 & 0 & 0,\ldots,k\\
+\text{decreasing} & k & k-1 & k-1 & k
+\end{array}
+\]
+The event at $p_\ell$ need not be the first event of the run.
+
+\begin{definition}
+The test for a \emph{delayed return} at $P_\ell$ is
+\[
+             F_\ell z\leadsto^h R\,D,\qquad D\red z
+             \quad(z\text{ fresh}).
+\]
+Call the return \emph{separate} if also $R\eqh R_0$ for some
+$R_0$ free of $z$. Unshared forwarding is the special case
+$D=z$ and $z$ absent from $R$ itself.
+\end{definition}
+
+\begin{theorem}\label{thm:sent}
+For a term with a tie take the single selection of
+\cref{thm:nested}, or under the paired hypotheses take the
+two selections in \eqref{eq:alternate}. For every $k\geq1$
+the selections can be chosen as follows.
+\begin{enumerate}
+\item The alternatives in \cref{thm:centre} and the two conditions
+in \cref{thm:required} hold with the middle replaced by $\ell$
+and the final index by $k$. The required calls at a common depth occur at $P_{\ell+r}$
+and, in the paired case, at $Q_{\ell+r}$ for $0\leq r\leq k-\ell$.
+For decreasing positions this guarantees just one such index.
+\item In the single selection, a delayed return implies
+\[
+        F_i\preceq W\preceq F_{i+1},\qquad F_i\neqh W
+        \quad\text{for some } W .
+\]
+A separate return implies a tie at $F_\ell$.
+\item In the paired case write $Q_r=G_r A'_r$. A delayed return
+at $P_\ell$ implies $F_\ell\sqsubseteq_0 G_\ell$ and
+$F_\ell\neqh G_\ell$. Under this hypothesis $G_\ell\preceq F_\ell$
+if the return at $P_\ell$ is separate in increasing time or
+the return at $Q_\ell$ is separate in decreasing time.
+\item Suppose $F_\ell$ is syntactically an abstraction.
+In the single selection unshared forwarding is impossible at
+$P_\ell$. In the paired case it is impossible at $P_\ell$ in
+increasing time and at $Q_\ell$ in decreasing time. The exclusion at
+$Q_\ell$ requires no delayed return at $P_\ell$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We repeat the induction in \cref{thm:forward}, allowing extra events on one side and extra label increases at free variables.
+
+\emph{One reduction may have extra events.}
+Keep $L=N+2kd$ as in \cref{thm:centre}. Allow one of the two
+reductions to consist of a sequence of root events, then a
+reduction with contracted heights below $N$, then another
+sequence of root events. Either sequence may be empty. The
+other reduction has contracted heights below $N$ throughout.
+The choice of side may change when we descend.
+
+As before, match each target event to an event of its source.
+On the side allowing extra events, first project the bounded
+part. Add the length of the initial sequence to the source
+positions and drop the target positions consumed by the final
+sequence. The map remains strictly increasing, preserves ranks
+and gives reductions splitting at each retained application.
+The endpoints still split. All events of height at least $N$
+\emph{after any retained position} are retained. On the other
+side all events of height at least $N$ are retained.
+
+Choose the last reachable position as in \cref{thm:required}.
+At a common cut descend as there. Otherwise this position has
+height at least $L$. Call it $a$. The full projection retains
+$a$. Its match in the other source must differ from $a$.
+If the match is later, follow the matches in this direction.
+If it is earlier, the other projection retains $a$ too.
+By strict increase its match on the full side is later than $a$,
+so follow the matches in this second direction. At each step
+the position strictly increases and the height drops by at most
+$2d$. Thus we can take $k$ steps. Reverse the resulting list
+if necessary to read off the comparisons. Position $a$ is now
+$p_\ell$. The argument for the inner events works over these
+$k$ edges. Requiring the argument passes upwards only, which
+explains the last column of the table.
+
+\emph{Matching arguments.}
+Suppose the delayed test succeeds. It succeeds on the upper
+row too. Indeed the open lower test is solvable, its events
+lift and copying $D\red z$ upwards leaves no choice at $z$.
+In the labelled open test run $D$ to its variable head.
+This is possible by head standardization and confluence.
+Substitute the actual argument throughout. Thus in each row
+the later argument reaches the earlier argument, up to a root
+raise, by a sequence of root events.
+
+Consider again the common target position for $Q_i$ and
+$P_{i+1}$. One projected argument comes straight from the
+earliest selected call, the other from the later call. Project
+the return sequence through this latter bounded reduction.
+Step by step an event either disappears or is copied with a
+bounded reduction between its results. We obtain a sequence
+from the corresponding target argument and a bounded reduction
+from the raised original argument to its endpoint.
+
+If any of the four arguments is unsolvable they all are, by
+the two comparisons and $\beta$-conversion. They then agree
+already by two-sided erasure. Otherwise copy the target events
+on the opposite side by the live structural comparison. The
+opposite argument now has a bounded reduction followed by
+these extra events, precisely the freedom allowed above.
+Raise the roots in common as in \cref{thm:forward}. A root
+raise commutes with each event, since its rank is read from
+the operator. The argument descent applies and the matched
+target prefixes transport agreement back, carrying any
+intermediate argument along. The operator interval and
+inequality follow exactly as in \cref{thm:forward}.
+
+For a separate return, $F_j=R[A_\ell/z]\eqh R_0\eqh R$.
+Abstracting the open test and using $D\red z$ gives
+$\lambda z.F_\ell z\eqh\lambda z.F_j z$. Both operators
+expose abstractions. Hence $F_\ell\eqh F_j$ as before, with
+no appeal to an $\eta$-rule. The same argument applies in
+the upper row if its return is separate. Use the appropriate
+row as in \cref{thm:forward}.
+
+\emph{Descending into a body.}
+For the last assertion we also allow a terminating move on
+the auxiliary term to raise the labels of free variables as
+it renames them. This preserves termination. Substituting
+labelled variables for variables creates no head step, and
+each head step after substitution comes from one of the same
+contracted rank before it. This follows by induction down the
+left spine, using commutation with substitution at a redex.
+Under a binder extend the substitution by a fresh variable.
+These maps compose, adding labels by coordinatewise maximum,
+so the accessibility proof of \cref{thm:centre} still applies.
+Use this extra freedom only at descent to a child, retaining
+the original scan up to that descent.
+
+At the earliest call both operators are now abstractions by
+the live structural comparison. One projects directly to a
+target abstraction, so both target operators are abstractions
+too. On the other side suppose we have unshared forwarding.
+Write the original operator on that side as $\lambda z.B$,
+the later one as $R$ and the target as $\lambda z.E$.
+Use the following path on the open body.
+\[
+      B\leadsto^{h-1}R z
+       \ \red\ (\lambda z.E)z
+       \ \leadsto\ E .
+\]
+Here the bound variable of the target is opened at the same
+fresh variable. The first sequence comes from the fresh test
+after its first event. Running the open body before substituting
+the actual argument preserves the labels inside $R$, since $R$
+omits the variable. The source application can raise the root
+of $R z$ but leaves its operator alone. Thus the middle reduction
+is the bounded projection at the later call, under application
+to the variable.
+
+The final event raises the root of $E$ and the labels on the
+occurrences of the opened variable. Make those same two raises
+on all four bodies and on the auxiliary body and its pruning.
+They commute with the path, and applying them twice is the
+same as applying them once. The opposite body still has a
+bounded reduction. We can therefore descend first to the
+operator and then under its binder. Both arguments also have
+bounded reductions up to root raises by literal forwarding.
+The two child comparisons now give agreement by the context
+argument of \cref{thm:required}, contradicting failure.
+For the single selection the two sources start identical and
+remain identical as raw terms at each descent. This is why
+the same test on $P_\ell$ works in both time directions.
+\end{proof}
+
+\begin{example}\label{ex:padded}
+Change just the expansion in \cref{ex:etarows} to
+$B\mapsto\lambda b.B(Ib)$. Explicitly, put
+\begin{align*}
+ B_0 &= V, & B_{n+1} &= \lambda b.B_n(Ib),\\
+ S &= \lambda r a f.f I\bigl(a((r r)(\lambda b.a(Ib)))\bigr),\\
+ W_n &= S S B_n, & Y_n &= B_n W_{n+1}.
+\end{align*}
+Write $I^j X$ for $j$ nested applications of $I$ to $X$.
+Again $W_n\leadsto\lambda f.f I Y_n$. The calls from $Y_n$ are
+\[
+              B_{n-j}(I^j W_{n+1}),\qquad 0\leq j\leq n .
+\]
+They end at $\lambda k.k(I^n W_{n+1})$. We can reach any later
+row from here, so even prescribed growing margins as in
+\cref{thm:nested} are possible along one path.
+
+The operators reduce to $V$ and the arguments to $W_{n+1}$.
+Application of each output to $I$ recovers its argument, so
+the calls require their arguments. As in \cref{ex:etarows},
+enlargement cannot change the operator. A permitted replacement
+in the operator either replaces a whole $B_i$, leaving the
+fresh variable applied to an argument, or leaves a result
+reducing to an abstraction. The latter case includes replacing
+the new $I$ in $I b$, since $B_i$ applied to any argument
+exposes an abstraction. Thus the hole test still passes.
+The first $2k+1$ calls for $n\geq 2k$ meet the single-term
+selection conditions of \cref{thm:forward}. The fresh test
+at the middle produces an argument $I z$, so literal forwarding
+fails by determinism.
+
+In contrast, \cref{thm:sent} excludes a tie at $W_0$ already
+for $k=1$. Use the reachable forms following \cref{ex:shared}
+with $S$ in place of $R$, the new expansion and the additional
+form $I X$. The latter can contribute no selected call.
+Starting at a selected call with another event later, each
+intervening event removes one expansion. After $h$ events
+the fresh argument is $I^h z\red z$. Both operators have
+normal forms by removing the inserted identities, contradicting
+the operator interval conclusion. This test covers open terms
+under binders as well. Thus a bound for the earliest call
+need not imply a bound for the middle call. The converse
+is unsettled here. Finally $W_0\red U_0$, so the earlier
+bound can change under $\beta$-reduction.
+\end{example}
+
 Whether $CI$ can change class in \cref{thm:marker} remains open.
 A failure needs both an unmatched outer stack and a further
 discrepancy inside the operators. Equivalently, can the single
@@ -3859,280 +4099,305 @@ The declarations \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob
 \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/extension/MarkOrder.lean\#L43}{\file{reflect}} give exact coverage and recovery of the order.
 
 \paragraph{Mutual comparison.}
-The remaining proof links refer to files in the local checkout at revision
-\file{bfe62345141bfad6d47dae727c3dbd1cd29bbeff}.
+The remaining proofs are linked at the following revision.
+\begin{center}
+\file{\proofrevision}
+\end{center}
 
 In
-\href{../extension/Comparison.lean}{\file{Comparison.lean}},
+\prooflink{extension/Comparison.lean}{\file{Comparison.lean}},
 \file{reflectH} and \file{imageH} give the equality part of
 \cref{lem:reflect}. We use it to separate outputs in
 \cref{thm:all}. The original \file{orderSpectrum} instead uses
 antisymmetry of the prescribed order for that step.
 See \file{threeCriterion} for size three and
-\href{../extension/Preorders.lean}{\file{Preorders.lean}} for
+\prooflink{extension/Preorders.lean}{\file{Preorders.lean}} for
 \file{uniqueLeastSpectrum} and \file{sizeCriterion}
 (\cref{thm:preorders,thm:sizeTest}).
-For \cref{thm:both}, \href{../extension/MeetShape.lean}{\file{MeetShape.lean}}
+For \cref{thm:both}, \prooflink{extension/MeetShape.lean}{\file{MeetShape.lean}}
 proves \file{containsFive}, \file{fiveShape} and \file{sixShape}.
-\href{../extension/TiedMeets.lean}{\file{TiedMeets.lean}} gives
+\prooflink{extension/TiedMeets.lean}{\file{TiedMeets.lean}} gives
 \file{doubledNonleast} and \file{tiedMeetSpectrum}.
 See
-\href{../extension/FixedInputs.lean}{\file{reverseCriterion}, \file{openTest}},
-\href{../extension/Comparison.lean}{\file{betaCriterion}} and
-\href{../extension/HeadClocks.lean}{\file{comparableTwin}}
+\prooflink{extension/FixedInputs.lean}{\file{reverseCriterion}, \file{openTest}},
+\prooflink{extension/Comparison.lean}{\file{betaCriterion}} and
+\prooflink{extension/HeadClocks.lean}{\file{comparableTwin}}
 (\cref{thm:interval,lem:clocks}).
 
 For \cref{thm:necessary} see
-\href{../extension/Antichain.lean}{\file{betaAntichains}},
-\href{../extension/Obstruction.lean}{\file{liveCompare}} and
-\href{../extension/FrontierSize.lean}{\file{pendingUnbounded}}.
+\prooflink{extension/Antichain.lean}{\file{betaAntichains}},
+\prooflink{extension/Obstruction.lean}{\file{liveCompare}} and
+\prooflink{extension/FrontierSize.lean}{\file{pendingUnbounded}}.
 The special case for normal forms with holes is \file{partialNormalCriterion}.
 For \cref{ex:binary} see
-\href{../extension/BinaryTree.lean}{\file{treeUnfold}, \file{treeGrowth} and
+\prooflink{extension/BinaryTree.lean}{\file{treeUnfold}, \file{treeGrowth} and
 \file{treeCriterion}}.
 
 The two conclusions of \cref{thm:passes} are
-\href{../extension/Rate.lean}{\file{passCriterion} and \file{pendingLinear}}.
-In \href{../extension/Rounds.lean}{\file{Rounds.lean}},
+\prooflink{extension/Rate.lean}{\file{passCriterion} and \file{pendingLinear}}.
+In \prooflink{extension/Rounds.lean}{\file{Rounds.lean}},
 \file{zeroReturn}, \file{shortReturn}, \file{tightCriterion} and
 \file{Tight.disagree} give \cref{thm:short}.
 For \cref{lem:shortcut,ex:delay} see
-\href{../extension/HeadClocks.lean}{\file{twinBetween}} and
-\href{../extension/Rounds.lean}{\file{Return.early}}, then
-\href{../extension/ParallelPeak.lean}{\file{ParallelPeak.lean}} for
+\prooflink{extension/HeadClocks.lean}{\file{twinBetween}} and
+\prooflink{extension/Rounds.lean}{\file{Return.early}}, then
+\prooflink{extension/ParallelPeak.lean}{\file{ParallelPeak.lean}} for
 \file{shortcut}, \file{delayedPeak} and \file{delayedShortcut}.
 For \cref{lem:lift}, see
-\href{../extension/Pruning.lean}{\file{liftPruning}},
-\href{../extension/Transport.lean}{\file{Transport.prune}} and
-\href{../extension/CopyGap.lean}{\file{necessaryForCopy} and \file{copyGap}}.
-By \href{../extension/CopyRate.lean}{\file{liftRate}}, if $A\sim B$
+\prooflink{extension/Pruning.lean}{\file{liftPruning}},
+\prooflink{extension/Transport.lean}{\file{Transport.prune}} and
+\prooflink{extension/CopyGap.lean}{\file{necessaryForCopy} and \file{copyGap}}.
+By \prooflink{extension/CopyRate.lean}{\file{liftRate}}, if $A\sim B$
 and $A\neqh B$, some $c>0$ works for all $n$ and $D^{n+c}A\red W$.
 There is no \file{Transport} path from $W$ to a pruning of $D^n A$.
 This leaves open whether each pruning of $W$ individually has an
 $\HH$-equal pruning of $D^n A$.
 For \cref{thm:copies} see
-\href{../extension/Factor.lean}{\file{Factor.beta}} and
-\href{../extension/Protection.lean}{\file{protectionCriterion}}.
-The \href{../extension/Boundary.lean}{structural bound and minimum}
-give \href{../extension/Mixed.lean}{\file{boundaryCriterion}}
+\prooflink{extension/Factor.lean}{\file{Factor.beta}} and
+\prooflink{extension/Protection.lean}{\file{protectionCriterion}}.
+The \prooflink{extension/Boundary.lean}{structural bound and minimum}
+give \prooflink{extension/Mixed.lean}{\file{boundaryCriterion}}
 (\cref{thm:mixed}).
 For \cref{lem:support,lem:plan} see
-\href{../extension/Support.lean}{\file{supportExists}, \file{Support.mono}},
-\href{../extension/Paired.lean}{\file{Paired.finish}, \file{Paired.sync}} and
-\href{../extension/Plans.lean}{\file{supportSync}, \file{supportEmbedding}}.
+\prooflink{extension/Support.lean}{\file{supportExists}, \file{Support.mono}},
+\prooflink{extension/Paired.lean}{\file{Paired.finish}, \file{Paired.sync}} and
+\prooflink{extension/Plans.lean}{\file{supportSync}, \file{supportEmbedding}}.
 The proofs of \cref{thm:minsupport,thm:demand} are
-\href{../extension/CopySupport.lean}{\file{copySupport}} and
-\href{../extension/Demand.lean}{\file{demandExists}, \file{Demand.mono}}.
-See also \href{../extension/SupportHeight.lean}{\file{heightRate}}
+\prooflink{extension/CopySupport.lean}{\file{copySupport}} and
+\prooflink{extension/Demand.lean}{\file{demandExists}, \file{Demand.mono}}.
+See also \prooflink{extension/SupportHeight.lean}{\file{heightRate}}
 for the growth of chains of distinct least prunings.
 
-In \href{../extension/Register.lean}{\file{Register.lean}},
+In \prooflink{extension/Register.lean}{\file{Register.lean}},
 \file{equal}, \file{order}, \file{cone} and \file{template} prove
 \cref{ex:register}. For \cref{lem:one,thm:one} see
-\href{../extension/OneRedex.lean}{\file{OneRedex.lean}},
+\prooflink{extension/OneRedex.lean}{\file{OneRedex.lean}},
 in particular \file{codeNormal}, \file{driverNormal},
 \file{executes}, \file{rigid}, \file{criterion} and \file{protection}.
 The two-pruning restriction is \file{twoCriterion}.
 For \cref{thm:probes} see
-\href{../extension/TwoProbes.lean}{\file{reindexExact} and \file{probeCriterion}}.
+\prooflink{extension/TwoProbes.lean}{\file{reindexExact} and \file{probeCriterion}}.
 The labels and termination proof are in
-\href{../extension/Rank.lean}{\file{Rank.lean}} and
-\href{../extension/RankPath.lean}{\file{safeAll}}.
+\prooflink{extension/Rank.lean}{\file{Rank.lean}} and
+\prooflink{extension/RankPath.lean}{\file{safeAll}}.
 For \cref{lem:event} see
-\href{../extension/RootEvent.lean}{\file{Pop.bounds}, \file{Pop.path}} and
-\href{../extension/EventProjection.lean}{\file{Flow.project}}.
+\prooflink{extension/RootEvent.lean}{\file{Pop.bounds}, \file{Pop.path}} and
+\prooflink{extension/EventProjection.lean}{\file{Flow.project}}.
 The comparison of runs and their cuts uses
-\href{../extension/EventOrder.lean}{\file{Link.run}} and
-\href{../extension/EventAlignment.lean}{\file{aligned}, \file{Flow.cut}}.
+\prooflink{extension/EventOrder.lean}{\file{Link.run}} and
+\prooflink{extension/EventAlignment.lean}{\file{aligned}, \file{Flow.cut}}.
 For \cref{thm:events,thm:skew} see
-\href{../extension/ClockDescent.lean}{\file{boundedTurns},
+\prooflink{extension/ClockDescent.lean}{\file{boundedTurns},
 \file{strictTurns}, \file{compatible} and \file{compatibleEnd}}.
 The example in \cref{ex:growing} is
-\href{../extension/OneTurn.lean}{\file{Growing.separates} and
+\prooflink{extension/OneTurn.lean}{\file{Growing.separates} and
 \file{Growing.permanent}}.
 For \cref{thm:origin} see
-\href{../extension/RedexColour.lean}{\file{compatibleColour}},
-\href{../extension/RedexPath.lean}{\file{cutCriterion} and \file{cutSync}},
-and \href{../extension/RedexOrigin.lean}{\file{returnPath}
+\prooflink{extension/RedexColour.lean}{\file{compatibleColour}},
+\prooflink{extension/RedexPath.lean}{\file{cutCriterion} and \file{cutSync}},
+and \prooflink{extension/RedexOrigin.lean}{\file{returnPath}
 and \file{strictIntervalPath}}. The reductions in Lean accept
 sets of permitted names. Taking the names actually used suffices
 at every step. The two contractions and path length in
 \cref{ex:origin} are
-\href{../extension/RedexLadder.lean}{\file{Ladder.fork}
+\prooflink{extension/RedexLadder.lean}{\file{Ladder.fork}
 and \file{Ladder.exactLength}}.
 
 For \cref{thm:loss}, see the
-\href{../extension/CompleteRuns.lean}{projection of complete runs} and
-\href{../extension/RunLoss.lean}{\file{Disagree.unbounded} and
+\prooflink{extension/CompleteRuns.lean}{projection of complete runs} and
+\prooflink{extension/RunLoss.lean}{\file{Disagree.unbounded} and
 \file{Loss.factor}}. The proof of \cref{thm:local} starts with
-\href{../extension/WeakSteps.lean}{\file{OuterLayer.complete}}.
+\prooflink{extension/WeakSteps.lean}{\file{OuterLayer.complete}}.
 For the bounds in context and the test at disjoint positions, see
-\href{../extension/Captured.lean}{\file{Contraction.budget},
+\prooflink{extension/Captured.lean}{\file{Contraction.budget},
 \file{persistentWitness} and \file{flatAgreement}}.
 The losses in \cref{ex:recurring} are proved in
-\href{../extension/Recurring.lean}{\file{Recurring.both}}.
+\prooflink{extension/Recurring.lean}{\file{Recurring.both}}.
 
 For \cref{lem:select} see
-\href{../extension/RedexTest.lean}{\file{RedexTest.agreeUp} and
+\prooflink{extension/RedexTest.lean}{\file{RedexTest.agreeUp} and
 \file{RedexTest.agreeDown}}. The formal test asks, for each choice of
 coordinate, for a reduction to the freshly labelled endpoint.
 The proof uses just the indicated coordinate.
 \Cref{cor:creates} is
-\href{../extension/Creation.lean}{\file{Disagree.creates}}.
+\prooflink{extension/Creation.lean}{\file{Disagree.creates}}.
 For \cref{thm:onearm}, the
-\href{../extension/ZeroLoss.lean}{zero loss criterion} gives
-solvability. The \href{../extension/BinderTest.lean}{operator tests}
-use the \href{../extension/TestStep.lean}{local marking lemma}.
-See \href{../extension/PrefixTest.lean}{\file{shortAgreement}},
-\href{../extension/HeadTest.lean}{\file{Disagree.single}} and
-\href{../extension/Single.lean}{\file{Disagree.singleNecessary}}.
+\prooflink{extension/ZeroLoss.lean}{zero loss criterion} gives
+solvability. The \prooflink{extension/BinderTest.lean}{operator tests}
+use the \prooflink{extension/TestStep.lean}{local marking lemma}.
+See \prooflink{extension/PrefixTest.lean}{\file{shortAgreement}},
+\prooflink{extension/HeadTest.lean}{\file{Disagree.single}} and
+\prooflink{extension/Single.lean}{\file{Disagree.singleNecessary}}.
 The last file gives \file{intervalSingle} for two reductions
 from the same term with a strict intermediate in $\HH$.
 For normal operators see
-\href{../extension/Selected.lean}{\file{Disagree.clear}} and
-\href{../extension/NormalTest.lean}{\file{normalAgreement}}.
-The \href{../extension/HeadChain.lean}{count of head calls} and
-\href{../extension/HeadBlock.lean}{invariance under exchange} give
-\href{../extension/HeadFeed.lean}{\file{feedAgreement} and
+\prooflink{extension/Selected.lean}{\file{Disagree.clear}} and
+\prooflink{extension/NormalTest.lean}{\file{normalAgreement}}.
+The \prooflink{extension/HeadChain.lean}{count of head calls} and
+\prooflink{extension/HeadBlock.lean}{invariance under exchange} give
+\prooflink{extension/HeadFeed.lean}{\file{feedAgreement} and
 \file{deltaAgreement}}. The obstruction to selection following
 \cref{thm:onearm} is an informal observation.
 
 For \cref{thm:restricted} the
-\href{../extension/Restricted.lean}{commuting reductions} and
-\href{../extension/Slide.lean}{copying argument} reduce agreement
+\prooflink{extension/Restricted.lean}{commuting reductions} and
+\prooflink{extension/Slide.lean}{copying argument} reduce agreement
 to a common target. The
-\href{../extension/Depth.lean}{depth bound} is used in
-\href{../extension/FreeRoot.lean}{\file{Rule.solve} and
+\prooflink{extension/Depth.lean}{depth bound} is used in
+\prooflink{extension/FreeRoot.lean}{\file{Rule.solve} and
 \file{Rule.either}}. For \cref{ex:frames}, see
-\href{../extension/Idle.lean}{occurrences in unsolvable subterms},
-\href{../extension/Frames.lean}{the three clauses} and
-\href{../extension/Offers.lean}{\file{Rule.framesBounded}}.
-The \href{../extension/GuardedCopies.lean}{examples in context}
+\prooflink{extension/Idle.lean}{occurrences in unsolvable subterms},
+\prooflink{extension/Frames.lean}{the three clauses} and
+\prooflink{extension/Offers.lean}{\file{Rule.framesBounded}}.
+The \prooflink{extension/GuardedCopies.lean}{examples in context}
 include \file{Copies.unfoldMany}. For \cref{cor:escape} and its
-application see \href{../extension/Cofinal.lean}{\file{Rule.escape},
+application see \prooflink{extension/Cofinal.lean}{\file{Rule.escape},
 \file{Rule.Cofinal.separate} and \file{Copies.cofinal}}.
 
 For \cref{thm:nested}, see the
-\href{../extension/Positions.lean}{projection of positions},
-\href{../extension/Shifts.lean}{monotonicity of successive matches}
-and \href{../extension/Drift.lean}{\file{Events.drift}}.
+\prooflink{extension/Positions.lean}{projection of positions},
+\prooflink{extension/Shifts.lean}{monotonicity of successive matches}
+and \prooflink{extension/Drift.lean}{\file{Events.drift}}.
 The projection at the end of a run is \file{Events.finish}.
-\href{../extension/AlternatingRuns.lean}{\file{Events.readOff}}
-and \href{../extension/ComparableRuns.lean}{\file{Sequence.both}}
+\prooflink{extension/AlternatingRuns.lean}{\file{Events.readOff}}
+and \prooflink{extension/ComparableRuns.lean}{\file{Sequence.both}}
 give the separate comparisons in \eqref{eq:alternate}.
 For the identity argument see
-\href{../extension/IdentityRuns.lean}{\file{Events.bypass} and
-\file{Events.accessible}}. The \href{../extension/ForkRuns.lean}{two
+\prooflink{extension/IdentityRuns.lean}{\file{Events.bypass} and
+\file{Events.accessible}}. The \prooflink{extension/ForkRuns.lean}{two
 forms of the theorem} are \file{Tied.next} for one representative
 and \file{strictSequencesOfBelow} for a pair of reducts.
 Iteration from the endpoints of complete runs uses
-\href{../extension/NestedRuns.lean}{\file{Tied.nested} and
+\prooflink{extension/NestedRuns.lean}{\file{Tied.nested} and
 \file{Pair.nested}}. The two bounds in \cref{ex:towers} are
-checked separately in \href{../extension/RunExamples.lean}{\file{Towers.bounded}
+checked separately in \prooflink{extension/RunExamples.lean}{\file{Towers.bounded}
 and \file{Towers.unbounded}}.
 
 For \cref{thm:calls}, see
-\href{../extension/OpenCalls.lean}{\file{Calls.ordered}},
-\href{../extension/RootCrossing.lean}{\file{Crosses.cut}},
-\href{../extension/FirstCrossing.lean}{\file{firstCrossing}} and
-\href{../extension/CallDecrease.lean}{\file{falling}}.
-The \href{../extension/ExposedBodies.lean}{test on open bodies} is
+\prooflink{extension/OpenCalls.lean}{\file{Calls.ordered}},
+\prooflink{extension/RootCrossing.lean}{\file{Crosses.cut}},
+\prooflink{extension/FirstCrossing.lean}{\file{firstCrossing}} and
+\prooflink{extension/CallDecrease.lean}{\file{falling}}.
+The \prooflink{extension/ExposedBodies.lean}{test on open bodies} is
 \file{exposedAgree}. The
-\href{../extension/CallInstances.lean}{necessary exception} is
+\prooflink{extension/CallInstances.lean}{necessary exception} is
 \file{Disagree.exception}.
 
-For \cref{thm:wrap}, the \href{../extension/EtaObservation.lean}{solvability
+For \cref{thm:wrap}, the \prooflink{extension/EtaObservation.lean}{solvability
 argument} is \file{Expansion.live}. The grammar is
-\href{../extension/WrappedTerms.lean}{\file{Rep}}, with reduction
-proved in \href{../extension/DecodeBeta.lean}{\file{Rep.par}}.
-See \href{../extension/TwoContractions.lean}{\file{Grow} and
-\file{Trim}}, the \href{../extension/PositiveWrappers.lean}{simulation}
-and the \href{../extension/WrappedComparison.lean}{two reflection
+\prooflink{extension/WrappedTerms.lean}{\file{Rep}}, with reduction
+proved in \prooflink{extension/DecodeBeta.lean}{\file{Rep.par}}.
+See \prooflink{extension/TwoContractions.lean}{\file{Grow} and
+\file{Trim}}, the \prooflink{extension/PositiveWrappers.lean}{simulation}
+and the \prooflink{extension/WrappedComparison.lean}{two reflection
 results}. The proofs of
-\href{../extension/WrappedPass.lean}{\file{Trim.pass}} and
-\href{../extension/GrowthAgreement.lean}{\file{nextFork} and
+\prooflink{extension/WrappedPass.lean}{\file{Trim.pass}} and
+\prooflink{extension/GrowthAgreement.lean}{\file{nextFork} and
 \file{nextJoin}} keep the role of $D$ explicit.
 \Cref{rem:lag} uses
-\href{../extension/WrappedStages.lean}{\file{stage}, \file{lag}
+\prooflink{extension/WrappedStages.lean}{\file{stage}, \file{lag}
 and \file{aligned}}.
 
 For \cref{thm:identity} see
-\href{../extension/CopyUp.lean}{\file{Path.copyUp}},
-\href{../extension/IdentitySteps.lean}{\file{directBypass}} and
-\href{../extension/BypassAgreement.lean}{\file{Options.agree}}.
+\prooflink{extension/CopyUp.lean}{\file{Path.copyUp}},
+\prooflink{extension/IdentitySteps.lean}{\file{directBypass}} and
+\prooflink{extension/BypassAgreement.lean}{\file{Options.agree}}.
 \Cref{thm:final} uses
-\href{../extension/ProjectRuns.lean}{\file{Path.project}} and
-\href{../extension/FinalRuns.lean}{\file{FinalRuns.agree}}.
+\prooflink{extension/ProjectRuns.lean}{\file{Path.project}} and
+\prooflink{extension/FinalRuns.lean}{\file{FinalRuns.agree}}.
 
 For \cref{lem:thunks}, in the namespace \file{Thunk}, see
-\href{../extension/Thunks.lean}{\file{Rep.par}},
-\href{../extension/ThunkHead.lean}{\file{Rep.live}},
-\href{../extension/ThunkOrder.lean}{\file{Rep.reflect}},
-\href{../extension/ThunkSteps.lean}{\file{Decor.simulate}} and
-\href{../extension/ThunkTrim.lean}{\file{simulate}}.
-The \href{../extension/ThunkComparison.lean}{comparison theorems}
+\prooflink{extension/Thunks.lean}{\file{Rep.par}},
+\prooflink{extension/ThunkHead.lean}{\file{Rep.live}},
+\prooflink{extension/ThunkOrder.lean}{\file{Rep.reflect}},
+\prooflink{extension/ThunkSteps.lean}{\file{Decor.simulate}} and
+\prooflink{extension/ThunkTrim.lean}{\file{simulate}}.
+The \prooflink{extension/ThunkComparison.lean}{comparison theorems}
 include \file{equality}, \file{order}, \file{forkCriterion} and
 \file{joinCriterion}. For \cref{thm:marker} the
-\href{../extension/MarkerSites.lean}{marker invariant} is
-\file{Plain}. The \href{../extension/Offset.lean}{operator test}
+\prooflink{extension/MarkerSites.lean}{marker invariant} is
+\file{Plain}. The \prooflink{extension/Offset.lean}{operator test}
 is \file{Test}. Its equivalence is
-\href{../extension/MarkerCriterion.lean}{\file{operatorCriterion}}.
+\prooflink{extension/MarkerCriterion.lean}{\file{operatorCriterion}}.
 \Cref{ex:offset} is
-\href{../extension/OffsetExample.lean}{\file{Sample.proper}}.
+\prooflink{extension/OffsetExample.lean}{\file{Sample.proper}}.
 
 For \cref{thm:centre}, see the
-\href{../extension/ErasingMoves.lean}{termination proof} and
-\href{../extension/OperatorWork.lean}{\file{chooseUse}}.
-The \href{../extension/RankSpread.lean}{two height bounds} are
-used in \href{../extension/CentredShift.lean}{\file{centredShift}}
-and \href{../extension/InnerChain.lean}{\file{innerChain}}.
-The \href{../extension/ActiveCalls.lean}{selection proof} gives
-\href{../extension/ActiveCriterion.lean}{\file{Tied.active},
+\prooflink{extension/ErasingMoves.lean}{termination proof} and
+\prooflink{extension/OperatorWork.lean}{\file{chooseUse}}.
+The \prooflink{extension/RankSpread.lean}{two height bounds} are
+used in \prooflink{extension/CentredShift.lean}{\file{centredShift}}
+and \prooflink{extension/InnerChain.lean}{\file{innerChain}}.
+The \prooflink{extension/ActiveCalls.lean}{selection proof} gives
+\prooflink{extension/ActiveCriterion.lean}{\file{Tied.active},
 \file{Pair.active} and \file{Tied.nestedActive}}.
 For the strict improvement see
-\href{../extension/UnusedTowers.lean}{\file{Towers.stronger}}.
+\prooflink{extension/UnusedTowers.lean}{\file{Towers.stronger}}.
 For \cref{ex:growingcalls} see
-\href{../extension/GrowingCalls.lean}{\file{Iteration.finish}},
-\href{../extension/GrowingSelection.lean}{\file{Iteration.nested}}
-and \href{../extension/GrowingLimit.lean}{\file{Iteration.rowClass}}.
+\prooflink{extension/GrowingCalls.lean}{\file{Iteration.finish}},
+\prooflink{extension/GrowingSelection.lean}{\file{Iteration.nested}}
+and \prooflink{extension/GrowingLimit.lean}{\file{Iteration.rowClass}}.
 
 The proof of \cref{thm:required} uses
-\href{../extension/CallDemand.lean}{monotonicity of demand} and
-\href{../extension/Focused.lean}{solvability in context}.
-The \href{../extension/DemandPaths.lean}{auxiliary term} permits
-\href{../extension/DiscardDemand.lean}{advances} and
-\href{../extension/DemandChildren.lean}{descent at a cut}.
-The \href{../extension/ReturnHole.lean}{mask construction} gives
-\href{../extension/BareReturn.lean}{\file{Returns.bypass}}.
-The \href{../extension/NestedDemand.lean}{projection} and
-\href{../extension/LastDemand.lean}{last position} arguments
-give the \href{../extension/DemandRows.lean}{paired rows} and
-\href{../extension/DemandCalls.lean}{selection}. For the conclusions
-see \href{../extension/DemandCriterion.lean}{\file{Tied.demand},
+\prooflink{extension/CallDemand.lean}{monotonicity of demand} and
+\prooflink{extension/Focused.lean}{solvability in context}.
+The \prooflink{extension/DemandPaths.lean}{auxiliary term} permits
+\prooflink{extension/DiscardDemand.lean}{advances} and
+\prooflink{extension/DemandChildren.lean}{descent at a cut}.
+The \prooflink{extension/ReturnHole.lean}{mask construction} gives
+\prooflink{extension/BareReturn.lean}{\file{Returns.bypass}}.
+The \prooflink{extension/NestedDemand.lean}{projection} and
+\prooflink{extension/LastDemand.lean}{last position} arguments
+give the \prooflink{extension/DemandRows.lean}{paired rows} and
+\prooflink{extension/DemandCalls.lean}{selection}. For the conclusions
+see \prooflink{extension/DemandCriterion.lean}{\file{Tied.demand},
 \file{Pair.demand} and \file{Tied.nestedDemand}}.
 
 For the earlier examples the
-\href{../extension/GrowingDemand.lean}{uniqueness of an eligible position}
-gives the \href{../extension/DemandExamples.lean}{bound at radius one}.
+\prooflink{extension/GrowingDemand.lean}{uniqueness of an eligible position}
+gives the \prooflink{extension/DemandExamples.lean}{bound at radius one}.
 For \cref{ex:etarows} see the
-\href{../extension/EtaRows.lean}{calls requiring arguments},
-\href{../extension/MaskedRows.lean}{\file{EtaRows.repeated}} and
-\href{../extension/EtaRowsLimit.lean}{the proof that the starting term has no tie}.
+\prooflink{extension/EtaRows.lean}{calls requiring arguments},
+\prooflink{extension/MaskedRows.lean}{\file{EtaRows.repeated}} and
+\prooflink{extension/EtaRowsLimit.lean}{the proof that the starting term has no tie}.
 
 For \cref{thm:forward} see the
-\href{../extension/ForwardArgument.lean}{open test},
-\href{../extension/OperatorInterval.lean}{operator comparisons},
-\href{../extension/ShiftArgument.lean}{descent to the argument} and
-\href{../extension/ForwardEdge.lean}{the two time directions}.
-The \href{../extension/ForwardCriterion.lean}{selection theorems}
-give \href{../extension/ForwardTransfer.lean}{\file{ForwardRun.transfer}
+\prooflink{extension/ForwardArgument.lean}{open test},
+\prooflink{extension/OperatorInterval.lean}{operator comparisons},
+\prooflink{extension/ShiftArgument.lean}{descent to the argument} and
+\prooflink{extension/ForwardEdge.lean}{the two time directions}.
+The \prooflink{extension/ForwardCriterion.lean}{selection theorems}
+give \prooflink{extension/ForwardTransfer.lean}{\file{ForwardRun.transfer}
 and \file{ForwardTest.pair}}. For \cref{ex:shared} see
-\href{../extension/SharedArgument.lean}{\file{Shared.strict}}.
-The \href{../extension/EtaPieces.lean}{reachable forms} give the
-\href{../extension/EtaForward.lean}{bound for \cref{ex:etarows}}.
+\prooflink{extension/SharedArgument.lean}{\file{Shared.strict}}.
+The \prooflink{extension/EtaPieces.lean}{reachable forms} give the
+\prooflink{extension/EtaForward.lean}{bound for \cref{ex:etarows}}.
+
+For \cref{thm:sent} the \prooflink{extension/RunWindow.lean}{two projections}
+give the \prooflink{extension/LaterShift.lean}{chronological selection}.
+See the \prooflink{extension/SentArgument.lean}{open test},
+\prooflink{extension/ArgumentRoute.lean}{matched arguments} and
+\prooflink{extension/DelayedCut.lean}{descent in context}.
+For direct calls see the
+\prooflink{extension/VariableDescent.lean}{termination proof},
+\prooflink{extension/BodyRoute.lean}{adjustment of labels},
+\prooflink{extension/BodyArms.lean}{two directions} and
+\prooflink{extension/BodyCut.lean}{descent into the bodies}.
+The \prooflink{extension/SentEdge.lean}{edge test} and
+\prooflink{extension/SentSelection.lean}{induction} yield
+\prooflink{extension/SentCriterion.lean}{\file{Tied.sent} and \file{Pair.sent}}.
+See \prooflink{extension/SentTransfer.lean}{\file{SentRun.transfer}
+and \file{SentRun.notDirect}} for the two different independence
+hypotheses. For \cref{ex:padded} see the
+\prooflink{extension/PaddedRows.lean}{reductions},
+\prooflink{extension/PaddedMasks.lean}{hole test},
+\prooflink{extension/PaddedSelection.lean}{nested selections},
+\prooflink{extension/PaddedPieces.lean}{reachable terms},
+\prooflink{extension/PaddedBound.lean}{bound at one edge} and
+\prooflink{extension/PaddedTest.lean}{\file{PaddedRows.separates}}.
 
 The iteration in \cref{ex:binary} and the discussion of Selinger are
-informal. The \href{../checks/Comparison.lean}{expanded statement checks}
+informal. The \prooflink{checks/Comparison.lean}{expanded statement checks}
 use the original equality and comparison relations.
 
 \subsection{Reproduction}
@@ -4141,13 +4406,13 @@ Use Lean~4.33.1 with no external packages. From the repository root run
 \begin{center}
 \file{python3 scripts/verify\_orders.py}
 \end{center}
-This checks 1432 exact axiom sets and runs ordinary and fresh kernel
+This checks 1563 exact axiom sets and runs ordinary and fresh kernel
 replay on one import-free proof. The main results use
 \file{propext}, \file{Classical.choice} and \file{Quot.sound}.
 The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/output/orders.json}{earlier record}
 covers the first 131 checks. The
-\href{../output/orders.json}{\file{output/orders.json}} at the
-local proof revision gives all source hashes and axiom sets.
+\prooflink{output/orders.json}{\file{output/orders.json}} at the
+same revision gives all source hashes and axiom sets.
 
 Codex developed the proofs and checks. Separate AI reviewers examined
 the mathematics and the Lean argument. There has been no external peer

@@ -9,11 +9,12 @@ namespace Events
 
 variable {C : Tm → Tm} {c : Aim} {x y a b t : L} {m n : Nat}
 
-theorem shadowChildren {R} {u v : Tm} (s : Slot C) (l : Link Eq x y)
+theorem shadowChildrenSame {R} {u v : Tm} (s : Slot C) (l : Link Eq x y)
     (i : Inside u x.raw) (j : Inside v y.raw)
     (p : Split n x a) (q : Split n y b) (r : Link R b a) (w : Shadow C x t)
     (h : ∀ f g a b t' D, Slot D → Move m t' t → Shadow D f t' →
-      Inside u f.raw → Inside v g.raw → Link Eq f g → Flow n f a → Flow n g b →
+      Inside u f.raw → Inside v g.raw → (x.raw = y.raw → f.raw = g.raw) →
+      Link Eq f g → Flow n f a → Flow n g b →
       Link R b a → Focus c D f.raw g.raw a.raw b.raw) :
     Focus c C x.raw y.raw a.raw b.raw := by
   apply Classical.byContradiction
@@ -48,7 +49,7 @@ theorem shadowChildren {R} {u v : Tm} (s : Slot C) (l : Link Eq x y)
         | erase z => exact (z sz).elim
         | abs _ o =>
           exact Focus.abs sb (h _ _ _ _ _ _ (s.compose (.abs .hole)) (.under ..)
-            ⟨_,k,o,e⟩ i.under j.under d f g r)
+            ⟨_,k,o,e⟩ i.under j.under (fun e => Tm.lam.inj e) d f g r)
   | app _ d f =>
     obtain ⟨_,_,rfl,f₁,f₂⟩ := p.2 rfl
     obtain ⟨_,_,rfl,g₁,g₂⟩ := q.2 rfl
@@ -66,12 +67,24 @@ theorem shadowChildren {R} {u v : Tm} (s : Slot C) (l : Link Eq x y)
             have e' := (e.interval (s.approx (.app (.refl _ _) a.raw))
               (s.approx (.app k.raw (.refl _ _)))).symm.trans e
             exact h _ _ _ _ _ _ (s.compose (.left .hole t)) (.left ..)
-              ⟨_,k,o,demandLeft s k.raw d' e'⟩ i.left j.left d f₁ g₁ l'
+              ⟨_,k,o,demandLeft s k.raw d' e'⟩ i.left j.left
+              (fun e => (Tm.ap.inj e).1) d f₁ g₁ l'
           intro t d'
           have e' := (e.interval (s.approx (.app k.raw (.refl _ _)))
             (s.approx (.app (.refl _ _) a.raw))).symm.trans e
           exact h _ _ _ _ _ _ (s.compose (.right t .hole)) (.right ..)
-            ⟨_,a,b,demandRight s a.raw d' e'⟩ i.right j.right f f₂ g₂ r'
+            ⟨_,a,b,demandRight s a.raw d' e'⟩ i.right j.right
+            (fun e => (Tm.ap.inj e).2) f f₂ g₂ r'
+
+theorem shadowChildren {R} {u v : Tm} (s : Slot C) (l : Link Eq x y)
+    (i : Inside u x.raw) (j : Inside v y.raw)
+    (p : Split n x a) (q : Split n y b) (r : Link R b a) (w : Shadow C x t)
+    (h : ∀ f g a b t' D, Slot D → Move m t' t → Shadow D f t' →
+      Inside u f.raw → Inside v g.raw → Link Eq f g → Flow n f a → Flow n g b →
+      Link R b a → Focus c D f.raw g.raw a.raw b.raw) :
+    Focus c C x.raw y.raw a.raw b.raw := by
+  apply shadowChildrenSame (m := m) s l i j p q r w
+  exact fun _ _ _ _ _ _ sl mv z f g _ => h _ _ _ _ _ _ sl mv z f g
 
 end Events
 
