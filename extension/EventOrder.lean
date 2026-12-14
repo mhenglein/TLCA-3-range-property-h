@@ -10,7 +10,7 @@ def Skew (d : Nat) (p q : Rank) := p.l ≤ q.l + d ∧ q.r ≤ p.r + d
 structure Stable (R : Rank → Rank → Prop) : Prop where
   same (p) : R p p
   sup : ∀ {a b p q}, R a b → R p q → R (join a p) (join b q)
-  next : ∀ {p q}, R p q → ∀ c, R (tick c p) (tick c q)
+  next : ∀ {p q}, R p q → ∀ c : Bool, R (tick (some c) p) (tick (some c) q)
 
 theorem stableEq : Stable Eq :=
   ⟨fun _ => rfl,by rintro _ _ _ _ rfl rfl; rfl,by rintro _ _ rfl _; rfl⟩
@@ -21,10 +21,25 @@ theorem skewStable (d) : Stable (Skew d) := by
   · intro a b p q e f; simp only [Skew,join] at *; omega
   · intro p q e c; cases c <;> simp [Skew,tick] at * <;> omega
 
+/-- A comparison admits a mode when it survives that increment.
+    Automatic increments need only be used at zero slack. -/
+def Allows (R : Rank → Rank → Prop) (c : Mode) :=
+  ∀ ⦃p q⦄, R p q → R (tick c p) (tick c q)
+
+theorem Stable.fixed {R} (h : Stable R) (c : Bool) : Allows R (some c) :=
+  fun _ _ e => h.next e c
+
+theorem autoEq : Allows Eq none := by rintro _ _ rfl; rfl
+
+theorem autoSkew : Allows (Skew 0) none := by
+  intro p q e
+  simp [Skew,tick] at *
+  split <;> split <;> simp <;> omega
+
 inductive Link (R : Rank → Rank → Prop) : L → L → Prop where
   | var {p q} (i) : R p q → Link R (v p i) (v q i)
   | app {p q f g x y} : R p q → Link R f g → Link R x y → Link R (ap p f x) (ap q g y)
-  | abs {p q c b d} : R p q → Link R b d → Link R (lam p c b) (lam q c d)
+  | abs {p q c b d} : R p q ∧ Allows R c → Link R b d → Link R (lam p c b) (lam q c d)
   | erase {x y} : (¬ Sol x.raw) → Link R x y
 
 variable {R : Rank → Rank → Prop} {a b f g t u x y z : L} {p q r : Rank} {m n : Nat}
@@ -39,7 +54,7 @@ theorem Link.raw (h : Link R x y) : Approx x.raw y.raw := by
 theorem linkMark {s t : Tm} (h : Approx s t) : Link Eq (mark s) (mark t) := by
   induction h with
   | var => exact .var _ rfl
-  | abs _ i => exact .abs rfl i
+  | abs _ i => exact .abs ⟨rfl,stableEq.fixed true⟩ i
   | app _ _ i j => exact .app rfl i j
   | erase h => exact .erase (by simpa only [rawMark])
 
@@ -47,7 +62,7 @@ theorem Link.raise (s : Stable R) (h : Link R x y) (e : R p q) :
     Link R (rise p x) (rise q y) := by
   cases h with
   | var _ h => exact .var _ (s.sup e h)
-  | abs h k => exact .abs (s.sup e h) k
+  | abs h k => exact .abs ⟨s.sup e h.1,h.2⟩ k
   | app h i j => exact .app (s.sup e h) i j
   | erase h => exact .erase (by simpa only [rawRise])
 
@@ -72,13 +87,13 @@ theorem Link.subst (s : Stable R) (h : Link R a b) {u v}
   | erase h => exact .erase (by rw [rawFill]; exact fun k => h (Sol.pull k))
 
 theorem Link.fired {d} (s : Stable R) (l : R p q) (e : R r d)
-    (h : Link R a b) (k : Link R x y) (c) :
+    (h : Link R a b) (k : Link R x y) {c} (allow : Allows R c) :
     Link R (fire p r c a x) (fire q d c b y) := by
-  apply Link.raise s _ (s.sup l (s.next e c))
+  apply Link.raise s _ (s.sup l (allow e))
   apply Link.subst s h
   intro i
   cases i with
-  | zero => exact Link.raise s k (s.next e c)
+  | zero => exact Link.raise s k (allow e)
   | succ => exact .var _ (s.same _)
 
 theorem Link.pop (s : Stable R) (h : Link R x y) (a : Sol x.raw)
@@ -90,7 +105,7 @@ theorem Link.pop (s : Stable R) (h : Link R x y) (a : Sol x.raw)
     | app h b x =>
       cases b with
       | erase u => exact (u a.left).elim
-      | abs e k => exact ⟨_,_,.beta _ _ _ _ _,e,Link.fired s h e k x _⟩
+      | abs e k => exact ⟨_,_,.beta _ _ _ _ _,e.1,Link.fired s h e.1 k x e.2⟩
   | more l _ ih ik =>
     cases h with
     | erase h => exact (h a).elim
@@ -203,12 +218,26 @@ private theorem slack (p q) : ∃ d, Skew d p q := by
 theorem Skew.widen (h : Skew m p q) (d : m ≤ n) : Skew n p q := by
   unfold Skew at *; omega
 
-theorem Link.widen (h : Link (Skew m) x y) (d : m ≤ n) : Link (Skew n) x y := by
+def Static : L → Prop
+  | v _ _ => True
+  | ap _ f x => Static f ∧ Static x
+  | lam _ c b => c.isSome ∧ Static b
+
+theorem Plain.static (h : Plain t) : Static t := by
+  induction t with
+  | v => trivial
+  | lam _ _ _ ih => exact ⟨by simp [h.1], ih h.2⟩
+  | ap _ _ _ i j => exact ⟨i h.1, j h.2⟩
+
+theorem Link.widen (h : Link (Skew m) x y) (d : m ≤ n) (a : Static x) : Link (Skew n) x y := by
   have aux {p q} (e : Skew m p q) : Skew n p q := by unfold Skew at *; omega
   induction h with
   | var _ h => exact .var _ (aux h)
-  | abs h _ i => exact .abs (aux h) i
-  | app h _ _ i j => exact .app (aux h) i j
+  | @abs p q c b f h _ i =>
+    cases c with
+    | none => cases a.1
+    | some c => exact .abs ⟨aux h.1,(skewStable n).fixed c⟩ (i a.2)
+  | app h _ _ i j => exact .app (aux h) (i a.1) (j a.2)
   | erase h => exact .erase h
 
 theorem linkPlain (h : Approx x.raw y.raw) (a : Plain x) (b : Plain y) :
@@ -229,13 +258,15 @@ theorem linkPlain (h : Approx x.raw y.raw) (a : Plain x) (b : Plain y) :
     obtain ⟨rfl,by'⟩ := b
     obtain ⟨d,k⟩ := i ax by' rfl rfl
     obtain ⟨m,l⟩ := slack _ _
-    exact ⟨max m d,.abs (l.widen (by omega)) (k.widen (Nat.le_max_right ..))⟩
+    exact ⟨max m d,.abs ⟨l.widen (by omega),(skewStable _).fixed true⟩
+      (k.widen (Nat.le_max_right ..) ax.static)⟩
   | app _ _ i j =>
     cases x <;> cases e
     cases y <;> cases g
     obtain ⟨d,k⟩ := i a.1 b.1 rfl rfl
     obtain ⟨m,l⟩ := j a.2 b.2 rfl rfl
     obtain ⟨c,w⟩ := slack _ _
-    exact ⟨c+m+d,.app (w.widen (by omega)) (k.widen (by omega)) (l.widen (by omega))⟩
+    exact ⟨c+m+d,.app (w.widen (by omega)) (k.widen (by omega) a.1.static)
+      (l.widen (by omega) a.2.static)⟩
 
 end RangeH.Marks.Clock

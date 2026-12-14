@@ -48,7 +48,7 @@ private def Alike (a b c d : Tm) :=
     (∀ ⦃a b c d⦄, Paired a b c d → Paired (f a) (g b) (f c) (g d)) →
       Sync (f c) (g d) → Sync (f a) (g b)
 
-private theorem popAlike (h : Link Eq x y) (s : Sol x.raw)
+private theorem popAlike {R} (stable : Stable R) (h : Link R x y) (s : Sol x.raw)
     (l : Pop x r t) (k : Pop y q u) : Alike x.raw y.raw t.raw u.raw := by
   induction l generalizing y q u with
   | beta =>
@@ -68,7 +68,7 @@ private theorem popAlike (h : Link Eq x y) (s : Sol x.raw)
     cases h with
     | erase d => exact (d s).elim
     | @app p q f g a b e h w =>
-      obtain ⟨_,_,r,_,m⟩ := Link.pop stableEq h s.left l
+      obtain ⟨_,_,r,_,m⟩ := Link.pop stable h s.left l
       cases k with
       | beta => cases r
       | more k z =>
@@ -78,15 +78,19 @@ private theorem popAlike (h : Link Eq x y) (s : Sol x.raw)
           (fun _ _ _ _ h => d (.app h (pairRefl w.raw)))
         exact j (.app e m w) (s.fwd l.red.apL) z F G d h'
 
-theorem Prefix.undo (h : Link Eq x y) (a : Sol x.raw) (l : Prefix m k x t)
+theorem Prefix.undoWith {R} (stable : Stable R) (h : Link R x y) (a : Sol x.raw) (l : Prefix m k x t)
     (r : Prefix m k y u) (e : Sync t.raw u.raw) : Sync x.raw y.raw := by
   induction l generalizing y with
   | nil => cases r; exact e
   | next p _ _ ih =>
-    obtain ⟨_,_,g,_,k⟩ := Link.pop stableEq h a p
+    obtain ⟨_,_,g,_,k⟩ := Link.pop stable h a p
     cases r with | next i _ j =>
     obtain ⟨rfl,rfl⟩ := g.unique i
-    exact popAlike h a p g id id (fun _ _ _ _ l => l) (ih k (a.fwd p.red) j e)
+    exact popAlike stable h a p g id id (fun _ _ _ _ l => l) (ih k (a.fwd p.red) j e)
+
+theorem Prefix.undo (h : Link Eq x y) (a : Sol x.raw) (l : Prefix m k x t)
+    (r : Prefix m k y u) (e : Sync t.raw u.raw) : Sync x.raw y.raw :=
+  undoWith stableEq h a l r e
 
 def Return (n d : Nat) (x y : L) := Link Eq x y ∧
   ∃ a b, Flow n x a ∧ Flow n y b ∧ Link (Skew d) b a
@@ -156,12 +160,12 @@ private theorem splitDescend (l : Link Eq x y) (s : Sol x.raw)
       · exact ⟨_,_,.right _ _ _,u.right,p.right,⟨k,_,_,a,b,j⟩,fun e => h (z.app l.raw e k.raw)⟩
       exact ⟨_,_,.left _ _ _,u.left,p.left,⟨l,_,_,g,f,i⟩,z⟩
 
-theorem Defect.descend (h : Defect stage n d x y) (e : Run x rs)
-    (bound : 2 * (n + rs.length * d) + 1 ≤ m) (u : Inside v x.raw) (p : Inside w y.raw) :
-    ∃ g f, Relation.TransGen (Move m) g x ∧ Inside v g.raw ∧ Inside w f.raw ∧
-      Defect stage n d g f := by
-  have s := h.live
-  obtain ⟨⟨l,a,b,i,j,r⟩,k⟩ := h
+private theorem splitCuts (l : Link Eq x y) (s : Sol x.raw) (e : Run x rs)
+    (i : Flow n x a) (j : Flow n y b) (r : Link (Skew d) b a)
+    (bound : 2 * (n + rs.length * d) + 1 ≤ m) :
+    ∃ x' y' a' b' k z, Prefix m k x x' ∧ Prefix m k y y' ∧ Prefix m z a a' ∧
+      Prefix m z b b' ∧ Split n x' a' ∧ Split n y' b' ∧
+      Link Eq x' y' ∧ Link (Skew d) b' a' := by
   have t := (l.raw.sol s).fwd j.raw
   have e' := l.equalRun s e
   obtain ⟨qs,g⟩ := runExists t
@@ -173,6 +177,15 @@ theorem Defect.descend (h : Defect stage n d x y) (e : Run x rs)
   rw [sameBefore same] at bb
   have upper := Prefix.link (skewStable d) r t bb aa
   have lower := Prefix.link stableEq l s xa yb
+  exact ⟨_,_,_,_,_,_,xa,yb,aa,bb,sa,sb,lower,upper⟩
+
+theorem Defect.descend (h : Defect stage n d x y) (e : Run x rs)
+    (bound : 2 * (n + rs.length * d) + 1 ≤ m) (u : Inside v x.raw) (p : Inside w y.raw) :
+    ∃ g f, Relation.TransGen (Move m) g x ∧ Inside v g.raw ∧ Inside w f.raw ∧
+      Defect stage n d g f := by
+  have s := h.live
+  obtain ⟨⟨l,a,b,i,j,r⟩,k⟩ := h
+  obtain ⟨x',y',_,_,_,_,xa,yb,_,_,sa,sb,lower,upper⟩ := splitCuts l s e i j r bound
   have ne : ¬ Fits stage x'.raw y'.raw := fun e => k (Fits.undo l s xa yb e)
   obtain ⟨_,_,z,d,w,e⟩ := splitDescend lower (s.fwd xa.red) sa sb upper ne m
     (xa.inside u) (yb.inside p)
@@ -191,6 +204,58 @@ theorem compatible (h : Return n 0 x y) : Sync x.raw y.raw := by
     obtain ⟨_,r⟩ := runExists a.live
     obtain ⟨_,_,p,_,_,g⟩ := a.descend r (m := 2*n+1) (by simp) (.refl _) (.refl _)
     exact ih _ p g
+
+private theorem Flow.atVar {k} (h : Flow n (.v p k) a) : a = .v p k := by
+  generalize e : L.v p k = t at h
+  induction h with
+  | refl => rfl
+  | step l _ i => cases e; cases l; exact i rfl
+
+private theorem atSplit (l : Link Eq x y) (s : Sol x.raw) (i : Split n x a) (j : Split n y b)
+    (r : Link (Skew 0) b a)
+    (ih : ∀ ⦃f g u v⦄, Move m f x → Link Eq f g → Flow n f u → Flow n g v →
+      Link (Skew 0) v u → Sync v.raw u.raw) : Sync b.raw a.raw := by
+  have t := (l.raw.sol s).fwd j.1.raw
+  cases l with
+  | erase h => exact (h s).elim
+  | var =>
+    rw [i.1.atVar, j.1.atVar]
+    exact .refl _
+  | abs _ h =>
+    obtain ⟨_,rfl,z⟩ := i.1.abs
+    obtain ⟨_,rfl,c⟩ := j.1.abs
+    cases r with
+    | erase e => exact (e t).elim
+    | abs _ e => exact (ih (.under _ _ _) h z c e).abs e.raw
+  | app _ h k =>
+    obtain ⟨_,_,rfl,f,a⟩ := i.2 rfl
+    obtain ⟨_,_,rfl,g,b⟩ := j.2 rfl
+    cases r with
+    | erase e => exact (e t).elim
+    | app _ w z =>
+      exact (ih (.left _ _ _) h f g w).app w.raw (ih (.right _ _ _) k a b z) z.raw
+
+/-- The same cut proves agreement at the *other* end of the diagram.
+    This also applies when the reductions have a single common source. -/
+theorem compatibleEnd (l : Link Eq x y) (i : Flow n x a) (j : Flow n y b)
+    (r : Link (Skew 0) b a) : Sync b.raw a.raw := by
+  have safe := Acc.transGen (safeAll (2*n+1) x)
+  induction safe generalizing y a b with
+  | intro x _ ih =>
+    by_cases s : Sol x.raw
+    · have t := (l.raw.sol s).fwd j.raw
+      obtain ⟨rs,e⟩ := runExists s
+      obtain ⟨_,_,_,_,_,_,xa,_,aa,bb,sa,sb,lower,upper⟩ :=
+        splitCuts l s e i j r (m := 2*n+1) (by simp)
+      apply Prefix.undoWith (skewStable _) r t bb aa
+      apply atSplit (m := 2*n+1) lower (s.fwd xa.red) sa sb upper
+      intro f g u v mv d h k w
+      apply ih f _ d h k w
+      rcases xa.path with rfl|p
+      · exact .single mv
+      exact (Relation.TransGen.single mv).trans p
+    have u : ¬ Sol a.raw := fun h => s (h.back i.raw)
+    exact ⟨0,.erase (fun h => u (r.raw.sol h)) (fun _ => u)⟩
 
 theorem Defect.long (h : Defect stage n d x y) (k : Nat) :
     ∃ a b rs, Inside x.raw a.raw ∧ Inside y.raw b.raw ∧ Defect stage n d a b ∧

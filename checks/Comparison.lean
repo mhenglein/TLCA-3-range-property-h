@@ -13,6 +13,7 @@ import extension.Demand
 import extension.Register
 import extension.TwoProbes
 import extension.OneTurn
+import extension.RedexLadder
 
 open RangeH RangeH.Tm RangeH.Frontier RangeH.Marks
 
@@ -334,6 +335,40 @@ example : ∃ a, Closed a ∧ (∀ b, Below a b → Below b a → H a b) ∧
   ⟨_,Growing.closed,fun _ => Growing.separates,fun i _ => Growing.permanent i⟩
 
 end RootEvents
+
+-- Two oriented graph tests. At the end of either diagram,
+-- Edge v u is defined by surviving names at live addresses.
+section
+open Clock.Colour
+
+example {α} {x y u v : Tree α} {P Q : α → Prop}
+    (a : Initial x) (b : Initial y) (m : Match true Eq x y)
+    (l : Steps P x u) (r : Steps Q y v) (w : Shape false v.raw u.raw)
+    (d : ¬ H x.raw y.raw) :
+    ∃ i j, P i ∧ Q j ∧ Path (Edge v u) i j :=
+  returnPath a b m l r w d
+
+example {α} {x u v : Tree α} {P Q : α → Prop} {b : Tm}
+    (a : Initial x) (l : Steps P x u) (r : Steps Q x v)
+    (p : Shape false v.raw b) (q : Shape false b u.raw) (d : ¬ H v.raw b) :
+    ∃ i j, P i ∧ Q j ∧ Path (Edge v u) i j :=
+  strictIntervalPath a l r p q d
+
+example {α} {x u v : Tree α} {P Q : α → Prop}
+    (a : Initial x) (l : Steps P x u) (r : Steps Q x v)
+    (p : Shape false v.raw u.raw) (c : ¬ Clash P Q (Edge v u)) :
+    ∃ n, Shape true (passes n v.raw) (passes n u.raw) := by
+  obtain ⟨_,k⟩ := cutCriterion.mpr c
+  exact (cutSync a a (.self _) l r (matchExact p) k).2
+
+open Ladder in
+example (n : Nat) :
+    Shape false (lower n).raw (upper n).raw ∧
+    ¬ Shape true (lower n).raw (upper n).raw ∧
+    pass (lower n).raw = ident ∧ pass (upper n).raw = ident ∧
+    ∀ k, Walk n k (n+1) ↔ k = n+1 :=
+  ⟨(endpoints n).raw,distinct n,(afterOne n).1,(afterOne n).2,exactLength n⟩
+end
 
 #print axioms RangeH.Marks.reflectH
 #print axioms RangeH.Marks.imageH
@@ -660,3 +695,63 @@ end RootEvents
 #print axioms RangeH.Marks.Clock.Growing.separates
 #print axioms RangeH.Marks.Clock.Growing.develops
 #print axioms RangeH.Marks.Clock.Growing.permanent
+#print axioms RangeH.Marks.Clock.tickHigh
+#print axioms RangeH.Marks.Clock.autoEq
+#print axioms RangeH.Marks.Clock.autoSkew
+#print axioms RangeH.Marks.Clock.Plain.static
+#print axioms RangeH.Marks.Clock.Link.widen
+#print axioms RangeH.Marks.Clock.Prefix.undoWith
+#print axioms RangeH.Marks.Clock.compatibleEnd
+#print axioms RangeH.Marks.Clock.Colour.rawWrite
+#print axioms RangeH.Marks.Clock.Colour.Pure.zero
+#print axioms RangeH.Marks.Clock.Colour.Pure.unit
+#print axioms RangeH.Marks.Clock.Colour.Pure.join
+#print axioms RangeH.Marks.Clock.Colour.Pure.tick
+#print axioms RangeH.Marks.Clock.Colour.Tracks.start
+#print axioms RangeH.Marks.Clock.Colour.Tracks.raw
+#print axioms RangeH.Marks.Clock.Colour.Tracks.raise
+#print axioms RangeH.Marks.Clock.Colour.Hot.raise
+#print axioms RangeH.Marks.Clock.Colour.hotRight
+#print axioms RangeH.Marks.Clock.Colour.Hot.lift
+#print axioms RangeH.Marks.Clock.Colour.Tracks.lift
+#print axioms RangeH.Marks.Clock.Colour.Tracks.fire
+#print axioms RangeH.Marks.Clock.Colour.Step.track
+#print axioms RangeH.Marks.Clock.Colour.Steps.track
+#print axioms RangeH.Marks.Clock.Colour.Related.initial
+#print axioms RangeH.Marks.Clock.Colour.Related.final
+#print axioms RangeH.Marks.Clock.Colour.compatibleColour
+#print axioms RangeH.Marks.Clock.Colour.rawPaint
+#print axioms RangeH.Marks.Clock.Colour.Initial.paint
+#print axioms RangeH.Marks.Clock.Colour.Step.map
+#print axioms RangeH.Marks.Clock.Colour.Steps.map
+#print axioms RangeH.Marks.Clock.Colour.Match.map
+#print axioms RangeH.Marks.Clock.Colour.cutCriterion
+#print axioms RangeH.Marks.Clock.Colour.cutSync
+#print axioms RangeH.Marks.Clock.Colour.clash
+#print axioms RangeH.Marks.Clock.Colour.strictClash
+#print axioms RangeH.Marks.Clock.Colour.rawRename
+#print axioms RangeH.Marks.Clock.Colour.rawSubst
+#print axioms RangeH.Marks.Clock.Colour.rawInsert
+#print axioms RangeH.Marks.Clock.Colour.Step.raw
+#print axioms RangeH.Marks.Clock.Colour.Steps.raw
+#print axioms RangeH.Marks.Clock.Colour.labelSteps
+#print axioms RangeH.Marks.Clock.Colour.Site.live
+#print axioms RangeH.Marks.Clock.Colour.Match.edge
+#print axioms RangeH.Marks.Clock.Colour.matchOfEdges
+#print axioms RangeH.Marks.Clock.Colour.matchExact
+#print axioms RangeH.Marks.Clock.Colour.Match.raw
+#print axioms RangeH.Marks.Clock.Colour.Match.self
+#print axioms RangeH.Marks.Clock.Colour.edgeCriterion
+#print axioms RangeH.Marks.Clock.Colour.returnPath
+#print axioms RangeH.Marks.Clock.Colour.intervalPath
+#print axioms RangeH.Marks.Clock.Colour.strictIntervalPath
+#print axioms RangeH.Marks.Clock.Colour.named
+#print axioms RangeH.Marks.Clock.Colour.matchNamed
+#print axioms RangeH.Marks.Clock.Colour.Step.refl
+#print axioms RangeH.Marks.Clock.Colour.Ladder.fork
+#print axioms RangeH.Marks.Clock.Colour.Ladder.endpoints
+#print axioms RangeH.Marks.Clock.Colour.Ladder.afterOne
+#print axioms RangeH.Marks.Clock.Colour.Ladder.distinct
+#print axioms RangeH.Marks.Clock.Colour.Ladder.forward
+#print axioms RangeH.Marks.Clock.Colour.Ladder.Walk.length
+#print axioms RangeH.Marks.Clock.Colour.Ladder.exactLength
