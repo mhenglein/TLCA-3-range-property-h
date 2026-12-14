@@ -1336,10 +1336,140 @@ abstraction can compare both ways only with an unsolvable.
 The converse follows from $M\sqsubseteq_0 T$.
 \end{proof}
 
-The question remains open. Under the two restrictions in
-\cref{thm:mixed}, can $T\preceq M$ hold with $T\neqh M$ when $S$
-is protected? An apparent
-precedent is Selinger's
+\subsection{The least pruning that agrees at a common stage}\label{sec:support}
+
+There is a way to remove syntax that disappears after a finite
+delay. Write $U\asymp V$ if $D^n U\simeq_0 D^n V$ for some common
+$n$. This is an equivalence, since $D$ preserves $\simeq_0$.
+It implies $U\eqh V$. The converse fails in general. In
+\cref{ex:binary}, $T\eqh DT$ but $D^nT$ and $D^{n+1}T$ always
+differ by one exposed level of the tree. At the first differing
+node the solvable leaf redex cannot match a variable-headed fork.
+Whether the converse holds for $U\sqsubseteq_0 V$ is open here.
+
+\begin{lemma}\label{lem:support}
+Each $T$ has a least pruning $K(T)$ with $K(T)\asymp T$, unique
+up to $\simeq_0$. For $X\sqsubseteq_0 T$,
+\[
+ K(X)\sqsubseteq_0 K(T),\qquad
+ X\asymp T\ \Longleftrightarrow\ K(T)\sqsubseteq_0 X .
+\]
+For any two prunings $X,Y$ of one term,
+$X\asymp Y$ if and only if $K(X)\simeq_0 K(Y)$.
+\end{lemma}
+\begin{proof}
+Two prunings $X,Y$ of $T$ have a greatest common pruning $Z$.
+Recurse on the matching constructors, taking $\Omega$ wherever
+either input is unsolvable. This gives $J(X,Y,Z)$ from
+\cref{lem:stable}. Any common pruning lies below the third term
+of such a triple by induction, since a pruning of an unsolvable
+term is unsolvable.
+
+Complete development preserves $J$. As in \cref{sec:counts},
+an unsolvable function makes its application unsolvable, and at
+matching redexes we substitute related triples. Hence $D^nZ$ is
+a greatest common pruning of $D^n X,D^n Y$. If $D^n X\simeq_0 D^n T$,
+then $D^n Y$ itself is a common pruning. Thus $Z\asymp Y$.
+
+Choose $Y\asymp T$ of minimum live size among the prunings of $T$.
+For any other $X\asymp T$ among them we just proved $Z\asymp Y$,
+so minimality gives $Z\simeq_0 Y$. Thus $Y$ is least.
+Intersecting $K(T)$ with any pruning $X$ in the same way gives
+a pruning agreeing with $X$ at a common stage, proving monotonicity.
+The displayed test follows by developing the entire interval
+between $K(T)$ and $T$.
+
+Finally if $X\asymp Y$, their greatest common pruning $Z$ agrees
+with both at the same stage. Thus $K(Z)\sqsubseteq_0 K(X)$ by
+monotonicity and $K(X)\sqsubseteq_0 K(Z)$ since $K(Z)\asymp X$.
+Likewise for $Y$. The converse follows by transitivity.
+\end{proof}
+
+\begin{lemma}\label{lem:plan}
+Fix a finite sequence $P$ of selections of parallel redexes by
+position. On any prunings $X,Y$ of one term, we have
+\[
+ K(X)\sqsubseteq_0 K(Y)\quad\Longleftrightarrow\quad
+ K(PX)\sqsubseteq_0 K(PY).
+\]
+\end{lemma}
+\begin{proof}
+A selection leaves a subtree alone if its required constructor
+is absent. On $U\sqsubseteq_0 V$, choose the same steps down to
+each erased subtree, where the choices can be independent. Such
+a paired step $U,V\Rightarrow U',V'$ preserves $\sqsubseteq_0$,
+and preserves $\simeq_0$ if present. This follows by induction,
+using substitution for a selected redex. The same induction shows
+that the completion $U',V'\Rightarrow DU,DV$ is paired. At a
+contracted redex substitute the paired steps on the arguments
+into those on the bodies. At a retained redex contract it in the
+completion. If the lower function was erased the entire lower
+application is unsolvable, so no coordination is needed there.
+
+Completing twice pairs $DU,DV\Rightarrow DU',DV'$. Iteration
+therefore transfers agreement at stage $n$ forward at that stage.
+Applying this to the completion transfers agreement backward at
+stage $n+1$. Thus $U\asymp V$ if and only if $PU\asymp PV$.
+
+As for $D$, applying one selection to a triple preserves $J$ by
+the constructor and substitution rules. So $P$ carries the greatest
+common pruning $Z$ of $X,Y$ to one of $PX,PY$. The left side of
+the display holds exactly when $Z\asymp X$. Indeed it says that
+$K(X)$ lies below $Y$, by monotonicity and $K(K(X))\simeq_0 K(X)$.
+Use \cref{lem:support} and apply the paired-step result to $Z,X$.
+\end{proof}
+
+\begin{theorem}\label{thm:minsupport}
+In \cref{thm:mixed} each of $S,M,A,X,Y$ is its own least pruning
+up to $\simeq_0$.
+\end{theorem}
+\begin{proof}
+The second condition gives $M\simeq_0 K(M)$ since $K(M)\eqh M$.
+Also $M\not\sqsubseteq_0 C[\Omega]$, for otherwise $M\simeq_0
+C[\Omega]$ and protection of $S$ would force $T\eqh M$.
+
+Apply the selection contracting the copy in $S$ also to $K(S)$.
+The result is a pruning of $T$ agreeing with it at a common stage.
+It therefore contains $K(T)$, which contains $M$ by monotonicity.
+Consequently all the surrounding syntax of $C$ survives up to
+$\simeq_0$, since erasure above the hole would put $M$ below
+$C[\Omega]$. At the hole both projections are solvable. As in
+\cref{lem:lift}, the pruning before contraction must have the form
+$\delta V$ with $V\sqsubseteq_0 A$. Thus $X,Y\sqsubseteq_0 V$.
+Their least upper bound is $A$, giving $K(S)\simeq_0 S$.
+
+Finally a pruning agreeing with $X$ at a common stage can be
+developed inside the pair and context, leaving everything else
+alone. The backward implication for paired steps then gives
+agreement with $M$. Since the hole survives, agreement of the
+least pruning of $M$ with $M$ forces $K(X)\simeq_0 X$. Likewise
+for $Y$, and monotonicity gives the claim for $A$.
+\end{proof}
+
+\begin{theorem}\label{thm:demand}
+Write $T[B]$ for capture-avoiding substitution for a fixed free
+variable of $T$. There is a least $U\sqsubseteq_0 T$ with
+$U[B]\asymp T[B]$. It is monotone in $B$ from $\preceq$ to
+$\sqsubseteq_0$. Thus mutually comparable inputs require the
+same pruning up to $\simeq_0$ in every fixed template.
+\end{theorem}
+\begin{proof}
+Substitution preserves the triple for a greatest common pruning.
+The minimum argument of \cref{lem:support} therefore applies after
+substitution. Suppose $B\preceq B'$ and $U[B']\asymp T[B']$.
+Take $B\red L\sqsubseteq_0 R$ with $B'\red R$. Reduce all copies
+of the argument by paired steps to transfer the given agreement
+to $R$. The term $U[L]$ is a greatest common pruning of $U[R]$
+and $T[L]$. Indeed substitute $J(R,L,L)$ in $J(U,T,U)$.
+Since both are prunings of $T[R]$, we obtain $U[L]\asymp T[L]$.
+Transfer agreement back along the reduction of $B$. Taking $U$
+least for $B'$, it now qualifies for $B$, so the least pruning
+for $B$ lies below it.
+\end{proof}
+
+The question remains open. With the restrictions in
+\cref{thm:mixed,thm:minsupport}, can $T\preceq M$ hold with
+$T\neqh M$ when $S$ is protected? An apparent precedent is Selinger's
 construction for $\beta$ and $\beta\eta$ \cite[Proposition~2.1 and
 \S4.4.2]{selinger}. There the recursive head call repeats without
 reaching a head variable. The terms it separates are unsolvable and
@@ -1439,7 +1569,7 @@ The declarations \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob
 
 \paragraph{Mutual comparison.}
 The remaining proof links refer to files in the local checkout at revision
-\file{44618bf38ce0aecbdef1f082c5edbe9d98adcae4}.
+\file{92fb6d1f413cfd0af756b19d2fba1908551bd803}.
 
 In
 \href{../extension/Comparison.lean}{\file{Comparison.lean}},
@@ -1495,6 +1625,15 @@ For \cref{thm:copies} see
 The \href{../extension/Boundary.lean}{structural bound and minimum}
 give \href{../extension/Mixed.lean}{\file{boundaryCriterion}}
 (\cref{thm:mixed}).
+For \cref{lem:support,lem:plan} see
+\href{../extension/Support.lean}{\file{supportExists}, \file{Support.mono}},
+\href{../extension/Paired.lean}{\file{Paired.finish}, \file{Paired.sync}} and
+\href{../extension/Plans.lean}{\file{supportSync}, \file{supportEmbedding}}.
+The proofs of \cref{thm:minsupport,thm:demand} are
+\href{../extension/CopySupport.lean}{\file{copySupport}} and
+\href{../extension/Demand.lean}{\file{demandExists}, \file{Demand.mono}}.
+See also \href{../extension/SupportHeight.lean}{\file{heightRate}}
+for the growth of chains of distinct least prunings.
 The iteration in \cref{ex:binary} and the discussion of Selinger are
 informal. See \href{../checks/Comparison.lean}{\file{checks/Comparison.lean}}
 for expanded statements.
@@ -1505,7 +1644,7 @@ Use Lean~4.33.1 with no external packages. From the repository root run
 \begin{center}
 \file{python3 scripts/verify\_orders.py}
 \end{center}
-This checks 262 exact axiom sets and runs ordinary and fresh kernel
+This checks 340 exact axiom sets and runs ordinary and fresh kernel
 replay on one import-free proof. The main results use
 \file{propext}, \file{Classical.choice} and \file{Quot.sound}.
 The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/output/orders.json}{earlier record}

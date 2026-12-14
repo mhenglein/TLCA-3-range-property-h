@@ -94,6 +94,18 @@ The [factorization](extension/Factor.lean) expresses every finite β-reduction u
 
 [Transport](extension/Transport.lean) allows β-reduction, structural enlargement within an ℋ-class, and reverse contractions satisfying the lifting condition or using the argument at most once, under all contexts. It matches prunings again by transport. In X ⊑₀ Y ⊑₀ Z, a transport path from Z to X gives equality. Pull Y back to a pruning of X. This yields a new interval ending at Y, with a strictly smaller top unless Y already matches Z. In a strict pair A,B the [loss of transport](extension/CopyRate.lean) would recur within a fixed number c of complete developments. Write D for complete development. For every n and every further reduct W of Dⁿ⁺ᶜ A there is no transport path from W to a pruning of Dⁿ A.
 
+### What simultaneous development detects
+
+Write D for one complete development. Two terms agree at a common stage if some Dⁿ applied to both gives matching live syntax. This [implies ℋ-equality](extension/Support.lean). The general converse fails. In the [binary tree example](extension/BinaryTree.lean) one term starts one level ahead of the other and stays there. **The case of a pruning and its original term remains open.** A positive answer in this case would solve the question by developing every term of the structural interval together.
+
+For each T there is a least pruning K(T) agreeing with T at a common stage. To see this, intersect two prunings that agree with T in this way. The structural intersection survives complete development, so it also agrees with T. Choose a pruning of minimum live size to obtain the least one. For prunings of a common term, agreement at a common stage is equivalent to matching least prunings up to two-sided erasure.
+
+- [One fixed sequence of redex choices](extension/Plans.lean) preserves and reflects the structural order of these least prunings. The proof completes two [paired reductions](extension/Paired.lean) in parallel. Independent sequences of choices need separate justification.
+- In the local question, [S, M, A, X and Y](extension/CopySupport.lean) must already be their own least prunings up to two-sided erasure. We have no such claim for T. The proof is in [Theorem 6.18](paper/FinitePatterns.pdf#page=22).
+- For an open template and an input B, prune the template before substituting B. Among prunings that give agreement at a common stage after substitution, the [least one](extension/Demand.lean) is monotone in B under ≼. Thus mutually comparable inputs require the same part of every template up to two-sided erasure. Whether this suffices for equality in ℋ is a separate question.
+
+There is also a numerical consequence. Let h(T) count the most steps in a chain of prunings ending at T, where adjacent terms never agree at a common stage. It is bounded by live size and increases weakly under β-reduction by the fixed-choice result. A certificate A →* X ⊑₀ Y ←* B gives some c with Y →* Dᶜ B. Develop the two reductions and the structural comparison n times. Then h(Dⁿ A) ≤ h(Dⁿ⁺ᶜ B), strictly if A ≠ℋ B since one can append the structural step. Thus for a strict mutual pair [some fixed c > 0 gives a gain of at least two](extension/SupportHeight.lean) between every stage n and every reduct of stage n+c. The definition of h gives no decision procedure.
+
 ### Certificates and parallel steps
 
 These rules apply under binders. The two inequalities can have different certificates. Confluence joins the two reductions from the middle term. [`sandwich`](extension/Comparison.lean) then copies those extensions to the outer terms. This gives
