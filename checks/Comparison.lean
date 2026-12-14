@@ -3,6 +3,7 @@ import extension.Obstruction
 import extension.Preorders
 import extension.Antichain
 import extension.BinaryTree
+import extension.TiedMeets
 
 open RangeH RangeH.Tm RangeH.Frontier RangeH.Marks
 
@@ -83,6 +84,33 @@ example {a b} (l : Below a b) (r : Below b a) (ne : ¬ H a b) :
 example {b} (l : Below binaryTree b) (r : Below b binaryTree) : H binaryTree b :=
   treeCriterion l r
 
+-- Missing meets at the five-value minimum force the whole diagram.
+open RangeH.Spaced
+
+example {f} (r : ExactRange f 5) (bad : ¬ HasMeets f) :
+    AntisymmetricImage f ∧ ∃ v : Fin 5 → Tm,
+      (∀ x, Closed x → ∃ i, H (ap f x) (v i)) ∧
+      (∀ i, ∃ x, Closed x ∧ H (ap f x) (v i)) ∧
+      (∀ i j, H (v i) (v j) ↔ i = j) ∧
+      (∀ i j, Below (v i) (v j) ↔ i.val = 0 ∨ i = j ∨ (i.val ≤ 2 ∧ 3 ≤ j.val)) := by
+  obtain ⟨v,p⟩ := fiveShape r bad
+  exact ⟨p.antisymmetric,v,p.covers,p.hits,p.equal,p.order⟩
+
+-- The only possible six-point failure of both laws repeats one point,
+-- preserving distinctness in H and the prescribed comparison on all six.
+example {f} (r : ExactRange f 6) (bad : ¬ HasMeets f) (fail : ¬ AntisymmetricImage f) :
+    ∃ (k : Fin 5) (w : Fin 6 → Tm), (∀ a, Closed (w a)) ∧
+      (∀ x, Closed x → ∃ a, H (ap f x) (w a)) ∧
+      (∀ a, ∃ x, Closed x ∧ H (ap f x) (w a)) ∧
+      (∀ a b, H (w a) (w b) ↔ a = b) ∧
+      (∀ a b, Below (w a) (w b) ↔ forkLe (Fin.cases k id a) (Fin.cases k id b)) :=
+  sixShape r bad fail
+
+example (n : Nat) :
+    (∃ f, ExactRange f n ∧ ¬ HasMeets f ∧ ¬ AntisymmetricImage f) ↔
+      6 ≤ n ∧ ¬ (∀ a b, Below a b → Below b a → H a b) :=
+  tiedMeetSpectrum n
+
 #print axioms RangeH.Marks.reflectH
 #print axioms RangeH.Marks.imageH
 #print axioms RangeH.Marks.Family.exact
@@ -118,3 +146,12 @@ example {b} (l : Below binaryTree b) (r : Below b binaryTree) : H binaryTree b :
 #print axioms RangeH.Marks.treeCriterion
 #print axioms RangeH.Marks.splitNeutral
 #print axioms RangeH.Marks.treeGrowth
+#print axioms RangeH.Marks.Mutual.congr
+#print axioms RangeH.Marks.fiveCover
+#print axioms RangeH.Marks.fiveShape
+#print axioms RangeH.Marks.fiveAntisymmetric
+#print axioms RangeH.Marks.sixShape
+#print axioms RangeH.Marks.tiedMeetExamples
+#print axioms RangeH.Marks.tiedMeetSpectrum
+#print axioms RangeH.Marks.containsFive
+#print axioms RangeH.Marks.doubledNonleast

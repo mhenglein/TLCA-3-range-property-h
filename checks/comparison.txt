@@ -33,3 +33,12 @@ RangeH.Marks.treeUnfold propext
 RangeH.Marks.treeCriterion Classical.choice Quot.sound propext
 RangeH.Marks.splitNeutral Quot.sound propext
 RangeH.Marks.treeGrowth Classical.choice Quot.sound propext
+RangeH.Marks.Mutual.congr
+RangeH.Marks.fiveCover Classical.choice Quot.sound propext
+RangeH.Marks.fiveShape Classical.choice Quot.sound propext
+RangeH.Marks.fiveAntisymmetric Classical.choice Quot.sound propext
+RangeH.Marks.sixShape Classical.choice Quot.sound propext
+RangeH.Marks.tiedMeetExamples Classical.choice Quot.sound propext
+RangeH.Marks.tiedMeetSpectrum Classical.choice Quot.sound propext
+RangeH.Marks.containsFive Classical.choice Quot.sound propext
+RangeH.Marks.doubledNonleast Classical.choice Quot.sound propext

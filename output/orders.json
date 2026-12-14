@@ -172,6 +172,7 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Mutual.congr": [],
     "RangeH.Marks.PartialNormal.bound": [
       "Classical.choice",
       "Quot.sound",
@@ -237,12 +238,22 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.containsFive": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.counterexamples": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "RangeH.Marks.diagramGap": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.doubledNonleast": [
       "Classical.choice",
       "Quot.sound",
       "propext"
@@ -263,6 +274,21 @@
       "propext"
     ],
     "RangeH.Marks.five": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.fiveAntisymmetric": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.fiveCover": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.fiveShape": [
       "Classical.choice",
       "Quot.sound",
       "propext"
@@ -404,6 +430,11 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.sixShape": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.sizeCriterion": [
       "Classical.choice",
       "Quot.sound",
@@ -424,6 +455,16 @@
       "propext"
     ],
     "RangeH.Marks.threeOfPair": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.tiedMeetExamples": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.tiedMeetSpectrum": [
       "Classical.choice",
       "Quot.sound",
       "propext"
@@ -778,11 +819,11 @@
   "lean_commit": "819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
   "replayed_module": "Orders",
   "sha256": {
-    "checks/Comparison.lean": "454bc183e56cdb88731aea6aa73f62b9ee42169cfeb257e98ed0d515e0c4dad9",
+    "checks/Comparison.lean": "007ffe151460c01f442360e0df221811f88560baa36f19575dbb2370d48d7905",
     "checks/Counterexample.lean": "8ccb74067d297291bd6b829af9731555691fd2d85a4a74ae394ad81c199a331c",
     "checks/Five.lean": "9c884c5e6bb65565a4eee275df562ab5f0ee1d7f67594934a426039914ebaf62",
     "checks/Meets.lean": "20bab4fbd1845a0e92f09bf671df450c4f065924b6e2333fcdc23ede2f841069",
-    "checks/comparison.txt": "634dcbdcb035c61b99d6d3155d74feaefb541d5a7856ea92faef27f4af083d8c",
+    "checks/comparison.txt": "fdd5de3308f3989491a94e7814268f5516ce5fa544a9eddf3b759c52b4226bc5",
     "checks/counterexample.txt": "d1ee089c1479ee1ea73103a3d3eeb3851a6f755b087ade1ca91e852df3bb8673",
     "checks/expected.txt": "73bce9084d4009863762f06df63e40ff3302eb495055e17abffb2395281e7fc5",
     "checks/meets.txt": "f5e77b530b35a84480261ec2c1dca7137ac529ae058ea61bdb87ad12615fdc2b",
@@ -805,6 +846,7 @@
     "extension/MarkStep.lean": "14d17cc113479a6a304bb91e8b77b62afaef8cc055c9e744833fa45842072ca6",
     "extension/MeetBound.lean": "a8a0419e5ab3d823d620ebcd99cb52c0f1bbdab88ff5b7ea0c554c3dde65db01",
     "extension/MeetExample.lean": "5defdd55be7cfa646e61d37f01d80843206968b4e0b7a274aa9bb38f10fd51d5",
+    "extension/MeetShape.lean": "008aa8598f422d3e7198803e2cfec192b300d9f83f410072c3d37b615da624ef",
     "extension/MeetShift.lean": "e781fd1e08ff8f13b9fad7c9636e03f92df93272f8c99ea8c2f67ea7c5c96eff",
     "extension/NoLattice.lean": "2279a78e051a0c948159a1423defee9110c8a924cbe7204fec96cf5bddb46fcc",
     "extension/NoMeets.lean": "0faa9f8605629d81b06e459f769e5b549e2a2d36fd1d62a69822e2f82992dde8",
@@ -812,13 +854,14 @@
     "extension/OrderedRanges.lean": "e6defe4bfab82648760ab402b58a541a27ebad4b17377acc98baf18ebabb7cfb",
     "extension/Preorders.lean": "1a27fce903c1b7c0bc240c03fc93c9c952027dc3c61a942b3d1fae2ac10cc049",
     "extension/Spaced.lean": "4f12c2ab5cd9cebb4e99ae2936377815db5319f8e48615e01dd7759c6ff8d091",
+    "extension/TiedMeets.lean": "3c6e7571e5f862a7970739e6d344f66986bf45c61f5883ef85c66b1d386c789e",
     "lean-toolchain": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71",
     "output/TLCA3.lean": "88bc1cf2677c9ade16c087e070fffe00786f435b36ec612f128374220ad8cb04",
     "output/meets.json": "72a4ef8d2e1b6d97c17f129b07836aa4cac4ebebf6a6a3e77324fef989fbb5ae",
     "scripts/verify.py": "d881ad608bace21d3733059171b2fe2bbbdeb9dcfc2c3698f0c62f21a4a497ab",
-    "scripts/verify_orders.py": "42ad6a392fc3808c2ae6fca02aa8c6d068181f4c6d3f20203c005822bf3af93e",
+    "scripts/verify_orders.py": "64d328eb00917e8c95982f2c9f7e27324582f0cb35d99c577eeac1c2b4df6016",
     "scripts/verify_patterns.py": "b65440f53b30bbb00a0bcfda6aec6ba8586c3b86742b5063a4e4d8c308e7b1e6"
   },
-  "standalone_sha256": "960547a75510ee0c47c78061da3d359a78975ca98d987e2b524de4b30d97c433",
+  "standalone_sha256": "b6380808944aa1785a2d42b110afcbbb01876b0dab5db7cdfecdbb83716450e0",
   "status": "pass"
 }
