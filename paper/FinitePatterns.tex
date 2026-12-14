@@ -17,6 +17,7 @@
 \newcommand{\file}[1]{{\small\texttt{#1}}}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{example}[theorem]{Example}
@@ -2072,9 +2073,242 @@ $x$ is the older of the two counted binders. Checking only the
 nearest one would give a false bound.
 \end{example}
 
-The question remains open. Can the single deletion in
-\cref{thm:one} preserve mutual comparison while changing the
-$\HH$-class? An apparent precedent is Selinger's
+\subsection{One contraction against an arbitrary reduction}\label{sec:onearm}
+
+Return to the diagram
+\[
+ X\sqsubseteq_0 Y,\qquad X\red U,\qquad Y\red V,\qquad V\sqsubseteq_0 U .
+\]
+Say the diagram agrees when $X\asymp Y$ and $V\asymp U$. The
+stages in the two agreements may differ. In particular, when
+$X=Y$, every term structurally between $V$ and $U$ then belongs
+to their $\HH$-class.
+
+\begin{theorem}\label{thm:onearm}
+Suppose one whole reduction is a single contraction
+\[
+      C[P A]\to_\beta C[B[x:=A]],\qquad P=\lambda x.B .
+\]
+The other reduction is arbitrary. The diagram agrees if any of
+the following holds.
+\begin{enumerate}
+\item $A$ is a variable or application.
+\item $P$ is closed and in $\beta$-normal form.
+\item $B=xD_1\cdots D_m$ with $m>0$, and each $D_i$ is $x$ or
+      has no free occurrence of $x$.
+\end{enumerate}
+Moreover, if the diagram fails to agree and
+$P=\lambda x y_1\ldots y_k.xD_1\cdots D_m$, then $m>0$ and $A$ has
+the same form with the same $k,m$. The operands may differ.
+\end{theorem}
+
+For example, contracting $\Delta A$ to $A A$ anywhere in a term
+suffices, even if the context binds variables of $A$. The third
+case also allows $P=\lambda x.x\,x\,R$ with arbitrary $R$ independent
+of $x$. We give a common method of proof.
+
+\begin{lemma}\label{lem:select}
+Select redexes by a property of their operator and argument.
+Selection must persist under reduction inside either component
+and substitution for free variables of the redex. Suppose the
+property passes from smaller to larger at live matching redexes
+in structural comparisons. Give the operator lambda of each
+selected redex label zero and all other nodes label one.
+Use the same coordinate throughout. If $X\red U$ can be performed
+with these initial labels to give exactly the labels assigned
+afresh to $U$, the diagram agrees. For $Y\red V$ it suffices
+instead that selection passes from larger to smaller.
+\end{lemma}
+\begin{proof}
+For $X\red U$ use the second coordinate. At matched live nodes
+of $Y$ copy the labels of $X$. Use fresh labels elsewhere.
+The labels of $Y$ are at least its fresh labels. In fact, every
+zero copied from $X$ is on a selected operator lambda in $Y$.
+This lower bound persists to $V$. An operator lambda with label
+zero retains its selection while its redex survives, including in
+copies. A newly inserted argument and a returned term both have
+root labels at least one by the increment rule, so a newly formed
+redex cannot introduce a zero. Internal reductions, renamings
+and capture-avoiding substitutions preserve the condition.
+
+At matching live nodes of $V,U$, a zero on the $V$ side forces
+selection on the $U$ side, hence a zero there. The labels of $U$
+are thus at most those of $V$, exactly the second inequality of
+\eqref{eq:skew} with zero slack. The first coordinates vanish.
+Apply \cref{thm:skew}. In the other direction start on $Y$, use
+the first coordinate, with the labels of $V$ at most those of $U$.
+\end{proof}
+
+\begin{corollary}\label{cor:creates}
+If the diagram fails to agree, each reduction creates a redex
+in every decomposition into ordinary steps.
+\end{corollary}
+\begin{proof}
+Select every redex. At a contraction the new labels are exact
+unless a new redex appears. Indeed the contracted binder has
+label zero and its increment is one. All variable occurrences,
+argument roots and returned roots have label one. The only
+possible new operator lambdas are a substituted abstraction used
+as operator or an abstraction returned to the immediately
+surrounding application \cite[\S2]{levy}, \cite[p.~20]{super}. In their absence
+the step preserves the prescribed labelling. Compose the steps
+and apply \cref{lem:select}.
+\end{proof}
+
+The step creating a redex and the step of unbounded loss
+in \cref{thm:loss} may be different witnesses. In a failing diagram,
+if a whole reduction takes one step, its redex must be solvable.
+Indeed zero loss on
+all paths is equivalent, for a reduction, to $\simeq_0$. Matching
+terms have identical run lengths and matching results, so induction
+on a path gives zero loss. Conversely at a solvable root the
+lengths must tie, and we can descend at no charge to each child.
+Induct on the source. An unsolvable redex and its reduct match
+by erasure, and this match is preserved in context.
+
+\begin{proof}[Proof of \cref{thm:onearm}]
+Suppose agreement fails. For a single step it suffices, for a
+contradiction, to select its redex while leaving all new redexes
+unselected and preserving the selection status of every survivor.
+This gives the exact final labelling by the same calculation as
+in \cref{cor:creates}.
+
+\emph{Leading lambdas.}
+If $A$ is not an abstraction it does not extend any leading
+block of lambdas on substitution. By \cref{cor:creates} the
+contractum must be an abstraction returned to an application.
+Select operators starting with at least as many lambdas as $P$.
+The count cannot decrease under reduction or substitution.
+A solvable abstraction has a solvable body, so the count agrees
+at live matches. No surviving operator changes status. In
+particular the surrounding application prevents the exposed
+lambda from extending a block higher up. The new operator has
+one fewer lambda than $P$. This proves the first case.
+
+\emph{Head variable.}
+Now $A$ is an abstraction. Suppose $P$ has the form in the last
+assertion. Select all operators of that form with these $k,m$.
+This tests only the leading lambdas, head variable and number
+of operands. They agree at live matches. Reduction inside an
+operand and outside substitution preserve this bound head.
+Nor can substitution confer the property on an existing operator
+lambda. An inserted head variable cannot refer to that binder.
+For an enclosing operator, replacing $P A$ by $B[x:=A]$ cannot
+create the tested head either. On that head path, $P A$ blocks
+the variable head. Its replacement has $k$ initial lambdas
+followed by an application with a lambda at its head if $m>0$,
+and more than $k$ initial lambdas if $m=0$. In an operand of
+the tested head, the change has no effect.
+
+No returned abstraction other than $A$ itself can qualify.
+If $k>0$ and $m>0$ it has too
+few leading lambdas. For $k>0$ and $m=0$ the returned term is
+$\lambda y_1\ldots y_k.A$, in which the head cannot refer to
+$y_1$. If $k=m=0$ the result is $A$ itself. Thus only $A$ can
+supply a new selected operator. It must pass the test. For
+$m=0$ both terms would be the same closed selector. The contractum
+would then be closed, contradicting \cref{thm:local}.
+
+\emph{Closed normal operator.}
+Suppose $P$ is closed and $\beta$-normal. If the step starts at
+$X$, select exactly the operator $P$. If it starts at $Y$, select
+operators $Q\sqsubseteq_0 P$. For the first choice, $P$ is fixed
+by reduction and outside substitution. Also every subterm of $P$
+is solvable, so structural enlargement leaves $P$ unchanged.
+The second choice passes downwards by transitivity and is
+preserved by substitution since $P$ is closed. Any reduction of
+a pruning of $P$ changes only unsolvable subtrees. Indeed a redex
+visible outside those subtrees would have to occur in $P$.
+Thus either test meets the hypotheses of \cref{lem:select}.
+
+In both cases a selected $A$ would match a closed term up to
+$\simeq_0$. In a pruning of $P$ replace every maximal unsolvable
+subtree by $\Omega$. The remaining variable occurrences are bound
+as in $P$. Use this closed argument instead of $A$ on the one-step
+side. The two comparisons persist by transitivity, since both
+ends of this step change only up to $\simeq_0$. Failure persists
+too, since $\asymp$ is transitive and contains $\simeq_0$.
+But the new contractum is closed, contrary to \cref{thm:local}.
+Nor can a returned abstraction pass the test. Its leading block
+has one fewer lambda than $P$ unless $B$ is a sequence of lambdas
+ending in $x$, already excluded by the case $m=0$ above.
+
+There are no redexes inside $P$. Those copied from $A$ keep
+their status. It remains to check an enclosing operator
+$\lambda z.L$ changing to $\lambda z.L'$. If it gains selection,
+every reduct of $L'$ agrees with $L'$ up to $\simeq_0$. But
+$L\Rightarrow L'\Rightarrow DL$ and $L'\red DL'$. Hence
+$DL\simeq_0 DL'$. This agreement after one pass lifts through
+the whole context. The two lambdas still occupy the same
+position before the pass, so the same development clause applies
+at every ancestor, using substitution at a redex.
+
+Agreement at a common stage along either reduction already
+suffices. For example, if $D^nX\simeq_0 D^nU$, then
+\[
+ D^n V\sqsubseteq_0 D^n U\simeq_0 D^n X\sqsubseteq_0 D^n Y,
+ \qquad D^nY\red D^n V .
+\]
+By \cref{lem:clocks} all four agree up to $\simeq_0$. The other
+case interchanges the reductions. Thus the enclosing operator
+cannot gain selection. It cannot lose it by preservation.
+
+\emph{Successive head calls.}
+Finally suppose $B=xD_1\cdots D_m$ as in the third case.
+Count a head contraction of
+\[
+       (\lambda x.xD_1\cdots D_m)A,\qquad m>0,
+\]
+and continue the count at $A(D_1[x:=A])$. Stop as soon as the
+form fails. At each new call the positive arity may change and
+the operands are unrestricted. Only the initial contraction in
+the theorem has a condition on all the $D_i$.
+This count differs from the number of root events.
+Each counted step is an actual contraction on the head path.
+The ignored trailing operands stay on the evaluator stack, so
+a successful head evaluation bounds the count. Let $N\ge 1$
+be the count for $P A$ and select redexes admitting at least
+$N$ such steps.
+
+An internal reduction preserves the first pattern and reduces
+the two components of the next call separately. Outside
+substitution preserves the pattern and commutes with forming
+that call. A live structural comparison matches the pattern
+both ways and compares the two next calls, the smaller still
+solvable. Induction proves the three properties required in
+\cref{lem:select}.
+
+The only new redex is $A(D_1[x:=A])$. Its count is $N-1$.
+Redexes within $A$ and the operands independent of $x$ retain
+their status. For enclosing redexes, the change replaces one
+application headed by a lambda by another such application.
+These are indistinguishable as subexpressions during the test.
+Indeed allow the exchange of any two such applications in
+corresponding contexts. This relation is preserved under
+substitution of related terms, since a lambda head with at
+least one operand stays such a head. Neither exchanged expression
+can supply the required binder or the variable head of its body.
+Thus a successful pattern match on one side gives the same
+match on the other with related first operands. Induction on
+the remaining count proves invariance. The labels are exact,
+giving the final contradiction.
+\end{proof}
+
+A difficulty already appears with an open normal operator.
+Let $P(z)=\lambda x k.k(x x)(z z)$. Then
+\[
+ P(z)P(z)\to_\beta \lambda k.k\bigl(P(z)P(z)\bigr)(z z).
+\]
+The new redex under the guard is a copy of the old one, weakened
+under $k$. Any test selecting the original and preserved by
+outside substitution selects this copy too. This obstructs the local
+selection argument. It gives no diagram failing agreement.
+
+Can the single deletion in \cref{thm:one} preserve mutual comparison
+while changing the $\HH$-class? This remains open. Although the
+step $P_T\to_\beta Q_T$ has a closed normal operator, a certificate
+for $Q_T\preceq M$ need not use this step as a whole reduction in
+the diagram. An apparent precedent is Selinger's
 construction for $\beta$ and $\beta\eta$ \cite[Proposition~2.1 and
 \S4.4.2]{selinger}. There the recursive head call repeats without
 reaching a head variable. The terms it separates are unsolvable and
@@ -2174,7 +2408,7 @@ The declarations \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob
 
 \paragraph{Mutual comparison.}
 The remaining proof links refer to files in the local checkout at revision
-\file{73b2acf69c25fb51787c73b145bd4b890b5c970d}.
+\file{04a7a033292f785245c7fae2a0d1d2734cf65459}.
 
 In
 \href{../extension/Comparison.lean}{\file{Comparison.lean}},
@@ -2286,6 +2520,31 @@ For the bounds in context and the test at disjoint positions, see
 The losses in \cref{ex:recurring} are proved in
 \href{../extension/Recurring.lean}{\file{Recurring.both}}.
 
+For \cref{lem:select} see
+\href{../extension/RedexTest.lean}{\file{RedexTest.agreeUp} and
+\file{RedexTest.agreeDown}}. The formal test asks, for each choice of
+coordinate, for a reduction to the freshly labelled endpoint.
+The proof uses just the indicated coordinate.
+\Cref{cor:creates} is
+\href{../extension/Creation.lean}{\file{Disagree.creates}}.
+For \cref{thm:onearm}, the
+\href{../extension/ZeroLoss.lean}{zero loss criterion} gives
+solvability. The \href{../extension/BinderTest.lean}{operator tests}
+use the \href{../extension/TestStep.lean}{local marking lemma}.
+See \href{../extension/PrefixTest.lean}{\file{shortAgreement}},
+\href{../extension/HeadTest.lean}{\file{Disagree.single}} and
+\href{../extension/Single.lean}{\file{Disagree.singleNecessary}}.
+The last file gives \file{intervalSingle} for two reductions
+from the same term with a strict intermediate in $\HH$.
+For normal operators see
+\href{../extension/Selected.lean}{\file{Disagree.clear}} and
+\href{../extension/NormalTest.lean}{\file{normalAgreement}}.
+The \href{../extension/HeadChain.lean}{count of head calls} and
+\href{../extension/HeadBlock.lean}{invariance under exchange} give
+\href{../extension/HeadFeed.lean}{\file{feedAgreement} and
+\file{deltaAgreement}}. The open normal example following
+\cref{thm:onearm} is informal.
+
 The iteration in \cref{ex:binary} and the discussion of Selinger are
 informal. The \href{../checks/Comparison.lean}{expanded statement checks}
 use the original equality and comparison relations.
@@ -2296,7 +2555,7 @@ Use Lean~4.33.1 with no external packages. From the repository root run
 \begin{center}
 \file{python3 scripts/verify\_orders.py}
 \end{center}
-This checks 600 exact axiom sets and runs ordinary and fresh kernel
+This checks 752 exact axiom sets and runs ordinary and fresh kernel
 replay on one import-free proof. The main results use
 \file{propext}, \file{Classical.choice} and \file{Quot.sound}.
 The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/output/orders.json}{earlier record}

@@ -146,7 +146,17 @@ A failed agreement at either end of the diagram forces [unbounded loss](extensio
 
 For a single step follow the path to the redex. Count only the binders after the first move into an argument. [Theorem 6.32](paper/FinitePatterns.pdf#page=29) bounds the loss by one if the isolated contractum can shed dependence on all those binders after zero or more root events. In particular, this covers [weak reduction](extension/WeakSteps.lean) as defined by Çağman and Hindley. For this sufficient condition only one reduction must pass the test at every step. A different result applies if **both** reductions operate on disjoint subterms with bounded loss after removing the context around each. In particular, two single contractions giving comparable results from a common source always give simultaneous agreement, even when their positions are nested.
 
-The [closed example](extension/Recurring.lean) has two distinct single contractions. In each case the source takes four root events to reach a guarded copy of itself, and the result takes three to reach the corresponding copy. This repeats at every depth, yet one complete development identifies the two results. The next question is whether a genuine difference can persist when **overlapping changes on the same reduction** prevent splitting into such disjoint parts.
+The [closed example](extension/Recurring.lean) has two distinct single contractions. In each case the source takes four root events to reach a guarded copy of itself, and the result takes three to reach the corresponding copy. This repeats at every depth, yet one complete development identifies the two results.
+
+### What a single contraction can prove
+
+Keep the diagram X ⊑₀ Y, X →* U, Y →* V, V ⊑₀ U. Agreement means simultaneous erasure matches after some number of complete passes on X and Y, and likewise on V and U. The two numbers may differ. In a failed diagram, **every decomposition of each reduction** into ordinary steps must [create a redex](extension/Creation.lean). The step responsible for creation may differ from the step of unbounded loss. A reduction has [zero loss on every path](extension/ZeroLoss.lean) exactly when its ends already match up to erasure on both sides.
+
+Suppose one **whole** reduction contracts just (λx.B) A in context. [Theorem 6.34](paper/FinitePatterns.pdf#page=31) allows the other reduction to be arbitrary. Agreement follows if A is a variable or application, if [λx.B is closed and β-normal](extension/NormalTest.lean), or if [B is x D₁ … Dₘ](extension/HeadFeed.lean) with m positive and each Dᵢ either x or independent of x. In particular, the last test covers (λx.x x) A. See [Single](extension/Single.lean) for further necessary conditions on a failure.
+
+The [proof](extension/RedexTest.lean) selects redexes whose operator lambdas receive label zero. Every other node receives one. On the single step these labels must be exactly those prescribed afresh at its result. On the other reduction a lower bound suffices. Selection must pass upwards through live matches when testing X → U, downwards when testing Y → V. This distinction lets the proof use equality to a closed normal operator in the first case and pruning of that operator in the second.
+
+The [single deletion](extension/OneRedex.lean) is still open. Although P_T → Q_T uses a closed normal operator, the return comparison from Q_T to its pruning need not use that step as an entire reduction. Even for one contraction, can agreement fail if a new redex is a copy of the contracted one under a binder? The [open normal example](paper/FinitePatterns.pdf#page=33) shows why the selection proof alone may fail.
 
 ### Certificates and parallel steps
 
