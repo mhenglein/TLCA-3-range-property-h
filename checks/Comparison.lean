@@ -23,6 +23,8 @@ import extension.GrowingLimit
 import extension.DemandExamples
 import extension.MaskedRows
 import extension.EtaRowsLimit
+import extension.EtaForward
+import extension.SharedArgument
 
 open RangeH RangeH.Tm RangeH.Frontier RangeH.Marks
 
@@ -772,6 +774,39 @@ example (g : Nat → Nat) : ∃ x, Closed x ∧ ¬ Tied x ∧ ¬ DemandBound x �
   intro i
   obtain ⟨_,_,_,h,ins,r,l⟩ := k i
   exact ⟨_,_,_,_,h,ins,by rw [r]; exact EtaRows.repeated l⟩
+
+-- A later neighbour can be on either side of the centre.
+example {x y k} (p : Below x y) (q : Below y x) (e : ¬ H x y) (h : 0 < k) :
+    ∃ a r s i j, Inside x a ∧ Tied a ∧ DemandRun k a r s ∧
+      (i = k ∧ j = i+1 ∨ i+1 = k ∧ j = i) ∧ r k < r j ∧
+      (Forwards (r j-r k) (s k) →
+        ∃ u, Below (operatorOf (s i)) u ∧ Below u (operatorOf (s (i+1))) ∧
+          ¬ H (operatorOf (s i)) u) ∧
+      (Unshared (r j-r k) (s k) → Tied (operatorOf (s k))) := by
+  obtain ⟨_,_,_,i,t,w⟩ := Tied.forward ⟨_,p,q,e⟩ h
+  obtain ⟨_,_,b⟩ := w.1.1.1.1.neighbour h
+  exact ⟨_,_,_,_,_,i,t,w.1,b.2.1,b.2.2,w.different b,w.transfer b⟩
+
+example {x y k} (l : Approx x y) (r : Below y x) (e : ¬ H x y) (h : 0 < k) :
+    ∃ a b p s t i j, Inside x a ∧ Inside y b ∧ Pair a b ∧ DemandSelection k a b p s t ∧
+      Neighbour k p i j ∧ (Forwards (p j-p k) (s k) →
+        ¬ H (operatorOf (s k)) (operatorOf (t k)) ∧
+        ((i = k ∧ Unshared (p j-p k) (s k) ∨ i+1 = k ∧ Unshared (p j-p k) (t k)) →
+          Pair (operatorOf (s k)) (operatorOf (t k)))) := by
+  obtain ⟨_,_,_,_,_,f,g,z,d,w⟩ := Pair.forward ⟨l,r,e⟩ h
+  obtain ⟨_,_,b⟩ := d.2.1.1.1.neighbour h
+  exact ⟨_,_,_,_,_,_,_,f,g,z,d,b,fun u =>
+    ⟨w _ _ b.1 b.2.1 b.2.2 u,w.pair b d.1 z.live u⟩⟩
+
+example {x y} (p : Below x y) (q : Below y x) (h : ForwardBound x) :
+    H x y := h.separate p q
+
+example : ForwardBound (EtaRows.call 0) ∧ ¬ DemandBound (EtaRows.call 0) :=
+  ⟨EtaRows.forwardBound,EtaRows.noBound⟩
+
+example : ∃ f g, Turn (ap f ident) (ap g ident) ∧ Forwards 1 (ap f ident) ∧
+    Below g f ∧ ¬ Below f g ∧ Required (ap f ident) ∧ Required (ap g ident) :=
+  ⟨_,_,Shared.step,Shared.passesOn,Shared.lower,Shared.strict,Shared.required⟩
 
 end Middle
 
@@ -2014,3 +2049,65 @@ end Middle
 #print axioms RangeH.Marks.Clock.EtaRows.noTie
 #print axioms RangeH.Marks.Clock.EtaRows.nested
 #print axioms RangeH.Marks.Clock.EtaRows.rigidEntry
+#print axioms RangeH.Marks.Clock.Forwards.above
+#print axioms RangeH.Marks.Clock.Events.forwardsAt
+#print axioms RangeH.Marks.Clock.Events.forwardsLater
+#print axioms RangeH.Marks.Clock.toBelow
+#print axioms RangeH.Marks.Clock.StableEdge.fixOp
+#print axioms RangeH.Marks.Clock.Focus.rightOnly
+#print axioms RangeH.Marks.Clock.Parts.operators
+#print axioms RangeH.Marks.Clock.Split.operators
+#print axioms RangeH.Marks.Clock.Flow.raise
+#print axioms RangeH.Marks.Clock.Events.rightHere
+#print axioms RangeH.Marks.Clock.Events.rightLater
+#print axioms RangeH.Marks.Clock.Events.raiseBoth
+#print axioms RangeH.Marks.Clock.Events.shiftRight
+#print axioms RangeH.Marks.Clock.Events.forwardEdge
+#print axioms RangeH.Marks.Clock.Tied.forward
+#print axioms RangeH.Marks.Clock.Pair.forward
+#print axioms RangeH.Marks.Clock.ForwardBound.separate
+#print axioms RangeH.Marks.Clock.DemandBound.forward
+#print axioms RangeH.Marks.Clock.redNormalAbove
+#print axioms RangeH.Marks.Clock.oneClassOfNormal
+#print axioms RangeH.Marks.Clock.syncOfNormal
+#print axioms RangeH.Marks.Clock.EtaRows.Tower.rename
+#print axioms RangeH.Marks.Clock.EtaRows.Tower.normal
+#print axioms RangeH.Marks.Clock.EtaRows.Tower.single
+#print axioms RangeH.Marks.Clock.EtaRows.dispatch
+#print axioms RangeH.Marks.Clock.EtaRows.beginRun
+#print axioms RangeH.Marks.Clock.EtaRows.forwardsStep
+#print axioms RangeH.Marks.Clock.EtaRows.Piece.rename
+#print axioms RangeH.Marks.Clock.EtaRows.Piece.seedTerm
+#print axioms RangeH.Marks.Clock.EtaRows.Piece.atTower
+#print axioms RangeH.Marks.Clock.EtaRows.Piece.atOpened
+#print axioms RangeH.Marks.Clock.EtaRows.Piece.sides
+#print axioms RangeH.Marks.Clock.EtaRows.Piece.turn
+#print axioms RangeH.Marks.Clock.EtaRows.Piece.inside
+#print axioms RangeH.Marks.Clock.EtaRows.Piece.follow
+#print axioms RangeH.Marks.Clock.EtaRows.Piece.visits
+#print axioms RangeH.Marks.Clock.EtaRows.Tower.stable
+#print axioms RangeH.Marks.Clock.EtaRows.Piece.excludes
+#print axioms RangeH.Marks.Clock.EtaRows.forwardBound
+#print axioms RangeH.Marks.Clock.EtaRows.strictImprovement
+#print axioms RangeH.Marks.Clock.EtaRows.Piece.agree
+#print axioms RangeH.Marks.Clock.Unshared.forwards
+#print axioms RangeH.Marks.Clock.Turns.later
+#print axioms RangeH.Marks.Clock.Turns.sameEnd
+#print axioms RangeH.Marks.Clock.Turn.eta
+#print axioms RangeH.Marks.Clock.Unshared.operators
+#print axioms RangeH.Marks.Clock.operatorApprox
+#print axioms RangeH.Marks.Clock.OrderedRun.neighbour
+#print axioms RangeH.Marks.Clock.OrderedRun.sameOp
+#print axioms RangeH.Marks.Clock.ForwardRun.different
+#print axioms RangeH.Marks.Clock.ForwardRun.transfer
+#print axioms RangeH.Marks.Clock.ForwardTest.pair
+#print axioms RangeH.Marks.Clock.Shared.step
+#print axioms RangeH.Marks.Clock.Shared.passesOn
+#print axioms RangeH.Marks.Clock.Shared.firstRed
+#print axioms RangeH.Marks.Clock.Shared.secondRed
+#print axioms RangeH.Marks.Clock.Shared.lower
+#print axioms RangeH.Marks.Clock.Shared.strict
+#print axioms RangeH.Marks.Clock.Shared.required
+#print axioms RangeH.Marks.Clock.Events.forwardAt
+#print axioms RangeH.Marks.Clock.Events.extractForward
+#print axioms RangeH.Marks.Clock.forwardFailure
