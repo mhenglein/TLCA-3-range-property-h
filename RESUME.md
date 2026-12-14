@@ -1,12 +1,12 @@
 # TLCA 3 · Research checkpoint
 
-14 December 2026 · [Current baseline](https://github.com/mhenglein/TLCA-3-range-property-h/tree/6769f8a3c781994f1d23d776fd586324af8fe5e6) · [Research issue](https://github.com/mhenglein/TLCA-3-range-property-h/issues/1) · [Previous snapshot](https://github.com/mhenglein/TLCA-3-range-property-h/tree/83437f7197b4a41840f8cb3f707d065bd138b16b)
+14 December 2026 · [Current baseline](https://github.com/mhenglein/TLCA-3-range-property-h/tree/6749005b429a3f5bd103ac70cb376215e82e7399) · [Research issue](https://github.com/mhenglein/TLCA-3-range-property-h/issues/1) · [Previous snapshot](https://github.com/mhenglein/TLCA-3-range-property-h/tree/f8fee4c8c28a50a243eec17b2dd9bf96e8ec645e)
 
-Main includes the verified work through `28fae54cc052f6cfe538720486d609c9abf9cc1d` and supersedes the earlier draft for those results. This snapshot uses research revision `28fae54cc052f6cfe538720486d609c9abf9cc1d`. This draft now matches the published research. Earlier work is preserved in the branch history.
+Main includes the verified work through `25003a16004569cfb41b92f7e2fd3cc8d15221cf` and supersedes the earlier draft for those results. This snapshot uses research revision `25003a16004569cfb41b92f7e2fd3cc8d15221cf`. This snapshot includes selected working files. Cite main for established results. Changes below are provisional.
 
 ## Where to resume
 
-For the nested runs on main, test whether the additional events can all be explained by identity padding and whether they can force a strict comparison. The general problem remains open.
+The two-contraction criterion is on main. Check the new exposition against WrappedComparison and WrappedStages. Rebuild both papers and the source archive together, then verify their receipts. Antisymmetry is open.
 
 ## Verification
 
@@ -20,4 +20,4 @@ Only file integrity was checked for the unfinished changes. Confirm the imports,
 
 ## Differences from the baseline
 
-The previous draft is superseded by main. Only this resumption note differs.
+- `paper/FinitePatterns.tex`

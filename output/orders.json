@@ -260,8 +260,41 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.Blocked.compare": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Blocked.red": [],
+    "RangeH.Marks.Clock.Blocked.split": [
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.Budget.trans": [
       "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Calls.bound": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Calls.compare": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Calls.last": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Calls.ordered": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Calls.parts": [
       "Quot.sound",
       "propext"
     ],
@@ -652,6 +685,11 @@
       "propext"
     ],
     "RangeH.Marks.Clock.Disagree.creates": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Disagree.exception": [
       "Classical.choice",
       "Quot.sound",
       "propext"
@@ -1117,6 +1155,23 @@
     "RangeH.Marks.Clock.HeadTest.spineStep": [
       "propext"
     ],
+    "RangeH.Marks.Clock.InstanceOf.exceptional": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.InstanceOf.live": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.InstanceOf.original": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.InstanceOf.subst": [
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.Layer.absInv": [],
     "RangeH.Marks.Clock.Layer.appInv": [],
     "RangeH.Marks.Clock.Layer.beta": [],
@@ -1519,6 +1574,13 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.Rule.BlockedOfNeutral": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Rule.CallsShorter": [
+      "propext"
+    ],
     "RangeH.Marks.Clock.Rule.Cofinal.red": [
       "Quot.sound",
       "propext"
@@ -1528,6 +1590,25 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.Rule.Crosses.cut": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Rule.Crosses.drop": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Rule.Crosses.incomparable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Rule.Crosses.moves": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Rule.Crosses.path": [],
     "RangeH.Marks.Clock.Rule.Dev.bound": [
       "Classical.choice",
       "Quot.sound",
@@ -1558,6 +1639,43 @@
     ],
     "RangeH.Marks.Clock.Rule.Dev.refl": [],
     "RangeH.Marks.Clock.Rule.Dev.shift": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Rule.Divides.back": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Rule.Divides.order": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Rule.Exposed.abs": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Rule.Exposed.dead": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Rule.Exposed.feed": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Rule.Exposed.identity": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Rule.Exposed.openApp": [],
+    "RangeH.Marks.Clock.Rule.Exposed.returns": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Rule.Exposed.step": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Rule.Exposed.subst": [
       "Quot.sound",
       "propext"
     ],
@@ -1693,6 +1811,10 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.Rule.Path.casesApp": [
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.Rule.Path.copy": [
       "Classical.choice",
       "Quot.sound",
@@ -1741,6 +1863,10 @@
     ],
     "RangeH.Marks.Clock.Rule.Span.remaining": [
       "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Rule.Visible.step": [
       "Quot.sound",
       "propext"
     ],
@@ -1799,6 +1925,30 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.Rule.exposedAgree": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Rule.exposedDecreasing": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Rule.exposedInterval": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Rule.falling": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Rule.firstCrossing": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.Rule.framesAgree": [
       "Classical.choice",
       "Quot.sound",
@@ -1814,6 +1964,11 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.Rule.noCrossing": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.Rule.normalCofinal": [],
     "RangeH.Marks.Clock.Rule.solve": [
       "Classical.choice",
@@ -1821,6 +1976,7 @@
       "propext"
     ],
     "RangeH.Marks.Clock.Rule.unrestricted": [],
+    "RangeH.Marks.Clock.Rule.variableFixed": [],
     "RangeH.Marks.Clock.Run.turns": [
       "Quot.sound",
       "propext"
@@ -1851,6 +2007,10 @@
     "RangeH.Marks.Clock.Serial.append": [],
     "RangeH.Marks.Clock.Serial.budget": [
       "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Serial.generatedPath": [
       "Quot.sound",
       "propext"
     ],
@@ -2075,6 +2235,11 @@
       "propext"
     ],
     "RangeH.Marks.Clock.framesInterval": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.generatedDecreasing": [
       "Classical.choice",
       "Quot.sound",
       "propext"
@@ -2748,6 +2913,304 @@
     ],
     "RangeH.Marks.Transport.prune": [
       "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Boxed.par": [],
+    "RangeH.Marks.Wrap.Boxed.pass": [
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Boxed.passes": [
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Decor.apply": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Decor.expose": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Decor.parallel": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Decor.plug": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Decor.rename": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Decor.rep": [],
+    "RangeH.Marks.Wrap.Decor.simulate": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Decor.subst": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Decor.top": [],
+    "RangeH.Marks.Wrap.Decor.trim": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Expansion.live": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Expansion.plug": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Expansion.rename": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Expansion.subst": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Grow.agree": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Grow.map": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Grow.meet": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Grow.red": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Grow.rename": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Grow.within": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Path.develop": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Path.red": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Rep.align": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Rep.dead": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Rep.expansion": [],
+    "RangeH.Marks.Wrap.Rep.par": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Rep.pass": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Rep.passes": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Rep.plug": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Rep.red": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Rep.reflect": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Rep.rename": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Rep.subst": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Rep.sync": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Trim.map": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Trim.par": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Trim.pass": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Trim.rename": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.Trim.sync": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.advance": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.aligned": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.boxed": [],
+    "RangeH.Marks.Wrap.canonical": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.canonicalBox": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.criterion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.encodeBdd": [],
+    "RangeH.Marks.Wrap.encodeRen": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.equality": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.etaApp": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.etaBdd": [],
+    "RangeH.Marks.Wrap.etaRen": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.etaSol": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.etaSub": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.forkCriterion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.freshArg": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.invisible": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.joinCriterion": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.lag": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.nextFork": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.nextJoin": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.openFn": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.order": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.passApply": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.passLam": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.passOther": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.recover": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.representing": [],
+    "RangeH.Marks.Wrap.shape": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.shapeIff": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.simulate": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.stage": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.start": [],
+    "RangeH.Marks.Wrap.synchronize": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.tagInv": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.unaligned": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Wrap.unbox": [
       "Quot.sound",
       "propext"
     ],
@@ -3740,11 +4203,11 @@
   "lean_commit": "819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
   "replayed_module": "Orders",
   "sha256": {
-    "checks/Comparison.lean": "4558c666d1563e4c76ee0e37e97787d0bcedb09d6fb280b9ee1d2ccd6cc426f2",
+    "checks/Comparison.lean": "12486ff0596e22df7c6afba8a85c2ebb9bd8cc77237174dbc5e0084303d9b676",
     "checks/Counterexample.lean": "8ccb74067d297291bd6b829af9731555691fd2d85a4a74ae394ad81c199a331c",
     "checks/Five.lean": "9c884c5e6bb65565a4eee275df562ab5f0ee1d7f67594934a426039914ebaf62",
     "checks/Meets.lean": "20bab4fbd1845a0e92f09bf671df450c4f065924b6e2333fcdc23ede2f841069",
-    "checks/comparison.txt": "bccab7d4fd22beba450a2663e182806aa8f994c68bf79577cf6b043664bc28b7",
+    "checks/comparison.txt": "18c46fd4c38ce284565b5868b43c76016b6fa57bb9cf3c4c55ec7aa15c8d51d4",
     "checks/counterexample.txt": "d1ee089c1479ee1ea73103a3d3eeb3851a6f755b087ade1ca91e852df3bb8673",
     "checks/expected.txt": "73bce9084d4009863762f06df63e40ff3302eb495055e17abffb2395281e7fc5",
     "checks/meets.txt": "f5e77b530b35a84480261ec2c1dca7137ac529ae058ea61bdb87ad12615fdc2b",
@@ -3755,6 +4218,8 @@
     "extension/BinaryTree.lean": "3c5aea6c15744d7d10eb470d1bac853b6b26b8ab4abed9f9dce7d0665e86de76",
     "extension/BinderTest.lean": "3d95f49e558bd6df68c21eb440d455d27bfb3817eace6537c702e3fad70da015",
     "extension/Boundary.lean": "4f1edb6856adc6ba2dc333ee66810c0ff3457d3f7b67fa48a04d19929cf10835",
+    "extension/CallDecrease.lean": "ac29095159c6a9e90fa9cd2ceb6ad742a9912561cff107bded5ed226953cb660",
+    "extension/CallInstances.lean": "02fe0f9a758be66c5fd992c5f51be65f5317ba2171b067aaa27d3c4560aebed1",
     "extension/Captured.lean": "8ccec008b96157a2c6726244802beeaeeaa983dca5ad4342e7c481c9fa7ad78f",
     "extension/ClockDescent.lean": "cf44e64f7f806b5f7e1d7f30796bf718c21c7e3ed64dcb6aa9c3f5b6d4b9a3c8",
     "extension/Cofinal.lean": "33d6ebea8f722ed31d9a841fd34a8c70b994691fbbfc5ec281b8c63887eb47d6",
@@ -3765,20 +4230,25 @@
     "extension/CopyRate.lean": "f187672d8e772af1f02feaeded06e159d1b602e3c000c2974786f90d1c10a7c4",
     "extension/CopySupport.lean": "2b97e4c46ff27ae0ce39dded17a122a0e0a165544034ab2fa4cf625511287f79",
     "extension/Creation.lean": "9e7098f53bfa0a7d90c87d1785e8baea1ef48d08c50ec0ef11ae0c4be66f978c",
+    "extension/DecodeBeta.lean": "c01d2bd94f8dd05b928ab129f9d922979907d7b99a03f4d29ab082d3a1dfbeee",
     "extension/Demand.lean": "132d0a9bf0fc8bdf5cd0f9237cdb14aab1ca0d4bcff2704f3a50df3913de7877",
     "extension/Depth.lean": "43e6be2baa48cced1dad7550dbdfaf77fc61f52eadcd034e10a986d26d625d12",
     "extension/Drift.lean": "60d44d23c71683a6d26d9a7a6328c6034110a327f5633eb8d1d6dc0c67e3f87d",
+    "extension/EtaObservation.lean": "60ad4a305f878937edc61815005f910f3914eb78037946c166bf9bb95412be25",
     "extension/EventAlignment.lean": "a0f07752181ca2ae6d436209833d8e4e5d00425a69acdc93a348ad3280d0c43c",
     "extension/EventOrder.lean": "27e41c3f1c573f7531502ec8b92457fcc2be0305dda6b86cfb7bd946f57415be",
     "extension/EventProjection.lean": "a7c581c1da613c90a45f4040403487c2d3beece95c4bfdb95e0795b3f65b835c",
+    "extension/ExposedBodies.lean": "6741eb5e57629b7ae363b1bd06cf0470df319af9c332e2311704130d838e0f52",
     "extension/Factor.lean": "9aa8cb934fecdd06a3795c13cb26ac6bcde75bbd5f22716acd6c0bb3d6bf9ddc",
     "extension/FiniteOrders.lean": "c6b424991f8b62981e04dd4c761310e4754e6c9f38eff9f122bd7368742f0f06",
+    "extension/FirstCrossing.lean": "4f39111a8b6f099dee953ad004a38310d37cc41a6fa88aef712fed4a2658a958",
     "extension/Five.lean": "77949a752174229e12a419a342b48c93049924a9a5c1fd3b579fed0f26e3d11c",
     "extension/FixedInputs.lean": "1d598ca601add14a5a6ec93b776864c6cd8ef0e9cbe550256afc73ee9369b5a4",
     "extension/ForkRuns.lean": "6c2499d601a6ddcddabcf15f9949f02cb96941e9ccfe5ad873cfdf83eaecc565",
     "extension/Frames.lean": "3181d5d33023ad3e5021f02136266ceba77c18d3b213733a53e7591a50150e47",
     "extension/FreeRoot.lean": "a4252e7b2f67a5b4baa64a32bda7b385a5d623d546c58eb7cd81c6d9912a3c16",
     "extension/FrontierSize.lean": "c240f3f846cb55aea6ff9a4e2ecbf01389735d979457583ba13a811e73bc01ea",
+    "extension/GrowthAgreement.lean": "03b2aa859151a92ace3986265432af81a5b5833fa8ee8e10f35b082d518ea066",
     "extension/GuardedCopies.lean": "fcbdd7519fabf661d4ead2eeaf62e9c3f3681a40121e0d0d0c879e3932839b9e",
     "extension/HeadBlock.lean": "c08d9674f756f6a1a5c80a3f7689bfd89b146b57feef689c8b8b37643947d974",
     "extension/HeadChain.lean": "2b88f0ce6ef864dad7d39470909ec85cbf1978ed53d717e966fd5a8d8ed5fde8",
@@ -3807,11 +4277,13 @@
     "extension/Offers.lean": "283458235b4484aba4fa15e56ad253be0ff1f9eb97e587b5c963488c8fb5b239",
     "extension/OneRedex.lean": "30b93b9b759e7d2b4bd9b9d64c67c373bb364b7ecec1fe8366aece95cdbcaa6e",
     "extension/OneTurn.lean": "0680e0c453e08976f90e355aa8bbcc075192a1063854227049b2a097a0fca1ed",
+    "extension/OpenCalls.lean": "553132511f473f5e43ef6302569aa785f49067f3d1882d2640f4ac96c6507f9e",
     "extension/OrderedRanges.lean": "e6defe4bfab82648760ab402b58a541a27ebad4b17377acc98baf18ebabb7cfb",
     "extension/Paired.lean": "75973e42eeda4d89443cf87834d7db6dcf254860d35f1ef527cc0a409bd2fe39",
     "extension/ParallelPeak.lean": "4a7164f416db9a5281be28803ba2b09a0a2c404d16ced41c7b320587998607de",
     "extension/Plans.lean": "8ab5671ffd3c1b0d6319e2b77104ad406fe62fe8a04b29db3ab4acd5201c9072",
     "extension/Positions.lean": "47a2dcaa574c0b0ab619c384a43713c2ae11c4d1a2603522855ba93c9633a7ba",
+    "extension/PositiveWrappers.lean": "ad263996756be66eec7b7cba3d4d166806a84a41c541559f9b0ec4a92b261570",
     "extension/PrefixTest.lean": "db54764d212e84f847172640c0a37649fb60f14eba48aca8a58c7e686c13d753",
     "extension/Preorders.lean": "1a27fce903c1b7c0bc240c03fc93c9c952027dc3c61a942b3d1fae2ac10cc049",
     "extension/Protection.lean": "2483168c3395671e4a0a1fb638df2df8375fb25069bcdece67f04b8e00612ae7",
@@ -3827,6 +4299,7 @@
     "extension/RedexTest.lean": "98b621c004c4e985ead62e734a360f708784ec2107a2cf956d04755d64467ae1",
     "extension/Register.lean": "2b2310c2fd2e8a83515eecc0627da954c6a6cfdcd2cb53d9c6ef282f822a7367",
     "extension/Restricted.lean": "e0825f3b67d01b11b3549b435979c6e4619ad8a7a52626b0d057cb21cd87f91d",
+    "extension/RootCrossing.lean": "6793f3d429952dbef10b746519f4a257e551dae097064018751b85f0cfb68ccb",
     "extension/RootEvent.lean": "be00d5bd01e986a63b45155c285e7399132e41bf73734a4879999b3c4bd59127",
     "extension/Rounds.lean": "63f9c36e11fd5ca9a3d72f4e7079bbbf9d60072657afeaf60e492b97f2328336",
     "extension/RunExamples.lean": "832e3f1d92b985a79043fd79950de47e7ca2940bb5f214e5fd150679af126f03",
@@ -3841,16 +4314,21 @@
     "extension/TestStep.lean": "18f5d2063bd830784c39bfbb3693cf6267947322fe2c10bc881aad6b41f98f91",
     "extension/TiedMeets.lean": "3c6e7571e5f862a7970739e6d344f66986bf45c61f5883ef85c66b1d386c789e",
     "extension/Transport.lean": "5d08229323277117cfbf96350d46f5d8e35538549640d65fa23ec8a724b07116",
+    "extension/TwoContractions.lean": "35066df5c84197202b35347a97affca7e98ac2c5dca70f6ca2bce8b298f5fef7",
     "extension/TwoProbes.lean": "3e76aecec14c1ec7ddfe53e0de64ba838f2106251a284ec3add8c15c325631cd",
     "extension/WeakSteps.lean": "3e50606ea6997e651c5cde539f90933584e1241fa36eb20f7f5f8f0a6534facd",
+    "extension/WrappedComparison.lean": "fc7fbf5f7c965c1dda55f9525a6756633d5a7b2d3636f167008dff64f43c7ae7",
+    "extension/WrappedPass.lean": "53bae7b7d29e0fc7ea2aac8b27e248c9cf051096e4b2c16ab575f66dc631224e",
+    "extension/WrappedStages.lean": "1b11d55efac7317eddeb7cb8f73bb5eb4bac7f398e0b71de109f5999c7cbab85",
+    "extension/WrappedTerms.lean": "a766a6c67e457850a1dd53a19a4d4d4269d8ad3cd90c97714f20bd1af5792dc7",
     "extension/ZeroLoss.lean": "b4c743d5d1002d29c524b9b7197559279be7d6691348f9e7776c12e16e5e8ab7",
     "lean-toolchain": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71",
     "output/TLCA3.lean": "88bc1cf2677c9ade16c087e070fffe00786f435b36ec612f128374220ad8cb04",
     "output/meets.json": "72a4ef8d2e1b6d97c17f129b07836aa4cac4ebebf6a6a3e77324fef989fbb5ae",
     "scripts/verify.py": "d881ad608bace21d3733059171b2fe2bbbdeb9dcfc2c3698f0c62f21a4a497ab",
-    "scripts/verify_orders.py": "68b476e85363d8b71bc81aa3a296fadf16e4240ff32434f1041c697aa96dbf1c",
+    "scripts/verify_orders.py": "b01351d8ec78a3dd9785faebd887a892ff84232f251aa2968b7357d439d68539",
     "scripts/verify_patterns.py": "b65440f53b30bbb00a0bcfda6aec6ba8586c3b86742b5063a4e4d8c308e7b1e6"
   },
-  "standalone_sha256": "3660bd7cd1e8f2fcbde7a39360d6dd42d361210403dc29da756f65a244b01899",
+  "standalone_sha256": "c97a3515bfbe1b61fb6411fa20d0be5aa5c276bc266a855450491f1ed18e5fbf",
   "status": "pass"
 }
