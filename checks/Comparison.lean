@@ -18,6 +18,7 @@ import extension.Recurring
 import extension.Cofinal
 import extension.RunExamples
 import extension.WrappedStages
+import extension.OffsetExample
 
 open RangeH RangeH.Tm RangeH.Frontier RangeH.Marks
 
@@ -656,6 +657,49 @@ example : ∃ x y, Closed x ∧ Closed y ∧ pass x = pass y ∧
   ⟨ident,lam (ap ident (v 0)),Wrap.lag⟩
 
 end Wrapped
+
+-- Independent branch choices. The two mixed cases are included.
+example {x y t u} (l : Approx x y)
+    (p : Clock.Rule.direct.Path x t ∨ Clock.Rule.exposed.Path x t)
+    (q : Clock.Rule.direct.Path y u ∨ Clock.Rule.exposed.Path y u) (r : Approx u t) :
+    Sync x y ∧ Sync u t :=
+  Clock.Rule.Options.agree l p q r
+
+example {x y t u z w} (l : Approx x y)
+    (p : Clock.Rule.returns.Path x t) (q : Clock.Rule.returns.Path y u)
+    (d : Clock.FinalRuns t u z w) (r : Approx w z) :
+    Sync x y ∧ Sync w z :=
+  d.agree l p q r
+
+-- No assumptions about the marker beyond closedness, even for open inputs.
+example {m x y} (c : Closed m) :
+    (H (Thunk.encode m x) (Thunk.encode m y) ↔ H x y) ∧
+    (Below (Thunk.encode m x) (Thunk.encode m y) ↔ Below x y) :=
+  ⟨Thunk.equality c,Thunk.order c⟩
+
+example {m} (c : Closed m) : (∀ a b, Below a b → Below b a → H a b) ↔
+    ∀ x y z w, Closed x → Closed y → Closed z →
+      (∃ t, Thunk.Make m x t ∧ Thunk.Trim m t w) →
+      (∃ u, Thunk.Make m z u ∧ Thunk.Trim m u w) →
+      Shape false x y → Shape false y z → H x y :=
+  Thunk.joinCriterion c
+
+-- Expand the local operator test. The position of the unmatched
+-- tower can be on either arm. The two operators are tested at I.
+example : (∀ a b, Below a b → Below b a → H a b) ↔
+    ∀ g y h, ((∃ f x, g = ap f (lam (wk x))) ∧ (∃ f x, h = ap f (lam (wk x))) ∧
+      Sol (ap g ident) ∧ ∃ a b,
+        ((∃ f n, Clock.Rule.returns.Path f (Thunk.delay (Thunk.tower ident n (ap a ident))) ∧
+            Clock.Rule.returns.Path f b) ∨
+         (∃ f n, Clock.Rule.returns.Path f (Thunk.delay (Thunk.tower ident n (ap b ident))) ∧
+            Clock.Rule.returns.Path f a)) ∧
+        Thunk.Trim ident a g ∧ Thunk.Trim ident b h ∧ ¬ Approx a b ∧ ¬ Approx b a) →
+      Approx g y → Approx y h → H (ap g ident) (ap y ident) :=
+  Thunk.operatorCriterion
+
+example : ∃ g y h, Thunk.Site g h ∧ Approx g y ∧ Approx y h ∧ ¬ Twin g y ∧ ¬ Twin y h ∧
+    H (ap g ident) (ap y ident) :=
+  Thunk.Sample.proper
 
 #print axioms RangeH.Marks.reflectH
 #print axioms RangeH.Marks.imageH
@@ -1590,3 +1634,123 @@ end Wrapped
 #print axioms RangeH.Marks.Wrap.lag
 #print axioms RangeH.Marks.Wrap.Rep.align
 #print axioms RangeH.Marks.Wrap.aligned
+#print axioms RangeH.Marks.Wrap.renameInv
+#print axioms RangeH.Marks.Clock.Rule.Dev.copyUp
+#print axioms RangeH.Marks.Clock.Rule.Path.copyUp
+#print axioms RangeH.Marks.Clock.Rule.Path.idFixed
+#print axioms RangeH.Marks.Clock.Rule.Path.idAcross
+#print axioms RangeH.Marks.Clock.Rule.Path.idUp
+#print axioms RangeH.Marks.Clock.Rule.Path.idDown
+#print axioms RangeH.Marks.Clock.Rule.Decreasing.bypass
+#print axioms RangeH.Marks.Clock.Rule.directUp
+#print axioms RangeH.Marks.Clock.Rule.directDown
+#print axioms RangeH.Marks.Clock.Rule.directBypass
+#print axioms RangeH.Marks.Clock.Rule.Path.skip
+#print axioms RangeH.Marks.Clock.Rule.bypassLeft
+#print axioms RangeH.Marks.Clock.Rule.bypassRight
+#print axioms RangeH.Marks.Clock.Rule.Span.bypass
+#print axioms RangeH.Marks.Clock.Rule.bypassBelow
+#print axioms RangeH.Marks.Clock.Rule.bypassAbove
+#print axioms RangeH.Marks.Clock.Rule.bypassAgree
+#print axioms RangeH.Marks.Clock.Rule.directAgree
+#print axioms RangeH.Marks.Clock.Rule.Options.agree
+#print axioms RangeH.Marks.Clock.Rule.Options.interval
+#print axioms RangeH.Marks.Clock.Turn.divide
+#print axioms RangeH.Marks.Clock.Rule.Path.project
+#print axioms RangeH.Marks.Clock.Complete.prepend
+#print axioms RangeH.Marks.Clock.Rule.Path.liftTurn
+#print axioms RangeH.Marks.Clock.finishRuns
+#print axioms RangeH.Marks.Clock.Rule.returning
+#print axioms RangeH.Marks.Clock.Rule.toApp
+#print axioms RangeH.Marks.Clock.Rule.pullTurn
+#print axioms RangeH.Marks.Clock.Rule.toLam
+#print axioms RangeH.Marks.Clock.FinalRuns.red
+#print axioms RangeH.Marks.Clock.FinalRuns.agree
+#print axioms RangeH.Marks.Thunk.renDelay
+#print axioms RangeH.Marks.Thunk.subDelay
+#print axioms RangeH.Marks.Thunk.subWrap
+#print axioms RangeH.Marks.Thunk.renWrap
+#print axioms RangeH.Marks.Thunk.release
+#print axioms RangeH.Marks.Thunk.represent
+#print axioms RangeH.Marks.Thunk.Rep.rename
+#print axioms RangeH.Marks.Thunk.Rep.remark
+#print axioms RangeH.Marks.Thunk.Rep.subst
+#print axioms RangeH.Marks.Thunk.Rep.plug
+#print axioms RangeH.Marks.Thunk.delayPar
+#print axioms RangeH.Marks.Thunk.absInv
+#print axioms RangeH.Marks.Thunk.Rep.par
+#print axioms RangeH.Marks.Thunk.Rep.red
+#print axioms RangeH.Marks.Thunk.delayLive
+#print axioms RangeH.Marks.Thunk.wrapEval
+#print axioms RangeH.Marks.Thunk.fromOriginal
+#print axioms RangeH.Marks.Thunk.toOriginal
+#print axioms RangeH.Marks.Thunk.Rep.live
+#print axioms RangeH.Marks.Thunk.delayShape
+#print axioms RangeH.Marks.Thunk.shape
+#print axioms RangeH.Marks.Thunk.undelay
+#print axioms RangeH.Marks.Thunk.Rep.reflect
+#print axioms RangeH.Marks.Thunk.shapeIff
+#print axioms RangeH.Marks.Thunk.Make.returns
+#print axioms RangeH.Marks.Thunk.Make.rename
+#print axioms RangeH.Marks.Thunk.Make.map
+#print axioms RangeH.Marks.Thunk.Make.hold
+#print axioms RangeH.Marks.Thunk.start
+#print axioms RangeH.Marks.Thunk.Decor.rename
+#print axioms RangeH.Marks.Thunk.Decor.subst
+#print axioms RangeH.Marks.Thunk.Decor.plug
+#print axioms RangeH.Marks.Thunk.Decor.expose
+#print axioms RangeH.Marks.Thunk.Decor.parallel
+#print axioms RangeH.Marks.Thunk.Decor.simulate
+#print axioms RangeH.Marks.Thunk.Trim.refl
+#print axioms RangeH.Marks.Thunk.Trim.rename
+#print axioms RangeH.Marks.Thunk.Trim.map
+#print axioms RangeH.Marks.Thunk.Trim.par
+#print axioms RangeH.Marks.Thunk.Trim.frames
+#print axioms RangeH.Marks.Thunk.passWrap
+#print axioms RangeH.Marks.Thunk.Trim.pass
+#print axioms RangeH.Marks.Thunk.Trim.sync
+#print axioms RangeH.Marks.Thunk.Path.red
+#print axioms RangeH.Marks.Thunk.Decor.finish
+#print axioms RangeH.Marks.Thunk.simulate
+#print axioms RangeH.Marks.Thunk.equality
+#print axioms RangeH.Marks.Thunk.order
+#print axioms RangeH.Marks.Thunk.delayBdd
+#print axioms RangeH.Marks.Thunk.encodeBdd
+#print axioms RangeH.Marks.Thunk.criterion
+#print axioms RangeH.Marks.Thunk.forkCriterion
+#print axioms RangeH.Marks.Thunk.joinCriterion
+#print axioms RangeH.Marks.Thunk.Plain.rename
+#print axioms RangeH.Marks.Thunk.Plain.delayTerm
+#print axioms RangeH.Marks.Thunk.plain
+#print axioms RangeH.Marks.Thunk.Plain.sides
+#print axioms RangeH.Marks.Thunk.Plain.body
+#print axioms RangeH.Marks.Thunk.delayNe
+#print axioms RangeH.Marks.Thunk.Plain.marked
+#print axioms RangeH.Marks.Thunk.Plain.noDelay
+#print axioms RangeH.Marks.Thunk.Trim.atVar
+#print axioms RangeH.Marks.Thunk.Trim.atId
+#print axioms RangeH.Marks.Thunk.belowId
+#print axioms RangeH.Marks.Thunk.wrapTurn
+#print axioms RangeH.Marks.Thunk.towerRun
+#print axioms RangeH.Marks.Thunk.Trim.atMarker
+#print axioms RangeH.Marks.Thunk.Ahead.paths
+#print axioms RangeH.Marks.Thunk.Ahead.eqH
+#print axioms RangeH.Marks.Thunk.Offset.eqH
+#print axioms RangeH.Marks.Thunk.Ahead.sync
+#print axioms RangeH.Marks.Thunk.Offset.sync
+#print axioms RangeH.Marks.Thunk.Ahead.right
+#print axioms RangeH.Marks.Thunk.Ahead.call
+#print axioms RangeH.Marks.Thunk.Offset.calls
+#print axioms RangeH.Marks.Thunk.Site.eqH
+#print axioms RangeH.Marks.Thunk.testOf
+#print axioms RangeH.Marks.Thunk.Test.site
+#print axioms RangeH.Marks.Thunk.Test.collapse
+#print axioms RangeH.Marks.Thunk.operatorCriterion
+#print axioms RangeH.Marks.Thunk.Sample.run
+#print axioms RangeH.Marks.Thunk.Sample.ahead
+#print axioms RangeH.Marks.Thunk.Sample.live
+#print axioms RangeH.Marks.Thunk.Sample.reflect
+#print axioms RangeH.Marks.Thunk.Sample.shapeIff
+#print axioms RangeH.Marks.Thunk.Sample.apart
+#print axioms RangeH.Marks.Thunk.Sample.site
+#print axioms RangeH.Marks.Thunk.Sample.proper
