@@ -690,6 +690,9 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.DemandBound.forward": [
+      "propext"
+    ],
     "RangeH.Marks.Clock.DemandBound.separate": [
       "Classical.choice",
       "Quot.sound",
@@ -783,10 +786,77 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.EtaRows.Piece.agree": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.EtaRows.Piece.atOpened": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.EtaRows.Piece.atTower": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.EtaRows.Piece.excludes": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.EtaRows.Piece.follow": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.EtaRows.Piece.inside": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.EtaRows.Piece.rename": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.EtaRows.Piece.seedTerm": [],
+    "RangeH.Marks.Clock.EtaRows.Piece.sides": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.EtaRows.Piece.turn": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.EtaRows.Piece.visits": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.EtaRows.Tower.normal": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.EtaRows.Tower.rename": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.EtaRows.Tower.single": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.EtaRows.Tower.stable": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.EtaRows.beginRun": [
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.EtaRows.callClosed": [
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.EtaRows.dispatch": [],
     "RangeH.Marks.Clock.EtaRows.enters": [
       "Classical.choice",
       "Quot.sound",
@@ -798,6 +868,15 @@
     ],
     "RangeH.Marks.Clock.EtaRows.finish": [
       "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.EtaRows.forwardBound": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.EtaRows.forwardsStep": [
       "Quot.sound",
       "propext"
     ],
@@ -914,6 +993,11 @@
       "propext"
     ],
     "RangeH.Marks.Clock.EtaRows.seedClosed": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.EtaRows.strictImprovement": [
+      "Classical.choice",
+      "Quot.sound",
       "propext"
     ],
     "RangeH.Marks.Clock.EtaRows.unfoldLayers": [
@@ -1163,6 +1247,11 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.Events.extractForward": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.Events.finish": [
       "Classical.choice",
       "Quot.sound",
@@ -1179,6 +1268,26 @@
       "propext"
     ],
     "RangeH.Marks.Clock.Events.forward": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Events.forwardAt": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Events.forwardEdge": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Events.forwardsAt": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Events.forwardsLater": [
       "Classical.choice",
       "Quot.sound",
       "propext"
@@ -1239,6 +1348,10 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.Events.raiseBoth": [
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.Events.reached": [
       "Classical.choice",
       "Quot.sound",
@@ -1249,12 +1362,25 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.Events.rightHere": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Events.rightLater": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.Events.select": [
       "Classical.choice",
       "Quot.sound",
       "propext"
     ],
     "RangeH.Marks.Clock.Events.shadowChildren": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Events.shiftRight": [
       "Classical.choice",
       "Quot.sound",
       "propext"
@@ -1343,6 +1469,9 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.Flow.raise": [
+      "propext"
+    ],
     "RangeH.Marks.Clock.Flow.raw": [
       "Quot.sound",
       "propext"
@@ -1376,11 +1505,39 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.Focus.rightOnly": [
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.Focus.undo": [
       "Quot.sound",
       "propext"
     ],
     "RangeH.Marks.Clock.Focus.whole": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.ForwardBound.separate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.ForwardRun.different": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.ForwardRun.transfer": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.ForwardTest.pair": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Forwards.above": [
+      "Quot.sound",
       "propext"
     ],
     "RangeH.Marks.Clock.Growing.closed": [
@@ -2035,6 +2192,15 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.OrderedRun.neighbour": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.OrderedRun.sameOp": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.OrderedRun.withoutIdentity": [
       "Classical.choice",
       "Quot.sound",
@@ -2101,6 +2267,11 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.Pair.forward": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.Pair.live": [
       "Classical.choice",
       "Quot.sound",
@@ -2115,6 +2286,9 @@
     "RangeH.Marks.Clock.Parts.identity": [
       "Classical.choice",
       "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Parts.operators": [
       "propext"
     ],
     "RangeH.Marks.Clock.Parts.structural": [
@@ -2859,13 +3033,36 @@
     ],
     "RangeH.Marks.Clock.Serial.red": [],
     "RangeH.Marks.Clock.Serial.within": [],
+    "RangeH.Marks.Clock.Shared.firstRed": [],
+    "RangeH.Marks.Clock.Shared.lower": [],
+    "RangeH.Marks.Clock.Shared.passesOn": [],
+    "RangeH.Marks.Clock.Shared.required": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Shared.secondRed": [],
+    "RangeH.Marks.Clock.Shared.step": [],
+    "RangeH.Marks.Clock.Shared.strict": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.Spine.flow": [
       "Quot.sound",
       "propext"
     ],
     "RangeH.Marks.Clock.Spine.noOuter": [],
+    "RangeH.Marks.Clock.Split.operators": [
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.Spread.heights": [
       "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.StableEdge.fixOp": [
       "Quot.sound",
       "propext"
     ],
@@ -2876,6 +3073,11 @@
     ],
     "RangeH.Marks.Clock.Tied.congr": [],
     "RangeH.Marks.Clock.Tied.demand": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Tied.forward": [
       "Classical.choice",
       "Quot.sound",
       "propext"
@@ -3011,6 +3213,10 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.Turn.eta": [
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.Turn.label": [
       "Quot.sound",
       "propext"
@@ -3037,6 +3243,11 @@
     "RangeH.Marks.Clock.Turns.close": [],
     "RangeH.Marks.Clock.Turns.finish": [],
     "RangeH.Marks.Clock.Turns.inside": [],
+    "RangeH.Marks.Clock.Turns.later": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.Turns.layers": [
       "Quot.sound",
       "propext"
@@ -3047,7 +3258,18 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.Turns.sameEnd": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.Turns.subst": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.Unshared.forwards": [],
+    "RangeH.Marks.Clock.Unshared.operators": [
+      "Classical.choice",
       "Quot.sound",
       "propext"
     ],
@@ -3161,6 +3383,11 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.forwardFailure": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.framesInterval": [
       "Classical.choice",
       "Quot.sound",
@@ -3251,6 +3478,14 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.oneClassOfNormal": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.operatorApprox": [
+      "propext"
+    ],
     "RangeH.Marks.Clock.orderedCriterion": [
       "Classical.choice",
       "Quot.sound",
@@ -3282,6 +3517,11 @@
       "propext"
     ],
     "RangeH.Marks.Clock.rawMark": [
+      "propext"
+    ],
+    "RangeH.Marks.Clock.redNormalAbove": [
+      "Classical.choice",
+      "Quot.sound",
       "propext"
     ],
     "RangeH.Marks.Clock.runExists": [
@@ -3341,10 +3581,18 @@
       "Quot.sound",
       "propext"
     ],
+    "RangeH.Marks.Clock.syncOfNormal": [
+      "Quot.sound",
+      "propext"
+    ],
     "RangeH.Marks.Clock.tallEven": [
       "propext"
     ],
     "RangeH.Marks.Clock.tickHigh": [
+      "Quot.sound",
+      "propext"
+    ],
+    "RangeH.Marks.Clock.toBelow": [
       "Quot.sound",
       "propext"
     ],
@@ -5477,11 +5725,11 @@
   "lean_commit": "819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
   "replayed_module": "Orders",
   "sha256": {
-    "checks/Comparison.lean": "a0fe5508864eb6489808fef5c16af19669f2e766917a739aed63c1efcc856684",
+    "checks/Comparison.lean": "8c601a9c3d5fca99ed9848192f9e74fc2b57554a2fcdd70b620fab8aed328e95",
     "checks/Counterexample.lean": "8ccb74067d297291bd6b829af9731555691fd2d85a4a74ae394ad81c199a331c",
     "checks/Five.lean": "9c884c5e6bb65565a4eee275df562ab5f0ee1d7f67594934a426039914ebaf62",
     "checks/Meets.lean": "20bab4fbd1845a0e92f09bf671df450c4f065924b6e2333fcdc23ede2f841069",
-    "checks/comparison.txt": "94a70656584a5f82e20b4360c3307f9a934ba083f86556d4695492663532d942",
+    "checks/comparison.txt": "aae502c361305700b46d783bc47ce435b009c33abdf085bbf4e707c138d33c5f",
     "checks/counterexample.txt": "d1ee089c1479ee1ea73103a3d3eeb3851a6f755b087ade1ca91e852df3bb8673",
     "checks/expected.txt": "73bce9084d4009863762f06df63e40ff3302eb495055e17abffb2395281e7fc5",
     "checks/meets.txt": "f5e77b530b35a84480261ec2c1dca7137ac529ae058ea61bdb87ad12615fdc2b",
@@ -5513,9 +5761,9 @@
     "extension/Creation.lean": "9e7098f53bfa0a7d90c87d1785e8baea1ef48d08c50ec0ef11ae0c4be66f978c",
     "extension/DecodeBeta.lean": "b33fb4dcc9b2572ae2b1e2bc65de22ebd352a557c9430a6ca5f6fe97a574f9f4",
     "extension/Demand.lean": "132d0a9bf0fc8bdf5cd0f9237cdb14aab1ca0d4bcff2704f3a50df3913de7877",
-    "extension/DemandCalls.lean": "777ca0a6f6da7ce4394bf660918f45576cf490b39885921a2a992aa9ee0ed535",
+    "extension/DemandCalls.lean": "a47a1d33e32d7aa42e07c94158a0068978a36296e765a4c23f794c47e336d730",
     "extension/DemandChildren.lean": "9bdbc6df0ed4bf0b597c2fe08d5bc4eb6a97f37b41e4a3e10d484bbab4823734",
-    "extension/DemandCriterion.lean": "aa8d5006632ab2b587ed61ccd9e66da8e3a061c3210ad8be5ef33d3e5c7b978a",
+    "extension/DemandCriterion.lean": "8cea071caeec5e16aed23d507b398347ec18e6c72705ae5ef461740fd9ca0b79",
     "extension/DemandExamples.lean": "e5f0ee329ddd67c5754158e8a5d7cab49db5eea60d15d1c608a244a7af501fb4",
     "extension/DemandPaths.lean": "f6e7b7aa7ef9f3d0f62c7d6be833d64e7ec83c1341572f9faf517d0c90318503",
     "extension/DemandRows.lean": "1778391600755df6086bbe1b3e02b30886c217d9148d8e9e8267106534119531",
@@ -5523,7 +5771,9 @@
     "extension/DiscardDemand.lean": "123c2397559bdc14146691a65602a3f24781ca91b50738f824f97bd8a6ce7bb4",
     "extension/Drift.lean": "60d44d23c71683a6d26d9a7a6328c6034110a327f5633eb8d1d6dc0c67e3f87d",
     "extension/ErasingMoves.lean": "3e0358ebee02b27d617a8eeae349d609681ce962ce76b73acbeb3a8a3f489490",
+    "extension/EtaForward.lean": "4682f6c9ac511ee1443a18e3dd29f483d522ac10582d452178492db1365ed296",
     "extension/EtaObservation.lean": "60ad4a305f878937edc61815005f910f3914eb78037946c166bf9bb95412be25",
+    "extension/EtaPieces.lean": "91e33ab82f662486a3c37dfe6c2e8bc0acb2484c23f9adb384e751e703f52a9a",
     "extension/EtaRows.lean": "4e590a93f099ea6dde0a9c3f1021381393bff9d02f1e8e0bfdb7bf4722e14961",
     "extension/EtaRowsLimit.lean": "258545fbdc853ea14e594ac614cc7cd6e541f2ad7b26877e4736b7fef54730ec",
     "extension/EventAlignment.lean": "a0f07752181ca2ae6d436209833d8e4e5d00425a69acdc93a348ad3280d0c43c",
@@ -5538,6 +5788,10 @@
     "extension/FixedInputs.lean": "1d598ca601add14a5a6ec93b776864c6cd8ef0e9cbe550256afc73ee9369b5a4",
     "extension/Focused.lean": "bf90f1b8a4be165cd192f90dce5fea288b0f166f6d2729926784e197a1f44a72",
     "extension/ForkRuns.lean": "073e17bbfcc8cb95e571dddc04993b41eb0379a1ce1916aa9a2900497ba968db",
+    "extension/ForwardArgument.lean": "bd0e0cdaab76e49555f07055dc07dc9fe18fef77904074dbe4e78085f2cd5f72",
+    "extension/ForwardCriterion.lean": "6decf50937beedb772a5ed8249e3c0a4a2dc8d03457e59feabb1568198be27ec",
+    "extension/ForwardEdge.lean": "2de94205ef5afaa8406f69f63c9db2a2c43040c6f69e975448b4b485abd10480",
+    "extension/ForwardTransfer.lean": "caac88d7a1133d8eff378643337622bb0493667e141a8951cfd34e36ef0836ac",
     "extension/Frames.lean": "3181d5d33023ad3e5021f02136266ceba77c18d3b213733a53e7591a50150e47",
     "extension/FreeRoot.lean": "a4252e7b2f67a5b4baa64a32bda7b385a5d623d546c58eb7cd81c6d9912a3c16",
     "extension/FrontierSize.lean": "c240f3f846cb55aea6ff9a4e2ecbf01389735d979457583ba13a811e73bc01ea",
@@ -5584,6 +5838,7 @@
     "extension/OneRedex.lean": "30b93b9b759e7d2b4bd9b9d64c67c373bb364b7ecec1fe8366aece95cdbcaa6e",
     "extension/OneTurn.lean": "0680e0c453e08976f90e355aa8bbcc075192a1063854227049b2a097a0fca1ed",
     "extension/OpenCalls.lean": "553132511f473f5e43ef6302569aa785f49067f3d1882d2640f4ac96c6507f9e",
+    "extension/OperatorInterval.lean": "78be3be5c27a607642be64d5ada82c1774b5bdd0ea5fe79361e7345de89c6296",
     "extension/OperatorWork.lean": "cd451c9af2ed92c874b715884f605f30ad423f18ec2327c5ab7f135fe05dbb31",
     "extension/OrderedRanges.lean": "e6defe4bfab82648760ab402b58a541a27ebad4b17377acc98baf18ebabb7cfb",
     "extension/Paired.lean": "75973e42eeda4d89443cf87834d7db6dcf254860d35f1ef527cc0a409bd2fe39",
@@ -5615,6 +5870,8 @@
     "extension/RunExamples.lean": "832e3f1d92b985a79043fd79950de47e7ca2940bb5f214e5fd150679af126f03",
     "extension/RunLoss.lean": "ab71a307ead0b38e36d5a36d78170d44896bcb69daecfb8d1f4d037089274765",
     "extension/Selected.lean": "316992c905b91737a88b6e1a23b2a8488e49c2a830760423658665617cdfcbfc",
+    "extension/SharedArgument.lean": "be155ad1c454d85228368704106dd68928660efd7258f1332a055c4cbd9f410e",
+    "extension/ShiftArgument.lean": "266139807d7b8fed49a921146d7d05f1c5850f78bbe874bf392bdcf49d6a3463",
     "extension/Shifts.lean": "70977c245d9f0b72da34ad0222c72519ba5d621716009d15fbbd9eba9f4a7aba",
     "extension/Single.lean": "2152622d619901c1545d6421b562cba627063597d7148e3c2c3a37755c96e204",
     "extension/Slide.lean": "301c46ba957164d8bda86a1a920ab059c99a6bf5526d7e9ea99bf77574f8fc42",
@@ -5643,9 +5900,9 @@
     "output/TLCA3.lean": "88bc1cf2677c9ade16c087e070fffe00786f435b36ec612f128374220ad8cb04",
     "output/meets.json": "72a4ef8d2e1b6d97c17f129b07836aa4cac4ebebf6a6a3e77324fef989fbb5ae",
     "scripts/verify.py": "d881ad608bace21d3733059171b2fe2bbbdeb9dcfc2c3698f0c62f21a4a497ab",
-    "scripts/verify_orders.py": "54bb59bee642a905d33ad3f9f457c1d50af9ad2ec760a6c8ebaf23d7a957a79c",
+    "scripts/verify_orders.py": "12dd8819667b103ed4f7ca4a13f16d113a2b8e7ef016ecad5e888c05600388f6",
     "scripts/verify_patterns.py": "b65440f53b30bbb00a0bcfda6aec6ba8586c3b86742b5063a4e4d8c308e7b1e6"
   },
-  "standalone_sha256": "c1dc434a6e27e46677d6f28d16201bc58c074d1c1d6f6dbab834b62358980769",
+  "standalone_sha256": "ae926508276e256e0a17802721914f43d560db85aad7eefdbabc73753d1690f6",
   "status": "pass"
 }

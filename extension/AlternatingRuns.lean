@@ -76,22 +76,33 @@ theorem available (r : Run x rs) (h : i < rs.length) : ∃ z, Turn (state x i).r
   obtain ⟨_,p⟩ := get r h
   exact ⟨_,p.turn⟩
 
-theorem traceRange (u : Kept n l m x a f) (v : Kept n l m y b g)
+/-- The retained positions alone suffice to read off an ordered
+    selection. Coverage of high events is a separate condition. -/
+structure Chart (n k m : Nat) (x y : L) (f : Nat → Nat) : Prop where
+  bound : ∀ i, i < m → f i < k
+  mono : ∀ i j, i < j → j < m → f i < f j
+  rank : ∀ i, i < m → score x (f i) = score y i
+  split : ∀ i, i < m → Split n (state x (f i)) (state y i)
+
+theorem Kept.chart (h : Kept n l m x y f) : Chart n l m x y f :=
+  ⟨h.bound,h.mono,h.rank,h.split⟩
+
+theorem Chain.traceBounds (u : ∀ i, i < m → f i < l) (v : ∀ i, i < m → g i < l)
     (e : Chain g f m (k+1) p) (w : i ≤ k+1) : p i < l := by
   rcases Nat.lt_or_eq_of_le w with h|rfl
   · obtain ⟨_,d,rfl',_⟩ := e.edge i h
     rw [← rfl']
-    exact v.bound _ d
+    exact v _ d
   obtain ⟨_,d,_,r⟩ := e.edge k (Nat.lt_succ_self _)
   rw [← r]
-  exact u.bound _ d
+  exact u _ d
 
-theorem readOff (l : Link Eq x y) (s : Sol x.raw) (h : Run x rs)
-    (u : Kept n rs.length ps.length x a f) (v : Kept n rs.length ps.length y b g)
+theorem Chart.readOff (l : Link Eq x y) (s : Sol x.raw) (h : Run x rs)
+    (u : Chart n rs.length ps.length x a f) (v : Chart n rs.length ps.length y b g)
     (r : Link (Skew d) b a) (t : Sol b.raw) (q : Run b ps) (e : Chain g f ps.length (k+1) p) :
     Sequence (k+1) x.raw y.raw p (fun i => (state x (p i)).raw) (fun i => (state y (p i)).raw) := by
   have o := l.equalRun s h
-  have w (i) (d : i ≤ k+1) := traceRange u v e d
+  have w (i) (d : i ≤ k+1) := Chain.traceBounds u.bound v.bound e d
   refine ⟨e.mono,?_,?_,?_⟩
   · intro i d
     have a := w i d
@@ -109,6 +120,16 @@ theorem readOff (l : Link Eq x y) (s : Sol x.raw) (h : Run x rs)
   obtain ⟨_,p''⟩ := get h (w (i+1) d)
   exact partsAt a b (compare (skewStable _) r t q (Nat.le_of_lt z)).1
     ((l.raw.sol s).fwd (located o (Nat.le_of_lt a'))) p' p''
+
+theorem traceRange (u : Kept n l m x a f) (v : Kept n l m y b g)
+    (e : Chain g f m (k+1) p) (w : i ≤ k+1) : p i < l :=
+  Chain.traceBounds u.bound v.bound e w
+
+theorem readOff (l : Link Eq x y) (s : Sol x.raw) (h : Run x rs)
+    (u : Kept n rs.length ps.length x a f) (v : Kept n rs.length ps.length y b g)
+    (r : Link (Skew d) b a) (t : Sol b.raw) (q : Run b ps) (e : Chain g f ps.length (k+1) p) :
+    Sequence (k+1) x.raw y.raw p (fun i => (state x (p i)).raw) (fun i => (state y (p i)).raw) :=
+  Chart.readOff l s h u.chart v.chart r t q e
 
 theorem together {n d x y a b can pick} {rs ps : List Rank} (l : Link Eq x y)
     (a' : Sol x.raw) (c : Flow n x a) (u : Flow n y b) (r : Link (Skew d) b a)

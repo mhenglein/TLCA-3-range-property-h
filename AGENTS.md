@@ -21,3 +21,15 @@ These instructions apply to every current and future paper, including companions
 - Rebuild from clean sources, check the logs, render every page, inspect figures, equations, line breaks and page transitions, and compare the entire paper with the prior text. Resolve missing glyphs, citation and reference defects, overflow and significant warnings. Obtain an independent reading for clarity and fidelity. Investigate findings and rerun affected checks.
 - Include all bibliography, figures and local styles in the editable package. Verify an independent build from its extracted contents. Keep PDF, source, download and reproduction links current in the README. Update every reference affected by numbering or pagination.
 - For authorized publication, verify the public default branch, commit, matching files, links and repository checks after pushing. Record any remaining concerns. Do not change authorship, submit to a journal or preprint server, contact researchers or publish outside the authorized repository without separate approval.
+
+## Branch hygiene
+
+Branch from current `origin/main` rather than stacking new branches on top of another unmerged worker branch. Keep branches short and flat: integrate small verified increments onto `main` frequently, or keep pushing consecutive steps of a speculative route to the same branch. If more than 5 unmerged worker branches accumulate, integrate and retire ready branches before opening new ones.
+
+After integration into `main`, verify that the worker branch's HEAD is merged
+(or its commits are fully incorporated), then delete the remote branch
+immediately (`git push origin --delete <branch>`, or let GitHub delete it on PR
+merge). When a stacked chain of branches is integrated or superseded by a newer
+tip, retire the intermediate branches too so remote branch counts stay small.
+Never delete a branch with unmerged commits or an active, unreleased owner
+claim unless its contents have been explicitly archived or superseded.

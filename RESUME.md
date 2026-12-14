@@ -1,21 +1,50 @@
 # TLCA 3 · Research checkpoint
 
-14 December 2026 · [Current baseline](https://github.com/mhenglein/TLCA-3-range-property-h/tree/d2091608aa22ce7d4093501a71bf1fda65c1bf5c) · [Research issue](https://github.com/mhenglein/TLCA-3-range-property-h/issues/1) · [Previous snapshot](https://github.com/mhenglein/TLCA-3-range-property-h/tree/3df461528e0c604c46af183d2bf72ac801fef003)
+14 December 2026 · [Research issue](https://github.com/mhenglein/TLCA-3-range-property-h/issues/1) · [Earlier snapshot](https://github.com/mhenglein/TLCA-3-range-property-h/tree/b88fca23db82b93d2ee86d21cb8f5163fbf436e8)
 
-Main includes the verified work through `55da3a147527412ea8ed410c787dd76a2c657e14` and supersedes prior drafts for those results. This snapshot uses research revision `55da3a147527412ea8ed410c787dd76a2c657e14`. Any further sources below are provisional.
+[Main at capture](https://github.com/mhenglein/TLCA-3-range-property-h/tree/0ec1073d5b95e667eca00a0d40b51f59ae5131c2) is the published baseline and supersedes earlier drafts for results already there. Keep this file off main.
 
-## Where to resume
+## Verification and limits
 
-Recheck the demand and hole criteria when the required rows coincide. The comparison remains unresolved.
+The published forwarding test and its receipt supersede the previous snapshot. The additional direct-lambda and selection files are provisional. The paper and proof can differ during this work.
 
-## Verification
+This snapshot includes work through `f112b500a13f6ac93eae9382e2235ccf40557a49` with 30 additional selected working files. Integration checks covered file integrity and scope. The full provisional tree has not been certified.
 
-Check current ownership and read the issue before resuming. The integration check covered file integrity for provisional sources. Recheck any new claims and reconcile the inventories before publication. Keep this note off main.
+## Next test
 
-```sh
-python3 scripts/verify_patterns.py
-```
+Check both time orders of the paired exclusion. Rebuild the source and verify fresh replay with scripts/verify_orders.py before using the expanded comparison. Antisymmetry remains unresolved.
 
-## Differences from the baseline
+Recheck ownership and the current default branch before resuming. Preserve later changes and keep source claims distinct from checked results.
 
-Only this resumption note differs from main. Earlier drafts are retained in the history.
+## Files changed from the baseline
+
+- `checks/Comparison.lean`
+- `checks/comparison.txt`
+- `extension/AlternatingRuns.lean`
+- `extension/ArgumentRoute.lean`
+- `extension/BodyArms.lean`
+- `extension/BodyCut.lean`
+- `extension/BodyRoute.lean`
+- `extension/CentredShift.lean`
+- `extension/DelayedCut.lean`
+- `extension/DemandChildren.lean`
+- `extension/DemandRows.lean`
+- `extension/ForwardArgument.lean`
+- `extension/InnerChain.lean`
+- `extension/LastDemand.lean`
+- `extension/LaterShift.lean`
+- `extension/PaddedBound.lean`
+- `extension/PaddedMasks.lean`
+- `extension/PaddedPieces.lean`
+- `extension/PaddedRows.lean`
+- `extension/PaddedSelection.lean`
+- `extension/PaddedTest.lean`
+- `extension/RunWindow.lean`
+- `extension/SentArgument.lean`
+- `extension/SentCriterion.lean`
+- `extension/SentEdge.lean`
+- `extension/SentSelection.lean`
+- `extension/SentTransfer.lean`
+- `extension/VariableDescent.lean`
+- `paper/FinitePatterns.tex`
+- `scripts/verify_orders.py`
