@@ -3607,6 +3607,154 @@ the identical paired rows realize the comparisons without the
 cross-row inequality in \eqref{eq:alternate}.
 \end{example}
 
+\subsection{Forwarding an argument}\label{sec:forward}
+
+In \cref{ex:etarows} the same argument passes from call to call.
+We can test for this without knowing the argument. Write
+$P_i=F_i A_i$ for the selected calls and $p_i$ for their positions.
+Of the two neighbours of the middle call, exactly one comes
+later in time. Write $j$ for its index and put $i=\min(j,k)$.
+Thus $j=k+1$ for increasing positions and $j=k-1$ for decreasing
+positions.
+
+\begin{definition}
+The middle call \emph{forwards} to this neighbour if, for a fresh
+variable $z$ and $h=p_j-p_k$, we have
+\[
+                     F_k z\leadsto^h R\,z .
+\]
+The variable may also occur in $R$. If it does not, call the
+forwarding \emph{unshared}.
+\end{definition}
+
+\begin{theorem}\label{thm:forward}
+For each $k\geq1$ the selections in \cref{thm:required} can
+be chosen with the following additional properties.
+\begin{enumerate}
+\item In the single-term result, forwarding implies
+\[
+   F_i\preceq W\preceq F_{i+1},\qquad F_i\neqh W
+   \quad\text{for some } W .
+\]
+In particular $F_i$ has no $\beta$-normal form. Unshared
+forwarding implies a tie at $F_k$ itself.
+\item In the paired result write $Q_\ell=G_\ell A'_\ell$
+and suppose $P_k$ forwards. Then $F_k\sqsubseteq_0 G_k$ and
+$F_k\neqh G_k$. Under this same hypothesis we also have $G_k\preceq F_k$ if the positions
+increase and $P_k$ forwards without sharing, or if the
+positions decrease and $Q_k$ forwards without sharing.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Repeat the induction in \cref{thm:required} with the strengthened
+conclusion. Keep both projected rows even in the single-term case.
+Substituting $A_k$ in the test gives exactly the actual prefix
+by determinism. Thus $A_j=A_k$. The open test is solvable,
+since its instance is. Under structural enlargement the same
+events are possible and the final variable must stay a
+variable at that position. Hence $Q_k$ forwards too, giving
+$A'_j=A'_k$. The operator in this second test may have extra
+occurrences of $z$.
+
+Return to the last position of \cref{thm:required}. Ordinarily
+we descend to children when both projections retain the same
+source position at a common target position. Here the edge
+from $Q_i$ to $P_{i+1}$ gives a common target position with
+\emph{different} source positions. Write the target calls as
+$J D\sqsubseteq_0 L E$, respectively. Both projections split,
+so $G_i\red J$, $F_{i+1}\red L$, $A'_i\red D$ and $A_{i+1}\red E$.
+One of the two argument reductions already starts at the
+centre. By forwarding the other one does too.
+
+To justify this use with labels, perform the open test with a
+fresh variable of rank zero and substitute the labelled argument
+back. Root events commute with substitution, with a raise at
+the root of the inserted term. Thus the later argument is the
+earlier one with just a possible root raise. Take a common
+coordinatewise maximum of the two raises, allowing zero. Raise
+all four arguments, the auxiliary argument and the argument in
+the common pruning by this same amount. A reduction survives raising both ends, since the
+contracted rank is read from the operator. A repeated smaller
+raise has no effect. The source labels still match, the target
+discrepancy bound is unchanged and descent to the auxiliary
+argument permits this raise.
+
+Consequently the induction of \cref{thm:required} applies to
+the argument diagram in every context $C[H\,\cdot]$ with
+$H\preceq F_k$. Indeed the common pruning at the centre splits
+since it is solvable. Holding the operator fixed at $F_k$ gives
+the required agreement for the argument pruning by the interval
+property of $\asymp$. Lowering this fixed operator to $H$ preserves
+that agreement by the context argument there.
+
+In the paired case take $H=F_k$. Agreement of the arguments
+in context would remove the failure if $F_k\eqh G_k$.
+In the single-term case suppose the whole interval from
+$F_i$ to $F_{i+1}$ lies in one class. It contains $F_k$, $J$,
+$L$ and every operator structurally between $J$ and $L$.
+In particular $J\preceq F_k$. The intermediate target term
+at this position must split as $N B$, since $J D$ is solvable.
+Take $H=J$ to obtain the first equality and use $J\eqh N$ for
+the second in
+\[
+                C[J D]\eqh C[J B]\eqh C[N B].
+\]
+In either case we have removed the failure. Paired prefixes
+transport this conclusion back to the original position, a
+contradiction.
+
+If $F_i$ reduces to a normal form, every term above it reduces
+to that same form. Join the two reductions on the lower side
+of a directed certificate and copy the extension upwards.
+Every subterm of the normal form is solvable, so structural
+enlargement fixes it.
+
+Finally, in an unshared test $F_j=R$ and $F_k\eqh F_j$.
+Indeed both operators reduce to abstractions, since both
+calls have events. For such an operator $F$, $\lambda z.Fz$
+is $\beta$-convertible to $F$ by reducing to an abstraction
+first. Abstract the open test. In the single-term case this
+gives a tie with $W$. In the increasing paired case use
+$G_k\preceq F_{k+1}\eqh F_k$. In the decreasing case use
+$G_k\eqh G_{k-1}\preceq F_k$ from the upper test.
+\end{proof}
+
+\begin{example}\label{ex:shared}
+The qualification about sharing matters. Put
+\[
+ F=\lambda x.(\lambda y.\langle x\Omega,y\rangle)x,
+ \qquad G=\lambda y.\langle I\Omega,y\rangle .
+\]
+Then $F I\leadsto G I$ and
+$Fz\leadsto(\lambda y.\pr{z\Omega}{y})z$.
+Both operators take $\Omega$ to solvable pairs, ruling out
+equality with $I$. In either call the second projection
+distinguishes $I$ from $\Omega$, so the argument is required.
+But $G\preceq F$ and $F\not\preceq G$. For the first comparison
+reduce $I\Omega$ to $\Omega$ and use $\Omega\preceq y\Omega$.
+For the second, apply each operator to $\lambda u.I$ and
+project the first component. The results are $I$ for $F$
+and $\Omega$ for $G$.
+\end{example}
+
+The new test excludes \cref{ex:etarows} already at $k=1$.
+Here are details for \emph{all} terms reachable inside $U_0$.
+Let $D$ range over $V$, variables and their iterated expansions
+$D\mapsto\lambda b.D b$ with fresh $b$. Each has a normal form,
+including $\lambda b.v b$ for an expanded variable $v$.
+Start with variables, close under abstraction and variable-headed
+application, and allow $D X$ for any generated $X$, as well as
+$R R$ and $R R D$. These forms include $R$ and are closed under
+descent, renaming and root events. For instance, $R R$ exposes
+an abstraction with a variable in place of the parameter $A_n$,
+and $R R D$ exposes the same output as $U_n$ with $D$ in place
+of $A_n$. A root event either ends the run at an abstraction or
+removes one expansion while forwarding the argument. Thus
+between any two selected calls the earlier one forwards to
+the later one, and both operators have normal forms. This
+contradicts the single-term conclusion of \cref{thm:forward}.
+
 Whether $CI$ can change class in \cref{thm:marker} remains open.
 A failure needs both an unmatched outer stack and a further
 discrepancy inside the operators. Equivalently, can the single
@@ -3712,7 +3860,7 @@ The declarations \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob
 
 \paragraph{Mutual comparison.}
 The remaining proof links refer to files in the local checkout at revision
-\file{2bfbe0c14e9a4a5f0eb29fff6bf49fb2d099b46f}.
+\file{bfe62345141bfad6d47dae727c3dbd1cd29bbeff}.
 
 In
 \href{../extension/Comparison.lean}{\file{Comparison.lean}},
@@ -3971,6 +4119,18 @@ For \cref{ex:etarows} see the
 \href{../extension/MaskedRows.lean}{\file{EtaRows.repeated}} and
 \href{../extension/EtaRowsLimit.lean}{the proof that the starting term has no tie}.
 
+For \cref{thm:forward} see the
+\href{../extension/ForwardArgument.lean}{open test},
+\href{../extension/OperatorInterval.lean}{operator comparisons},
+\href{../extension/ShiftArgument.lean}{descent to the argument} and
+\href{../extension/ForwardEdge.lean}{the two time directions}.
+The \href{../extension/ForwardCriterion.lean}{selection theorems}
+give \href{../extension/ForwardTransfer.lean}{\file{ForwardRun.transfer}
+and \file{ForwardTest.pair}}. For \cref{ex:shared} see
+\href{../extension/SharedArgument.lean}{\file{Shared.strict}}.
+The \href{../extension/EtaPieces.lean}{reachable forms} give the
+\href{../extension/EtaForward.lean}{bound for \cref{ex:etarows}}.
+
 The iteration in \cref{ex:binary} and the discussion of Selinger are
 informal. The \href{../checks/Comparison.lean}{expanded statement checks}
 use the original equality and comparison relations.
@@ -3981,7 +4141,7 @@ Use Lean~4.33.1 with no external packages. From the repository root run
 \begin{center}
 \file{python3 scripts/verify\_orders.py}
 \end{center}
-This checks 1370 exact axiom sets and runs ordinary and fresh kernel
+This checks 1432 exact axiom sets and runs ordinary and fresh kernel
 replay on one import-free proof. The main results use
 \file{propext}, \file{Classical.choice} and \file{Quot.sound}.
 The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/output/orders.json}{earlier record}
