@@ -811,3 +811,123 @@ RangeH.Marks.Clock.Towers.unbounded Classical.choice Quot.sound propext
 RangeH.Marks.Clock.Pair.live Classical.choice Quot.sound propext
 RangeH.Marks.Clock.Pair.finish Classical.choice Quot.sound propext
 RangeH.Marks.Clock.Pair.nested Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Blocked.red
+RangeH.Marks.Clock.Blocked.split Quot.sound propext
+RangeH.Marks.Clock.Blocked.compare Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Calls.bound Quot.sound propext
+RangeH.Marks.Clock.Calls.last Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Calls.parts Quot.sound propext
+RangeH.Marks.Clock.Calls.compare Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Calls.ordered Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Rule.Path.casesApp Quot.sound propext
+RangeH.Marks.Clock.Rule.Crosses.cut Quot.sound propext
+RangeH.Marks.Clock.Rule.Crosses.moves Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Rule.Crosses.path
+RangeH.Marks.Clock.Rule.Divides.order Quot.sound propext
+RangeH.Marks.Clock.Rule.Divides.back Quot.sound propext
+RangeH.Marks.Clock.Rule.firstCrossing Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Rule.noCrossing Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Rule.CallsShorter propext
+RangeH.Marks.Clock.Rule.Crosses.drop Quot.sound propext
+RangeH.Marks.Clock.Rule.Crosses.incomparable Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Rule.falling Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Rule.Exposed.subst Quot.sound propext
+RangeH.Marks.Clock.Rule.Visible.step Quot.sound propext
+RangeH.Marks.Clock.Rule.Exposed.step Quot.sound propext
+RangeH.Marks.Clock.Rule.exposedDecreasing Quot.sound propext
+RangeH.Marks.Clock.Rule.Exposed.dead Quot.sound propext
+RangeH.Marks.Clock.Rule.Exposed.returns Quot.sound propext
+RangeH.Marks.Clock.Rule.Exposed.abs Quot.sound propext
+RangeH.Marks.Clock.Rule.Exposed.identity Quot.sound propext
+RangeH.Marks.Clock.Rule.Exposed.openApp
+RangeH.Marks.Clock.Rule.BlockedOfNeutral Quot.sound propext
+RangeH.Marks.Clock.Rule.Exposed.feed Quot.sound propext
+RangeH.Marks.Clock.Rule.exposedAgree Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Rule.exposedInterval Classical.choice Quot.sound propext
+RangeH.Marks.Clock.InstanceOf.original Quot.sound propext
+RangeH.Marks.Clock.InstanceOf.subst Quot.sound propext
+RangeH.Marks.Clock.InstanceOf.live Quot.sound propext
+RangeH.Marks.Clock.Serial.generatedPath Quot.sound propext
+RangeH.Marks.Clock.InstanceOf.exceptional Classical.choice Quot.sound propext
+RangeH.Marks.Clock.generatedDecreasing Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Disagree.exception Classical.choice Quot.sound propext
+RangeH.Marks.Wrap.etaRen Quot.sound propext
+RangeH.Marks.Wrap.etaSub Quot.sound propext
+RangeH.Marks.Wrap.etaApp Quot.sound propext
+RangeH.Marks.Wrap.freshArg Quot.sound propext
+RangeH.Marks.Wrap.etaSol Quot.sound propext
+RangeH.Marks.Wrap.Expansion.rename Quot.sound propext
+RangeH.Marks.Wrap.Expansion.subst Quot.sound propext
+RangeH.Marks.Wrap.Expansion.plug Quot.sound propext
+RangeH.Marks.Wrap.Expansion.live Quot.sound propext
+RangeH.Marks.Wrap.boxed
+RangeH.Marks.Wrap.representing
+RangeH.Marks.Wrap.Rep.expansion
+RangeH.Marks.Wrap.Rep.rename Quot.sound propext
+RangeH.Marks.Wrap.Rep.subst Quot.sound propext
+RangeH.Marks.Wrap.Rep.plug Quot.sound propext
+RangeH.Marks.Wrap.encodeRen Quot.sound propext
+RangeH.Marks.Wrap.shape Quot.sound propext
+RangeH.Marks.Wrap.Rep.dead Quot.sound propext
+RangeH.Marks.Wrap.Rep.reflect Quot.sound propext
+RangeH.Marks.Wrap.shapeIff Quot.sound propext
+RangeH.Marks.Wrap.Boxed.par
+RangeH.Marks.Wrap.Rep.par Quot.sound propext
+RangeH.Marks.Wrap.Rep.red Quot.sound propext
+RangeH.Marks.Wrap.openFn Quot.sound propext
+RangeH.Marks.Wrap.Grow.red Quot.sound propext
+RangeH.Marks.Wrap.Grow.rename Quot.sound propext
+RangeH.Marks.Wrap.Grow.map Quot.sound propext
+RangeH.Marks.Wrap.Trim.rename Quot.sound propext
+RangeH.Marks.Wrap.Trim.map Quot.sound propext
+RangeH.Marks.Wrap.Trim.par Quot.sound propext
+RangeH.Marks.Wrap.Path.red Quot.sound propext
+RangeH.Marks.Wrap.start
+RangeH.Marks.Wrap.Decor.top
+RangeH.Marks.Wrap.Decor.rep
+RangeH.Marks.Wrap.Decor.rename Quot.sound propext
+RangeH.Marks.Wrap.Decor.subst Quot.sound propext
+RangeH.Marks.Wrap.Decor.plug Quot.sound propext
+RangeH.Marks.Wrap.Decor.trim Quot.sound propext
+RangeH.Marks.Wrap.Decor.expose Quot.sound propext
+RangeH.Marks.Wrap.Decor.apply Quot.sound propext
+RangeH.Marks.Wrap.Decor.parallel Quot.sound propext
+RangeH.Marks.Wrap.Decor.simulate Quot.sound propext
+RangeH.Marks.Wrap.simulate Quot.sound propext
+RangeH.Marks.Wrap.equality Classical.choice Quot.sound propext
+RangeH.Marks.Wrap.order Classical.choice Quot.sound propext
+RangeH.Marks.Wrap.etaBdd
+RangeH.Marks.Wrap.encodeBdd
+RangeH.Marks.Wrap.criterion Classical.choice Quot.sound propext
+RangeH.Marks.Wrap.forkCriterion Classical.choice Quot.sound propext
+RangeH.Marks.Wrap.joinCriterion Classical.choice Quot.sound propext
+RangeH.Marks.Wrap.passLam Quot.sound propext
+RangeH.Marks.Wrap.passOther Quot.sound propext
+RangeH.Marks.Wrap.passApply Quot.sound propext
+RangeH.Marks.Wrap.Boxed.pass propext
+RangeH.Marks.Wrap.Rep.pass Quot.sound propext
+RangeH.Marks.Wrap.Rep.passes Quot.sound propext
+RangeH.Marks.Wrap.Rep.sync Quot.sound propext
+RangeH.Marks.Wrap.Trim.pass Quot.sound propext
+RangeH.Marks.Wrap.Trim.sync Quot.sound propext
+RangeH.Marks.Wrap.Grow.within Quot.sound propext
+RangeH.Marks.Wrap.Grow.agree Classical.choice Quot.sound propext
+RangeH.Marks.Wrap.Grow.meet Classical.choice Quot.sound propext
+RangeH.Marks.Wrap.Path.develop Quot.sound propext
+RangeH.Marks.Wrap.nextFork Classical.choice Quot.sound propext
+RangeH.Marks.Wrap.nextJoin Classical.choice Quot.sound propext
+RangeH.Marks.Wrap.invisible Classical.choice Quot.sound propext
+RangeH.Marks.Wrap.unaligned Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Rule.variableFixed
+RangeH.Marks.Wrap.tagInv Quot.sound propext
+RangeH.Marks.Wrap.unbox Quot.sound propext
+RangeH.Marks.Wrap.canonical Quot.sound propext
+RangeH.Marks.Wrap.canonicalBox Quot.sound propext
+RangeH.Marks.Wrap.Boxed.passes propext
+RangeH.Marks.Wrap.stage Quot.sound propext
+RangeH.Marks.Wrap.recover Quot.sound propext
+RangeH.Marks.Wrap.advance Quot.sound propext
+RangeH.Marks.Wrap.synchronize Quot.sound propext
+RangeH.Marks.Wrap.lag Quot.sound propext
+RangeH.Marks.Wrap.Rep.align Quot.sound propext
+RangeH.Marks.Wrap.aligned Quot.sound propext
