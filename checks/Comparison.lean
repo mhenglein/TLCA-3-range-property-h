@@ -12,6 +12,7 @@ import extension.SupportHeight
 import extension.Demand
 import extension.Register
 import extension.TwoProbes
+import extension.OneTurn
 
 open RangeH RangeH.Tm RangeH.Frontier RangeH.Marks
 
@@ -307,6 +308,33 @@ example (n) (hn : 3 ≤ n) : (∀ a b, Below a b → Below b a → H a b) ↔
       Below a b → Below b a → H a b :=
   OneRedex.probeCriterion n hn
 
+section RootEvents
+open RangeH.Marks.Clock
+
+example {n} {x y : L} (h : Link Eq x y)
+    (r : ∃ a b, Flow n x a ∧ Flow n y b ∧ Link (Skew 0) b a) :
+    ∃ j, Shape true (passes j x.raw) (passes j y.raw) :=
+  compatible ⟨h,r⟩
+
+example {x y} (l : Shape false x y) (r : Below y x)
+    (h : ∃ k, ∀ a m v, Inside x a → Sol a → Turns m a v → m ≤ k) :
+    ∃ j, Shape true (passes j x) (passes j y) := boundedTurns l r h
+
+example {x y} (l : Below x y) (r : Below y x) (e : ¬ H x y) :
+    ∃ u v, Red x u ∧ Red y v ∧ Shape false u v ∧ ∀ k : Nat,
+      ∃ a b m t w, Inside u a ∧ Inside v b ∧ Shape false a b ∧ Below b a ∧
+        (¬ H a b) ∧ Sol a ∧ Sol b ∧ k < m ∧ Turns m a t ∧ Turns m b w :=
+  strictWitness l r e
+
+example {a b} (h : Clock.Core 0 a) (p : Below a b) (q : Below b a) : H a b :=
+  h.separates p q
+
+example : ∃ a, Closed a ∧ (∀ b, Below a b → Below b a → H a b) ∧
+    ∀ i u, Red (passes i a) u → 2*i+2 ≤ pendingSize u :=
+  ⟨_,Growing.closed,fun _ => Growing.separates,fun i _ => Growing.permanent i⟩
+
+end RootEvents
+
 #print axioms RangeH.Marks.reflectH
 #print axioms RangeH.Marks.imageH
 #print axioms RangeH.Marks.Family.exact
@@ -568,3 +596,67 @@ example (n) (hn : 3 ≤ n) : (∀ a b, Below a b → Below b a → H a b) ↔
 #print axioms RangeH.Marks.OneRedex.simpleI
 #print axioms RangeH.Marks.OneRedex.simplePrunings
 #print axioms RangeH.Marks.OneRedex.probePrunings
+#print axioms RangeH.Marks.Clock.rawMark
+#print axioms RangeH.Marks.Clock.rawFire
+#print axioms RangeH.Marks.Clock.fillFire
+#print axioms RangeH.Marks.Clock.liftFire
+#print axioms RangeH.Marks.Clock.Safe.subst
+#print axioms RangeH.Marks.Clock.Ready.app
+#print axioms RangeH.Marks.Clock.safeAll
+#print axioms RangeH.Marks.Clock.Pop.unique
+#print axioms RangeH.Marks.Clock.Pop.red
+#print axioms RangeH.Marks.Clock.Pop.bounds
+#print axioms RangeH.Marks.Clock.Pop.path
+#print axioms RangeH.Marks.Clock.P.raw
+#print axioms RangeH.Marks.Clock.P.label
+#print axioms RangeH.Marks.Clock.Flow.raw
+#print axioms RangeH.Marks.Clock.Flow.label
+#print axioms RangeH.Marks.Clock.Pop.keep
+#print axioms RangeH.Marks.Clock.Flow.project
+#print axioms RangeH.Marks.Clock.Spine.noOuter
+#print axioms RangeH.Marks.Clock.Spine.flow
+#print axioms RangeH.Marks.Clock.Flow.spine
+#print axioms RangeH.Marks.Clock.runExists
+#print axioms RangeH.Marks.Clock.stableEq
+#print axioms RangeH.Marks.Clock.skewStable
+#print axioms RangeH.Marks.Clock.Link.raw
+#print axioms RangeH.Marks.Clock.linkMark
+#print axioms RangeH.Marks.Clock.Link.pop
+#print axioms RangeH.Marks.Clock.Link.run
+#print axioms RangeH.Marks.Clock.Link.equalRun
+#print axioms RangeH.Marks.Clock.Flow.plain
+#print axioms RangeH.Marks.Clock.linkPlain
+#print axioms RangeH.Marks.Clock.Run.unique
+#print axioms RangeH.Marks.Clock.Flow.thin
+#print axioms RangeH.Marks.Clock.aligned
+#print axioms RangeH.Marks.Clock.sameBefore
+#print axioms RangeH.Marks.Clock.Prefix.red
+#print axioms RangeH.Marks.Clock.Prefix.path
+#print axioms RangeH.Marks.Clock.Prefix.link
+#print axioms RangeH.Marks.Clock.Flow.cut
+#print axioms RangeH.Marks.Clock.Pop.turn
+#print axioms RangeH.Marks.Clock.Run.turns
+#print axioms RangeH.Marks.Clock.Prefix.inside
+#print axioms RangeH.Marks.Clock.Prefix.undo
+#print axioms RangeH.Marks.Clock.Return.reverse
+#print axioms RangeH.Marks.Clock.Defect.live
+#print axioms RangeH.Marks.Clock.Defect.descend
+#print axioms RangeH.Marks.Clock.compatible
+#print axioms RangeH.Marks.Clock.Defect.long
+#print axioms RangeH.Marks.Clock.plainReturn
+#print axioms RangeH.Marks.Clock.unboundedTurns
+#print axioms RangeH.Marks.Clock.strictTurns
+#print axioms RangeH.Marks.Clock.strictWitness
+#print axioms RangeH.Marks.Clock.boundedTurns
+#print axioms RangeH.Marks.Clock.Core.subst
+#print axioms RangeH.Marks.Clock.Core.red
+#print axioms RangeH.Marks.Clock.Turn.red
+#print axioms RangeH.Marks.Clock.Core.stop
+#print axioms RangeH.Marks.Clock.Core.inside
+#print axioms RangeH.Marks.Clock.Core.one
+#print axioms RangeH.Marks.Clock.Core.separates
+#print axioms RangeH.Marks.Clock.closeOne
+#print axioms RangeH.Marks.Clock.Growing.closed
+#print axioms RangeH.Marks.Clock.Growing.separates
+#print axioms RangeH.Marks.Clock.Growing.develops
+#print axioms RangeH.Marks.Clock.Growing.permanent
