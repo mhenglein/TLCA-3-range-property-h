@@ -15,7 +15,7 @@ import extension.TwoProbes
 import extension.OneTurn
 import extension.RedexLadder
 import extension.Recurring
-import extension.NormalTest
+import extension.Cofinal
 
 open RangeH RangeH.Tm RangeH.Frontier RangeH.Marks
 
@@ -459,6 +459,54 @@ example {x y u v a b} {C : Context}
   exact normalAgreement (p := ⟨C,b,a⟩) d c l p q r e
 
 end OneArm
+
+section Restrictions
+open RangeH.Marks.Clock RangeH.Marks.Clock.Rule
+
+example {x y u v} (g : Rule)
+    (k : ∀ ⦃b d s t⦄, Shape false b d → Shape false s t →
+      Sol (ap (lam b) s) → g.use d t → g.use b s)
+    (w : ∀ ⦃b s⦄, g.use b s → g.depth (inst b s) ≤ max (g.depth b) (g.depth s))
+    (l : Shape false x y) (p : BetaStar x u) (q : BetaStar y v)
+    (r : Shape false v u) (h : g.Path x u ∨ g.Path y v) :
+    (∃ i, Shape true (passes i x) (passes i y)) ∧
+    (∃ j, Shape true (passes j v) (passes j u)) :=
+  Rule.either k w l (red_iff_beta.mpr p) (red_iff_beta.mpr q) r h
+
+example {x y u v ps qs} (l : Shape false x y) (p : Serial x ps u)
+    (q : Serial y qs v) (r : Shape false v u)
+    (h : ¬ ((∃ i, Shape true (passes i x) (passes i y)) ∧
+      (∃ j, Shape true (passes j v) (passes j u)))) :
+    (∃ p ∈ ps, ¬ ∃ c, Frame c 0 p.body ∧ Offers c p.arg) ∧
+    (∃ p ∈ qs, ¬ ∃ c, Frame c 0 p.body ∧ Offers c p.arg) :=
+  Disagree.outside ⟨l,p.red,q.red,r,h⟩ framesDown framesBounded p q
+
+example {a b x y} (p : BetaStar a b) (q : BetaStar a x)
+    (l : Shape false x y) (r : Shape false y b) (h : frames.Path a b ∨ frames.Path a x) :
+    Sync x y ∧ H x y :=
+  framesInterval (red_iff_beta.mpr p) (red_iff_beta.mpr q) l r h
+
+example (a b : Tm) : frames.Dev
+    (ap (lam (Guard.box (ap (v 0) (v 0)) (wk a))) (Copies.program b))
+    (Guard.box (ap (Copies.program b) (Copies.program b)) a) :=
+  Copies.unfoldStep a b
+
+example (C : Context) (a n) {x y}
+    (p : BetaStar (C.atTerm (ap (Copies.program a) (Copies.program a))) x)
+    (l : Shape false x y) (r : Shape false y (C.atTerm (Copies.unrolled a n))) : H x y :=
+  Copies.compare C a n (red_iff_beta.mpr p) l r
+
+example {a b} (l : Below a b) (r : Below b a) (ne : ¬ H a b) :
+    ∃ c, 0 < c ∧ ∀ n w, BetaStar (passes (n+c) a) w →
+      ∀ g : Rule, g.Down → g.Bounded → ∀ z, g.Path (passes n a) z → ¬ Shape false w z := by
+  obtain ⟨c,h,e⟩ := Rule.escape l r ne
+  exact ⟨c,h,fun n w p => e n w (red_iff_beta.mpr p)⟩
+
+example {a b} (h : OneRedex.Normal a)
+    (l : Below (Copies.stream a) b) (r : Below b (Copies.stream a)) : H (Copies.stream a) b :=
+  (Copies.cofinal (normalCofinal frames h)).separate framesDown framesBounded l r
+
+end Restrictions
 
 #print axioms RangeH.Marks.reflectH
 #print axioms RangeH.Marks.imageH
@@ -1081,3 +1129,100 @@ end OneArm
 #print axioms RangeH.Marks.Clock.NormalTest.exact
 #print axioms RangeH.Marks.Clock.normalAgreement
 #print axioms RangeH.Marks.Clock.normalInterval
+#print axioms RangeH.Marks.Clock.Rule.Dev.par
+#print axioms RangeH.Marks.Clock.Rule.Dev.refl
+#print axioms RangeH.Marks.Clock.Rule.Dev.mapRen
+#print axioms RangeH.Marks.Clock.Rule.Dev.shift
+#print axioms RangeH.Marks.Clock.Rule.Dev.mapSub
+#print axioms RangeH.Marks.Clock.Rule.Dev.plug
+#print axioms RangeH.Marks.Clock.Rule.Dev.cross
+#print axioms RangeH.Marks.Clock.Rule.Dev.path
+#print axioms RangeH.Marks.Clock.Rule.Path.red
+#print axioms RangeH.Marks.Clock.Rule.Path.trans
+#print axioms RangeH.Marks.Clock.Rule.Path.strip
+#print axioms RangeH.Marks.Clock.Rule.Path.cross
+#print axioms RangeH.Marks.Clock.Rule.unrestricted
+#print axioms RangeH.Marks.Clock.Rule.Path.across
+#print axioms RangeH.Marks.Clock.Rule.Path.under
+#print axioms RangeH.Marks.Clock.Rule.Path.split
+#print axioms RangeH.Marks.Clock.Rule.Path.app
+#print axioms RangeH.Marks.Clock.Rule.anyDown
+#print axioms RangeH.Marks.Clock.Rule.Dev.copy
+#print axioms RangeH.Marks.Clock.Rule.Path.copy
+#print axioms RangeH.Marks.Clock.Rule.Span.live
+#print axioms RangeH.Marks.Clock.Rule.Fails.live
+#print axioms RangeH.Marks.Clock.Rule.Fails.slide
+#print axioms RangeH.Marks.Clock.Rule.close
+#print axioms RangeH.Marks.Clock.Rule.Path.atLam
+#print axioms RangeH.Marks.Clock.Rule.Path.plug
+#print axioms RangeH.Marks.Clock.Rule.Path.separate
+#print axioms RangeH.Marks.Clock.Rule.Free.step
+#print axioms RangeH.Marks.Clock.Rule.Free.prune
+#print axioms RangeH.Marks.Clock.Rule.depthZero
+#print axioms RangeH.Marks.Clock.Rule.depthApp
+#print axioms RangeH.Marks.Clock.Rule.depthFree
+#print axioms RangeH.Marks.Clock.Rule.depthNeu
+#print axioms RangeH.Marks.Clock.Rule.depthMono
+#print axioms RangeH.Marks.Clock.Rule.Dev.bound
+#print axioms RangeH.Marks.Clock.Rule.Path.bound
+#print axioms RangeH.Marks.Clock.Rule.Path.remaining
+#print axioms RangeH.Marks.Clock.Rule.Span.remaining
+#print axioms RangeH.Marks.Clock.Rule.Path.unpaid
+#print axioms RangeH.Marks.Clock.Rule.solve
+#print axioms RangeH.Marks.Clock.Rule.agree
+#print axioms RangeH.Marks.Clock.Rule.either
+#print axioms RangeH.Marks.Clock.Rule.Free.rename
+#print axioms RangeH.Marks.Clock.Rule.depthRename
+#print axioms RangeH.Marks.Clock.Rule.Idle.prune
+#print axioms RangeH.Marks.Clock.Rule.Idle.rename
+#print axioms RangeH.Marks.Clock.Rule.Idle.wk
+#print axioms RangeH.Marks.Clock.Rule.Idle.unused
+#print axioms RangeH.Marks.Clock.Rule.Idle.upEnv
+#print axioms RangeH.Marks.Clock.Rule.Idle.subst
+#print axioms RangeH.Marks.Clock.Rule.Idle.body
+#print axioms RangeH.Marks.Clock.Rule.Idle.plug
+#print axioms RangeH.Marks.Clock.Rule.Idle.step
+#print axioms RangeH.Marks.Clock.Rule.Idle.change
+#print axioms RangeH.Marks.Clock.Rule.Local.neutral
+#print axioms RangeH.Marks.Clock.Rule.Local.step
+#print axioms RangeH.Marks.Clock.Rule.Local.prune
+#print axioms RangeH.Marks.Clock.Rule.Local.subst
+#print axioms RangeH.Marks.Clock.Rule.Frame.step
+#print axioms RangeH.Marks.Clock.Rule.Frame.prune
+#print axioms RangeH.Marks.Clock.Rule.Frame.subst
+#print axioms RangeH.Marks.Clock.Rule.Frame.outside
+#print axioms RangeH.Marks.Clock.Rule.Offers.step
+#print axioms RangeH.Marks.Clock.Rule.Offers.prune
+#print axioms RangeH.Marks.Clock.Rule.Offers.subst
+#print axioms RangeH.Marks.Clock.Rule.Offers.wk
+#print axioms RangeH.Marks.Clock.Rule.framesDown
+#print axioms RangeH.Marks.Clock.Rule.Offers.again
+#print axioms RangeH.Marks.Clock.Rule.Offers.call
+#print axioms RangeH.Marks.Clock.Rule.Frame.bound
+#print axioms RangeH.Marks.Clock.Rule.framesBounded
+#print axioms RangeH.Marks.Clock.Rule.framesAgree
+#print axioms RangeH.Marks.Clock.Context.dev
+#print axioms RangeH.Marks.Clock.Context.path
+#print axioms RangeH.Marks.Clock.Serial.within
+#print axioms RangeH.Marks.Clock.Disagree.outside
+#print axioms RangeH.Marks.Clock.framesInterval
+#print axioms RangeH.Marks.Clock.Copies.duplicateStep
+#print axioms RangeH.Marks.Clock.Copies.eraseStep
+#print axioms RangeH.Marks.Clock.Copies.feedStep
+#print axioms RangeH.Marks.Clock.Copies.body
+#print axioms RangeH.Marks.Clock.Copies.unfoldStep
+#print axioms RangeH.Marks.Clock.Copies.unfoldNext
+#print axioms RangeH.Marks.Clock.Copies.unfoldMany
+#print axioms RangeH.Marks.Clock.Copies.compare
+#print axioms RangeH.Marks.Clock.Rule.escape
+#print axioms RangeH.Marks.Clock.Rule.Cofinal.separate
+#print axioms RangeH.Marks.Clock.Rule.Cofinal.red
+#print axioms RangeH.Marks.Clock.Rule.cofinalOfPasses
+#print axioms RangeH.Marks.Clock.Rule.normalCofinal
+#print axioms RangeH.Marks.Clock.Rule.Path.abs
+#print axioms RangeH.Marks.Clock.Rule.Path.wk
+#print axioms RangeH.Marks.Clock.Rule.Path.box
+#print axioms RangeH.Marks.Clock.Copies.mapUnrolled
+#print axioms RangeH.Marks.Clock.Copies.develop
+#print axioms RangeH.Marks.Clock.Copies.stage
+#print axioms RangeH.Marks.Clock.Copies.cofinal
