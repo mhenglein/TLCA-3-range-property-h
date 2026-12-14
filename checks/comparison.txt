@@ -383,3 +383,87 @@ RangeH.Marks.Clock.Colour.Ladder.distinct Quot.sound propext
 RangeH.Marks.Clock.Colour.Ladder.forward Classical.choice Quot.sound propext
 RangeH.Marks.Clock.Colour.Ladder.Walk.length Quot.sound propext
 RangeH.Marks.Clock.Colour.Ladder.exactLength Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Turn.unique
+RangeH.Marks.Clock.Turn.label Quot.sound propext
+RangeH.Marks.Clock.Turn.matching Quot.sound propext
+RangeH.Marks.Clock.Turns.red
+RangeH.Marks.Clock.Complete.unique
+RangeH.Marks.Clock.completeExists Quot.sound propext
+RangeH.Marks.Clock.Complete.matching Quot.sound propext
+RangeH.Marks.Clock.Complete.transport Quot.sound propext
+RangeH.Marks.Clock.Complete.project Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Outside.zero Quot.sound propext
+RangeH.Marks.Clock.Outside.weaken Quot.sound propext
+RangeH.Marks.Clock.Outside.wk Quot.sound propext
+RangeH.Marks.Clock.Outside.subst Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Turn.subst Quot.sound propext
+RangeH.Marks.Clock.Turns.subst Quot.sound propext
+RangeH.Marks.Clock.Turn.source
+RangeH.Marks.Clock.Catch.erase
+RangeH.Marks.Clock.Catch.subst Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Layer.beta
+RangeH.Marks.Clock.Layer.root Quot.sound propext
+RangeH.Marks.Clock.Layer.weak Quot.sound propext
+RangeH.Marks.Clock.Layer.refl
+RangeH.Marks.Clock.Layer.red
+RangeH.Marks.Clock.Layer.weaken Quot.sound propext
+RangeH.Marks.Clock.Layer.rename Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Layer.subst Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Layer.plug Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Layer.absInv
+RangeH.Marks.Clock.Layer.appInv
+RangeH.Marks.Clock.Turns.operator
+RangeH.Marks.Clock.Layer.project Classical.choice Quot.sound propext
+RangeH.Marks.Clock.OuterLayer.red
+RangeH.Marks.Clock.OuterLayer.refl
+RangeH.Marks.Clock.OuterLayer.subst Classical.choice Quot.sound propext
+RangeH.Marks.Clock.OuterLayer.absInv Quot.sound propext
+RangeH.Marks.Clock.OuterLayer.project Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Turns.finish
+RangeH.Marks.Clock.Turns.close
+RangeH.Marks.Clock.OuterLayer.complete Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Layers.red
+RangeH.Marks.Clock.Layers.absInv Quot.sound propext
+RangeH.Marks.Clock.Layers.project Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Layers.budget Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Loss.factor Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Budget.trans Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Limited.trans Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Disagree.sol Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Disagree.unbounded Classical.choice Quot.sound propext
+RangeH.Marks.Clock.limitedAgreement Classical.choice Quot.sound propext
+RangeH.Marks.Clock.layerAgreement Classical.choice Quot.sound propext
+RangeH.Marks.Clock.layerInterval Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Layers.trans
+RangeH.Marks.Clock.Turn.layer Quot.sound propext
+RangeH.Marks.Clock.Turns.layers Quot.sound propext
+RangeH.Marks.Clock.turnInterval Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Context.red
+RangeH.Marks.Clock.Contraction.red
+RangeH.Marks.Clock.Context.layer Quot.sound propext
+RangeH.Marks.Clock.Context.outer Quot.sound propext
+RangeH.Marks.Clock.Contraction.budget Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Serial.red
+RangeH.Marks.Clock.Serial.append
+RangeH.Marks.Clock.serialExists
+RangeH.Marks.Clock.Serial.budget Classical.choice Quot.sound propext
+RangeH.Marks.Clock.persistentOfUnlimited Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Serial.persistent Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Disagree.persistent Classical.choice Quot.sound propext
+RangeH.Marks.Clock.intervalPersistent Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Flat.refl Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Flat.beta Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Flat.single Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Flat.red
+RangeH.Marks.Clock.flatAgreement Classical.choice Quot.sound propext
+RangeH.Marks.Clock.flatInterval Classical.choice Quot.sound propext
+RangeH.Marks.Clock.persistentWitness Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Recurring.closed propext
+RangeH.Marks.Clock.Recurring.selected
+RangeH.Marks.Clock.Recurring.runs
+RangeH.Marks.Clock.Recurring.lowerSol Quot.sound propext
+RangeH.Marks.Clock.Recurring.comparison Quot.sound propext
+RangeH.Marks.Clock.Recurring.afterOne propext
+RangeH.Marks.Clock.Recurring.distinct Quot.sound propext
+RangeH.Marks.Clock.Recurring.both Quot.sound propext
+RangeH.Marks.Clock.Recurring.persistent Classical.choice Quot.sound propext

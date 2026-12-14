@@ -138,6 +138,16 @@ An example separates this obstruction from growth of the unfinished part. Let G 
 
 If no path leads from P to Q, mark the names reachable from P, including P itself. The two [rank coordinates](extension/RedexColour.lean) now separate the marked and unmarked contractions, and the [path argument](extension/RedexPath.lean) gives simultaneous agreement at both ends. For [two reductions from the same source](extension/RedexOrigin.lean), every term structurally between the endpoints then equals them in ℋ. A path of [any positive length](extension/RedexLadder.lean) can occur even when one complete pass gives I on both sides. Whether a failure can persist under every paired continuation is open.
 
+### What survives a complete run
+
+[Theorem 6.31](paper/FinitePatterns.pdf#page=29) tests either reduction in the same diagram. Start with a reduction T →* W. If T is solvable, [run both terms](extension/CompleteRuns.lean) through all their root events. Each such move costs the difference in the two lengths, which is nonnegative. When the lengths agree we may instead descend through a common constructor for free. A path stops after finitely many moves. Its total cost is called the loss.
+
+A failed agreement at either end of the diagram forces [unbounded loss](extension/RunLoss.lean) on **both** reductions. When the lengths agree, split both reductions and descend where the failure persists. These descents strictly decrease the size of the source. When the lengths differ, take the complete runs. This preserves the failure and incurs a positive cost on both sides. Loss factors additively through each intermediate reduct along the chosen path. Thus **in every decomposition** of each reduction into ordinary steps, one [fixed step in its context](extension/Captured.lean) must itself admit arbitrarily large finite losses.
+
+For a single step follow the path to the redex. Count only the binders after the first move into an argument. [Theorem 6.32](paper/FinitePatterns.pdf#page=29) bounds the loss by one if the isolated contractum can shed dependence on all those binders after zero or more root events. In particular, this covers [weak reduction](extension/WeakSteps.lean) as defined by Çağman and Hindley. For this sufficient condition only one reduction must pass the test at every step. A different result applies if **both** reductions operate on disjoint subterms with bounded loss after removing the context around each. In particular, two single contractions giving comparable results from a common source always give simultaneous agreement, even when their positions are nested.
+
+The [closed example](extension/Recurring.lean) has two distinct single contractions. In each case the source takes four root events to reach a guarded copy of itself, and the result takes three to reach the corresponding copy. This repeats at every depth, yet one complete development identifies the two results. The next question is whether a genuine difference can persist when **overlapping changes on the same reduction** prevent splitting into such disjoint parts.
+
 ### Certificates and parallel steps
 
 These rules apply under binders. The two inequalities can have different certificates. Confluence joins the two reductions from the middle term. [`sandwich`](extension/Comparison.lean) then copies those extensions to the outer terms. This gives

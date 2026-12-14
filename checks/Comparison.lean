@@ -14,6 +14,7 @@ import extension.Register
 import extension.TwoProbes
 import extension.OneTurn
 import extension.RedexLadder
+import extension.Recurring
 
 open RangeH RangeH.Tm RangeH.Frontier RangeH.Marks
 
@@ -369,6 +370,49 @@ example (n : Nat) :
     ∀ k, Walk n k (n+1) ↔ k = n+1 :=
   ⟨(endpoints n).raw,distinct n,(afterOne n).1,(afterOne n).2,exactLength n⟩
 end
+
+section RunLoss
+open RangeH.Marks.Clock
+
+example {x y u v} (l : Shape false x y) (p : BetaStar x u)
+    (q : BetaStar y v) (r : Shape false v u)
+    (h : (∃ m, ∀ k, Loss x u k → k ≤ m) ∨ (∃ m, ∀ k, Loss y v k → k ≤ m)) :
+    (∃ i, Shape true (passes i x) (passes i y)) ∧
+    (∃ j, Shape true (passes j v) (passes j u)) := by
+  have a := red_iff_beta.mpr p
+  have b := red_iff_beta.mpr q
+  apply limitedAgreement l a b r
+  rcases h with ⟨_,g⟩|⟨_,g⟩
+  · exact .inl ⟨_,a,g⟩
+  exact .inr ⟨_,b,g⟩
+
+example {t u v x ps qs} (l : Serial t ps u) (r : Serial t qs v)
+    (a : Shape false v x) (b : Shape false x u)
+    (h : (∀ p ∈ ps, ∃ k w, Turns k (inst p.body p.arg) w ∧ Outside p.ctx.localDepth w) ∨
+      (∀ q ∈ qs, ∃ k w, Turns k (inst q.body q.arg) w ∧ Outside q.ctx.localDepth w)) :
+    H v x := by
+  have z : Limited t u ∨ Limited t v :=
+    h.imp (fun g => ⟨_,l.budget g⟩) (fun g => ⟨_,r.budget g⟩)
+  exact ((limitedAgreement (.refl _ _) l.red r.red (approxTrans a b) z).2.interval a b).eqH
+
+example {p q : Contraction} {t} (s : p.start = q.start)
+    (l : Shape false q.finish t) (r : Shape false t p.finish) : H q.finish t :=
+  (flatInterval (s ▸ Flat.single p) (Flat.single q) l r).2
+
+example {a b} (l : Below a b) (r : Below b a) (e : ¬ H a b) :
+    ∃ x y, Red a x ∧ Red b y ∧ Shape false x y ∧ Below y x ∧
+      ∀ u v ps qs, Serial x ps u → Serial y qs v → Shape false v u →
+        (∃ p ∈ ps, Persistent p) ∧ (∃ q ∈ qs, Persistent q) :=
+  persistentWitness l r e
+
+open Recurring in
+example :
+    Closed source ∧ Serial source [outer] upper ∧ Serial source [inner] lower ∧
+    outer.ctx ≠ inner.ctx ∧ Shape false lower upper ∧ ¬ Shape true lower upper ∧
+    pass lower = pass upper ∧ ∀ k, Loss source lower k ∧ Loss source upper k :=
+  ⟨closed,selected.1,selected.2.1,selected.2.2,comparison,distinct,afterOne,both⟩
+
+end RunLoss
 
 #print axioms RangeH.Marks.reflectH
 #print axioms RangeH.Marks.imageH
@@ -755,3 +799,87 @@ end
 #print axioms RangeH.Marks.Clock.Colour.Ladder.forward
 #print axioms RangeH.Marks.Clock.Colour.Ladder.Walk.length
 #print axioms RangeH.Marks.Clock.Colour.Ladder.exactLength
+#print axioms RangeH.Marks.Clock.Turn.unique
+#print axioms RangeH.Marks.Clock.Turn.label
+#print axioms RangeH.Marks.Clock.Turn.matching
+#print axioms RangeH.Marks.Clock.Turns.red
+#print axioms RangeH.Marks.Clock.Complete.unique
+#print axioms RangeH.Marks.Clock.completeExists
+#print axioms RangeH.Marks.Clock.Complete.matching
+#print axioms RangeH.Marks.Clock.Complete.transport
+#print axioms RangeH.Marks.Clock.Complete.project
+#print axioms RangeH.Marks.Clock.Outside.zero
+#print axioms RangeH.Marks.Clock.Outside.weaken
+#print axioms RangeH.Marks.Clock.Outside.wk
+#print axioms RangeH.Marks.Clock.Outside.subst
+#print axioms RangeH.Marks.Clock.Turn.subst
+#print axioms RangeH.Marks.Clock.Turns.subst
+#print axioms RangeH.Marks.Clock.Turn.source
+#print axioms RangeH.Marks.Clock.Catch.erase
+#print axioms RangeH.Marks.Clock.Catch.subst
+#print axioms RangeH.Marks.Clock.Layer.beta
+#print axioms RangeH.Marks.Clock.Layer.root
+#print axioms RangeH.Marks.Clock.Layer.weak
+#print axioms RangeH.Marks.Clock.Layer.refl
+#print axioms RangeH.Marks.Clock.Layer.red
+#print axioms RangeH.Marks.Clock.Layer.weaken
+#print axioms RangeH.Marks.Clock.Layer.rename
+#print axioms RangeH.Marks.Clock.Layer.subst
+#print axioms RangeH.Marks.Clock.Layer.plug
+#print axioms RangeH.Marks.Clock.Layer.absInv
+#print axioms RangeH.Marks.Clock.Layer.appInv
+#print axioms RangeH.Marks.Clock.Turns.operator
+#print axioms RangeH.Marks.Clock.Layer.project
+#print axioms RangeH.Marks.Clock.OuterLayer.red
+#print axioms RangeH.Marks.Clock.OuterLayer.refl
+#print axioms RangeH.Marks.Clock.OuterLayer.subst
+#print axioms RangeH.Marks.Clock.OuterLayer.absInv
+#print axioms RangeH.Marks.Clock.OuterLayer.project
+#print axioms RangeH.Marks.Clock.Turns.finish
+#print axioms RangeH.Marks.Clock.Turns.close
+#print axioms RangeH.Marks.Clock.OuterLayer.complete
+#print axioms RangeH.Marks.Clock.Layers.red
+#print axioms RangeH.Marks.Clock.Layers.absInv
+#print axioms RangeH.Marks.Clock.Layers.project
+#print axioms RangeH.Marks.Clock.Layers.budget
+#print axioms RangeH.Marks.Clock.Loss.factor
+#print axioms RangeH.Marks.Clock.Budget.trans
+#print axioms RangeH.Marks.Clock.Limited.trans
+#print axioms RangeH.Marks.Clock.Disagree.sol
+#print axioms RangeH.Marks.Clock.Disagree.unbounded
+#print axioms RangeH.Marks.Clock.limitedAgreement
+#print axioms RangeH.Marks.Clock.layerAgreement
+#print axioms RangeH.Marks.Clock.layerInterval
+#print axioms RangeH.Marks.Clock.Layers.trans
+#print axioms RangeH.Marks.Clock.Turn.layer
+#print axioms RangeH.Marks.Clock.Turns.layers
+#print axioms RangeH.Marks.Clock.turnInterval
+#print axioms RangeH.Marks.Clock.Context.red
+#print axioms RangeH.Marks.Clock.Contraction.red
+#print axioms RangeH.Marks.Clock.Context.layer
+#print axioms RangeH.Marks.Clock.Context.outer
+#print axioms RangeH.Marks.Clock.Contraction.budget
+#print axioms RangeH.Marks.Clock.Serial.red
+#print axioms RangeH.Marks.Clock.Serial.append
+#print axioms RangeH.Marks.Clock.serialExists
+#print axioms RangeH.Marks.Clock.Serial.budget
+#print axioms RangeH.Marks.Clock.persistentOfUnlimited
+#print axioms RangeH.Marks.Clock.Serial.persistent
+#print axioms RangeH.Marks.Clock.Disagree.persistent
+#print axioms RangeH.Marks.Clock.intervalPersistent
+#print axioms RangeH.Marks.Clock.Flat.refl
+#print axioms RangeH.Marks.Clock.Flat.beta
+#print axioms RangeH.Marks.Clock.Flat.single
+#print axioms RangeH.Marks.Clock.Flat.red
+#print axioms RangeH.Marks.Clock.flatAgreement
+#print axioms RangeH.Marks.Clock.flatInterval
+#print axioms RangeH.Marks.Clock.persistentWitness
+#print axioms RangeH.Marks.Clock.Recurring.closed
+#print axioms RangeH.Marks.Clock.Recurring.selected
+#print axioms RangeH.Marks.Clock.Recurring.runs
+#print axioms RangeH.Marks.Clock.Recurring.lowerSol
+#print axioms RangeH.Marks.Clock.Recurring.comparison
+#print axioms RangeH.Marks.Clock.Recurring.afterOne
+#print axioms RangeH.Marks.Clock.Recurring.distinct
+#print axioms RangeH.Marks.Clock.Recurring.both
+#print axioms RangeH.Marks.Clock.Recurring.persistent
