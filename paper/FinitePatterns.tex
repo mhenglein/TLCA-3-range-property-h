@@ -3357,6 +3357,256 @@ after removing its padding, even in the operator of the recursive
 call.
 \end{example}
 
+\subsection{Which calls require their argument?}\label{sec:required}
+
+In \cref{ex:growingcalls} one can replace the argument $I$ by
+$\Omega$ at every displayed call without changing the result.
+We strengthen the test to exclude this explanation, even when
+there is work inside the operator.
+
+\begin{definition}
+A call $F A$ \emph{requires its argument} here if
+\[
+           F\neqh I \qquad\text{and}\qquad F\Omega\not\asymp F A .
+\]
+The second condition says that no common number of complete
+developments makes the two terms match up to two-sided erasure.
+It does not assert $F\Omega\neqh F A$.
+
+At depth zero in a root event take the call itself. At depth
+$j+1$, choose an event in the complete run of its operator and
+take a call at depth $j$ there. Call the resulting application
+a \emph{call at depth $j+1$} in the original event.
+
+For a separate test, choose a proper subterm occurrence having
+no free occurrence of a variable bound on the way to it. Replace
+that subterm by a fresh variable $z$. We say the term \emph{returns
+the hole} if some such replacement gives a term reducing to $z$.
+\end{definition}
+
+For example, put $F=\lambda u.u I$ and $A=\lambda v.v T$, with
+$v$ fresh and $T$ solvable. Then $F A$ requires its argument.
+Indeed $F$ is a normal form distinct from $I$, $F\Omega$ is
+unsolvable and $F A\red T$. Nevertheless $F A$ returns the hole
+at $T$.
+
+\begin{theorem}\label{thm:required}
+The selections in \cref{thm:centre} can be chosen to satisfy
+both of the following additional conditions.
+\begin{enumerate}
+\item For one depth $j\geq0$, every event at $P_k,\ldots,P_{2k}$
+has a call $B_0,\ldots,B_k$, respectively, at depth $j$ requiring
+its argument. We have $B_i\preceq_{\rm c} B_{i+1}$ for $i<k$.
+\item No $W$ with $P_k\sqsubseteq_0 W$ returns the hole.
+\end{enumerate}
+In \eqref{eq:alternate} take calls $E_i$ at the same depth
+in $Q_{k+i}$, also requiring their arguments. We can require
+\[
+ B_i\sqsubseteq_0 E_i,\qquad B_i\preceq_{\rm c} E_i,\qquad
+ E_i\preceq_{\rm c} B_{i+1},
+\]
+with the last comparison for $i<k$. In particular the second
+condition applies to both middle calls. Here $k,\ldots,2k$ is
+the second half in comparison order, including the middle.
+The internal event numbers may vary.
+\end{theorem}
+
+\begin{proof}
+We give the changes to the proof of \cref{thm:centre}. The
+main point is to justify skipping an argument that still occurs
+in the syntax.
+
+\emph{Keeping the surrounding context.}
+For a one-hole context $C$ and $S\sqsubseteq_0 T$, if
+$C[S A]\asymp C[T A]$, we can replace $A$ on both sides by any
+$A'\preceq A$. The same holds when it is the operator that
+changes on both sides. As in \cref{thm:demand}, reductions of
+the common part give paired steps, which preserve and reflect
+agreement. For a pruning $A'\sqsubseteq_0 A$, the intersection
+of $C[S A]$ and $C[T A']$ inside $C[T A]$ is $C[S A']$ up to
+two-sided erasure. Now apply \cref{lem:support}. Likewise,
+$C[\Omega]\asymp C[A]$ implies $C[\Omega]\asymp C[A']$.
+These arguments allow $C$ to bind indices at the hole.
+Consequently requiring the argument passes upwards under
+$\preceq_{\rm c}$ from a solvable call, using also the identity
+test of \cref{thm:nested}.
+
+Keep the original diagram $X\sqsubseteq_0 Y$, $X\red U$,
+$Y\red V$, $V\sqsubseteq_0 U$. Maintain the failure in a
+context $C$, initially the empty context. In the paired case
+this means $C[X]\neqh C[Y]$. For the interval case it means
+$C[V]\neqh C[M]$ for some intermediate $M$. A failure in $C$
+implies the corresponding failure without $C$. The same
+argument works for failure of $\asymp$ at either comparison.
+
+\emph{A second term for termination.}
+Alongside the current lower source $X$ keep an auxiliary term
+$T$ and a common pruning $Z$ with
+\[
+        Z\sqsubseteq_0 X,\qquad Z\sqsubseteq_0 T,\qquad
+        C[Z]\asymp C[X].
+\]
+Start all three at $X$. Require matching labels on the live
+parts of the two prunings. The term $Z$ must be solvable.
+Otherwise $C[\Omega]\asymp C[X]$, hence also
+$C[\Omega]\asymp C[B]$ for each term $B$ in the comparison cycle,
+including $M$ when present. This contradicts the failure.
+The same reasoning gives solvability for a common pruning at
+any later event in the run of $X$, since its source is
+$\beta$-equal to $X$.
+
+Write $X_i$ for the state after $i$ events, allowing the endpoint.
+Take the last $i$ for which there are $Z,T'$ with
+\[
+ Z\sqsubseteq_0 X_i,\qquad Z\sqsubseteq_0 T',\qquad
+ C[Z]\asymp C[X_i],
+\]
+with matching labels as before and $T'$ reachable from $T$ by
+zero or more terminating moves of \cref{thm:centre}. Only the
+auxiliary term is subject to this restriction.
+If a cut is available there, take the corresponding prefixes
+in the diagram. Failure persists by paired reduction in $C$,
+carrying the intermediate term along when needed.
+
+Now descend to a child where failure persists. At an application
+$F A$ with common pruning $G B$, agreement in $C$ gives agreement
+when just $F$ is replaced by $G$ or just $A$ by $B$, by the
+interval property. To compare applications, change one child
+at a time and put the other child in the context. Every choice
+of that sibling needed in the argument is below the original
+sibling, since the reductions split and the children compare
+cyclically. The observation about $C$ above thus preserves the
+required agreement. Under a lambda simply include the binder
+in $C$. In all cases we can descend to the corresponding child
+of the auxiliary term. This strictly decreases it in the
+terminating relation.
+
+\emph{Why the scan stops.}
+Suppose no cut is available. At the last position the common
+pruning $Z$ and the actual call have matching runs and heights.
+A move of height below $L$ can be copied to the auxiliary term.
+An identity call can jump to its argument, raising the root
+label as before. Either would contradict maximality.
+
+Consider a high call $F A$ of $Z$ with $F\neqh I$. If it
+requires its argument we have found the desired call. Otherwise
+$F\Omega\asymp F A$. Descend on the auxiliary side to the
+operator and try to follow the whole run of $F$ to $\lambda x.B$.
+Apply this same argument recursively. A high event requiring
+its argument at any depth gives the desired call. If none
+occurs, the run can be followed to its end. Indeed each advance
+uses a strict descent on the auxiliary side, and the recursion
+on the operator starts with such a descent. In this recursive
+application we start with $F$ itself as the pruning and use
+the empty context.
+
+We now have a common pruning $\lambda x.B'$ of the two exposed
+operators, agreeing with $\lambda x.B$ at a common stage.
+We have
+\[
+  (\lambda x.B')\Omega\asymp(\lambda x.B)\Omega
+      \asymp(\lambda x.B)A.
+\]
+For the second agreement expose $F$ on both sides of
+$F\Omega\asymp F A$ together. Paired contraction now gives
+$B'[\Omega/x]\asymp B[A/x]$. Take the left side as the new pruning. On the auxiliary side just descend under the
+binder, renumber free variables and raise the root label.
+Every position substituted for $x$ in the pruning is unsolvable,
+so the choice of a variable there on the auxiliary side is harmless.
+The remaining labels match by the contraction rule. This gives
+a strict advance. All advances obtained on $Z$ transfer to the
+actual run by copying the prefix and composing agreements in
+$C$. Thus a high call requiring its argument must exist.
+
+\emph{The hole test.}
+If an enlargement of the middle call returns the hole, test that
+occurrence with $z$. Copy the test down to $Z$, retaining any
+earlier erasure of an ancestor. The resulting test is solvable
+since filling it back gives $Z$ up to two-sided erasure.
+In detail, when the hole is reached, remove the intervening
+binders from the indices of its content. Reintroducing them
+recovers all live indices since none of them referred to these
+binders in the enlargement. If an ancestor was erased, keep the
+erasure and take $\Omega$ as the filling.
+
+Copy the reduction to $z$ down to the lower test. Solvability
+forces its result to be $z$ too. As in \cref{thm:nested}, the run
+therefore ends at $z$ and has positive length, since the hole
+was proper. In the refilled test the same prefix reaches the filling
+with a possible root raise. It must be solvable, excluding the
+erased-ancestor case. The corresponding proper descendant on
+the auxiliary side is accessible by descent and renaming.
+Paired prefix transport gives agreement first with the
+corresponding state of $Z$, then in $C$ with the actual state.
+This again contradicts maximality.
+
+\emph{Transport.}
+Use the centred shift as in \cref{thm:centre}. The required call
+found in the pruning passes to the actual call at the same depth.
+Every enclosing event on that route is high, since an event
+bounds the heights spent exposing its operator. A retained
+application splits on both arms. Repeat the projection argument
+on its operator at each depth, projecting a high event forward
+and lifting a retained event back. On each link the height cost
+is at most $2d$ at each depth, independently of the number of
+depths. At the chosen call itself the two children reduce
+separately. Hence the calls compare by $\preceq_{\rm c}$, and
+at the same source position by $\sqsubseteq_0$ as well.
+Demand passes forward for the $k$ links starting at the centre.
+At depth zero the binder must occur, since an unused binder
+permits substitution of $\Omega$. At positive depth apply the
+two-direction argument of \cref{thm:centre} to the first inner
+event on this route. This recovers the previous alternatives
+with the very same selection. Iteration proceeds as before.
+\end{proof}
+
+In \cref{ex:growingcalls} there is at most one eligible position
+in any run from any reachable term, even allowing different depths.
+To see this, augment the unpadded forms listed there by
+$\overline T\,A$ and $W(T)$, closing under the same constructors
+and taking the padded $A_n,S,C_n$. These forms are again closed
+under descent and root events. Neither extra form contains a
+required call in the sense of the definition. Its operator
+reduces to $\overline T$, and the only possible inner event is
+another erasure. The operators $A_n$ still reduce to $I$.
+The remaining possible calls $A_n S S$ and $C_n$ end the run.
+Thus radius one already suffices to exclude a tie.
+
+\begin{example}\label{ex:etarows}
+Even the stronger pattern alone is insufficient. Put
+\begin{align*}
+ V&=\lambda b k.k b, & A_0&=V, & A_{n+1}&=\lambda b.A_n b,\\
+ R&=\lambda r a f.f I\bigl(a((r r)(\lambda b.a b))\bigr),\\
+ U_n&=R R A_n, & T_n&=A_n U_{n+1}.
+\end{align*}
+One event takes $U_n$ to $\lambda f.f I T_n$. The $n+1$ events
+from $T_n$ have calls $A_j U_{n+1}$ for $j=n,\ldots,0$ and
+end at $\lambda k.k U_{n+1}$. We can continue inside this
+endpoint to any later row. The operators all reduce to $V$,
+and applying the output to $I$ recovers the argument. Thus
+every call requires its argument at depth zero, since $U_{n+1}$
+is solvable. Any first $2k+1$ calls with $2k\leq n$ work,
+even for the paired comparisons if we use the same row twice.
+
+No structural enlargement of any displayed call returns the
+hole. Every subterm of $A_j$ is solvable, so the operator must
+stay $A_j$. A replacement in the argument leaves a term
+reducing to an abstraction. In the operator, only an entire
+$A_i$ can be replaced. Every other candidate refers to an
+intervening binder. The result then reduces to the fresh
+variable applied to the argument. Neither result can reduce
+to the bare variable, by confluence.
+
+Still $U_0$ has no tie. Write
+$L(X)=\lambda f.f I(\lambda k.k X)$ for closed $X$.
+Then $D U_0\red L(U_0)$ by unfolding and reducing $A_1$ to $V$.
+Complete development commutes with $L$, so
+$D^n U_0\red L^n(U_0)$. These reducts are cofinal and
+$p(L(X))=p(X)$. Apply \cref{thm:necessary}. In particular
+the identical paired rows realize the comparisons without the
+cross-row inequality in \eqref{eq:alternate}.
+\end{example}
+
 Whether $CI$ can change class in \cref{thm:marker} remains open.
 A failure needs both an unmatched outer stack and a further
 discrepancy inside the operators. Equivalently, can the single
@@ -3462,7 +3712,7 @@ The declarations \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob
 
 \paragraph{Mutual comparison.}
 The remaining proof links refer to files in the local checkout at revision
-\file{58674f06af265c57c21f22b6a8d00034134a443f}.
+\file{2bfbe0c14e9a4a5f0eb29fff6bf49fb2d099b46f}.
 
 In
 \href{../extension/Comparison.lean}{\file{Comparison.lean}},
@@ -3698,6 +3948,29 @@ For \cref{ex:growingcalls} see
 \href{../extension/GrowingSelection.lean}{\file{Iteration.nested}}
 and \href{../extension/GrowingLimit.lean}{\file{Iteration.rowClass}}.
 
+The proof of \cref{thm:required} uses
+\href{../extension/CallDemand.lean}{monotonicity of demand} and
+\href{../extension/Focused.lean}{solvability in context}.
+The \href{../extension/DemandPaths.lean}{auxiliary term} permits
+\href{../extension/DiscardDemand.lean}{advances} and
+\href{../extension/DemandChildren.lean}{descent at a cut}.
+The \href{../extension/ReturnHole.lean}{mask construction} gives
+\href{../extension/BareReturn.lean}{\file{Returns.bypass}}.
+The \href{../extension/NestedDemand.lean}{projection} and
+\href{../extension/LastDemand.lean}{last position} arguments
+give the \href{../extension/DemandRows.lean}{paired rows} and
+\href{../extension/DemandCalls.lean}{selection}. For the conclusions
+see \href{../extension/DemandCriterion.lean}{\file{Tied.demand},
+\file{Pair.demand} and \file{Tied.nestedDemand}}.
+
+For the earlier examples the
+\href{../extension/GrowingDemand.lean}{uniqueness of an eligible position}
+gives the \href{../extension/DemandExamples.lean}{bound at radius one}.
+For \cref{ex:etarows} see the
+\href{../extension/EtaRows.lean}{calls requiring arguments},
+\href{../extension/MaskedRows.lean}{\file{EtaRows.repeated}} and
+\href{../extension/EtaRowsLimit.lean}{the proof that the starting term has no tie}.
+
 The iteration in \cref{ex:binary} and the discussion of Selinger are
 informal. The \href{../checks/Comparison.lean}{expanded statement checks}
 use the original equality and comparison relations.
@@ -3708,7 +3981,7 @@ Use Lean~4.33.1 with no external packages. From the repository root run
 \begin{center}
 \file{python3 scripts/verify\_orders.py}
 \end{center}
-This checks 1266 exact axiom sets and runs ordinary and fresh kernel
+This checks 1370 exact axiom sets and runs ordinary and fresh kernel
 replay on one import-free proof. The main results use
 \file{propext}, \file{Classical.choice} and \file{Quot.sound}.
 The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/output/orders.json}{earlier record}
