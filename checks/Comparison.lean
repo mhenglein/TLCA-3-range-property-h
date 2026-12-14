@@ -20,6 +20,9 @@ import extension.RunExamples
 import extension.WrappedStages
 import extension.OffsetExample
 import extension.GrowingLimit
+import extension.DemandExamples
+import extension.MaskedRows
+import extension.EtaRowsLimit
 
 open RangeH RangeH.Tm RangeH.Frontier RangeH.Marks
 
@@ -733,6 +736,42 @@ example (b : Bool) (g : Nat → Nat) :
           ActiveRun (n + g i + 1) (f (i+1)) p s := by
   obtain ⟨c,a,t⟩ := Iteration.examples b
   exact ⟨_,c,a,t,Iteration.nested b g⟩
+
+-- The depth d is common to all k+1 positions in comparison order.
+-- The centre cannot return a fresh variable at a proper occurrence.
+example {t u v k} (p : Below t u) (q : Below u t) (r : ¬ H t u) (e : H t v) (h : 0 < k) :
+    ∃ w a s, Inside v w ∧ (∃ z, Below w z ∧ Below z w ∧ ¬ H w z) ∧ ActiveRun k w a s ∧
+      (∃ d, ∃ z : Nat → Tm, (∀ i, i ≤ k → During d (s (k+i)) (z i) ∧
+        ∃ f x, z i = ap f x ∧ ¬ H f ident ∧
+          ¬ ∃ n, Twin (passes n (ap f bot)) (passes n (ap f x))) ∧
+        ∀ i, i < k → Parts (z i) (z (i+1))) ∧
+      ∀ b, Approx (s k) b → ¬ ∃ x y, Hole.Mask x 0 b y ∧ y ≠ Tm.v 0 ∧ Red y (Tm.v 0) :=
+  (Tied.congr ⟨u,p,q,r⟩ e).demand h
+
+example {x y k} (l : Approx x y) (r : Below y x) (e : ¬ H x y) (h : 0 < k) :
+    ∃ a b p s t, Inside x a ∧ Inside y b ∧ (Approx a b ∧ Below b a ∧ ¬ H a b) ∧
+      Sequence (k+k) a b p s t ∧ ActiveRun k a p s ∧ ProperRun (k+k) b p t ∧
+      (∃ d z w, DemandRow k d s z ∧ DemandRow k d t w ∧
+        (∀ i, i ≤ k → Approx (z i) (w i) ∧ Parts (z i) (w i)) ∧
+        ∀ i, i < k → Parts (w i) (z (i+1))) ∧ Hole.NoReturn (s k) :=
+  Pair.demand ⟨l,r,e⟩ h
+
+example {x y} (p : Below x y) (q : Below y x)
+    (h : ∃ k, 0 < k ∧ ∀ a, Inside x a → Sol a → ∀ i s, ¬ DemandRun k a i s) :
+    H x y := DemandBound.separate h p q
+
+example (b : Bool) : DemandBound (Iteration.call (some b) 0) ∧
+    ¬ ActiveBound (Iteration.call (some b) 0) := ⟨Iteration.demandBound b,Iteration.noBound b⟩
+
+example (g : Nat → Nat) : ∃ x, Closed x ∧ ¬ Tied x ∧ ¬ DemandBound x ∧
+    ∃ f : Nat → Tm, f 0 = x ∧ (∀ i, Sol (f i)) ∧
+      ∀ i, ∃ n u p s, Complete n (f i) u ∧ Inside u (f (i+1)) ∧
+        DemandSelection (n + g i + 1) (f (i+1)) (f (i+1)) p s s := by
+  obtain ⟨f,e,w,k⟩ := EtaRows.nested g
+  refine ⟨_,EtaRows.callClosed 0,EtaRows.noTie,EtaRows.noBound,f,e,w,?_⟩
+  intro i
+  obtain ⟨_,_,_,h,ins,r,l⟩ := k i
+  exact ⟨_,_,_,_,h,ins,by rw [r]; exact EtaRows.repeated l⟩
 
 end Middle
 
@@ -1871,3 +1910,107 @@ end Middle
 #print axioms RangeH.Marks.Clock.Iteration.iterRed
 #print axioms RangeH.Marks.Clock.Iteration.callRed
 #print axioms RangeH.Marks.Clock.Iteration.rowClass
+#print axioms RangeH.Marks.Clock.pairedSlot
+#print axioms RangeH.Marks.Clock.jointSlot
+#print axioms RangeH.Marks.Clock.demandLeft
+#print axioms RangeH.Marks.Clock.demandRight
+#print axioms RangeH.Marks.Clock.blank
+#print axioms RangeH.Marks.Clock.demandSlot
+#print axioms RangeH.Marks.Clock.Required.mono
+#print axioms RangeH.Marks.Clock.Focus.whole
+#print axioms RangeH.Marks.Clock.Focus.lift
+#print axioms RangeH.Marks.Clock.Focus.live
+#print axioms RangeH.Marks.Clock.Focus.along
+#print axioms RangeH.Marks.Clock.Focus.undo
+#print axioms RangeH.Marks.Clock.Focus.abs
+#print axioms RangeH.Marks.Clock.Focus.app
+#print axioms RangeH.Marks.Clock.Events.Nest.during
+#print axioms RangeH.Marks.Clock.Events.Nest.live
+#print axioms RangeH.Marks.Clock.Events.Nest.across
+#print axioms RangeH.Marks.Clock.Events.Nest.same
+#print axioms RangeH.Marks.Clock.Events.Nest.project
+#print axioms RangeH.Marks.Clock.Events.Nest.pull
+#print axioms RangeH.Marks.Clock.Events.linkTrans
+#print axioms RangeH.Marks.Clock.Events.Shadow.refl
+#print axioms RangeH.Marks.Clock.Events.Shadow.along
+#print axioms RangeH.Marks.Clock.Events.Charge.above
+#print axioms RangeH.Marks.Clock.Events.Descent.extend
+#print axioms RangeH.Marks.Clock.Events.Descent.prepend
+#print axioms RangeH.Marks.Clock.Events.forward
+#print axioms RangeH.Marks.Clock.Events.quietRun
+#print axioms RangeH.Marks.Clock.Events.exposeLambda
+#print axioms RangeH.Marks.Clock.Events.discard
+#print axioms RangeH.Marks.Clock.Events.skipHigh
+#print axioms RangeH.Marks.Clock.Events.advance
+#print axioms RangeH.Marks.Clock.Events.lastAt
+#print axioms RangeH.Marks.Clock.Events.beforeCut
+#print axioms RangeH.Marks.Clock.Events.chooseDemand
+#print axioms RangeH.Marks.Clock.Events.shadowChildren
+#print axioms RangeH.Marks.Clock.Events.Nest.cross
+#print axioms RangeH.Marks.Clock.Events.demandRows
+#print axioms RangeH.Marks.Clock.Events.cannotBypass
+#print axioms RangeH.Marks.Clock.Hole.reverseLift
+#print axioms RangeH.Marks.Clock.Hole.renamePruning
+#print axioms RangeH.Marks.Clock.Hole.EnvAt.under
+#print axioms RangeH.Marks.Clock.Hole.EnvAt.fixed
+#print axioms RangeH.Marks.Clock.Hole.Located.down
+#print axioms RangeH.Marks.Clock.Hole.missing
+#print axioms RangeH.Marks.Clock.Hole.Mask.test
+#print axioms RangeH.Marks.Clock.Hole.Test.jump
+#print axioms RangeH.Marks.Clock.Hole.Returns.bypass
+#print axioms RangeH.Marks.Clock.ignore
+#print axioms RangeH.Marks.Clock.Events.Charge.active
+#print axioms RangeH.Marks.Clock.Events.demandAt
+#print axioms RangeH.Marks.Clock.Events.extractDemand
+#print axioms RangeH.Marks.Clock.DemandWitness.tied
+#print axioms RangeH.Marks.Clock.demandFailure
+#print axioms RangeH.Marks.Clock.DemandBound.agree
+#print axioms RangeH.Marks.Clock.Tied.demand
+#print axioms RangeH.Marks.Clock.DemandBound.separate
+#print axioms RangeH.Marks.Clock.Pair.demand
+#print axioms RangeH.Marks.Clock.Tied.nestedDemand
+#print axioms RangeH.Marks.Clock.Iteration.Padded.rename
+#print axioms RangeH.Marks.Clock.Iteration.Padded.seedTerm
+#print axioms RangeH.Marks.Clock.Iteration.Padded.iterTerm
+#print axioms RangeH.Marks.Clock.Iteration.Padded.sides
+#print axioms RangeH.Marks.Clock.Iteration.Padded.turn
+#print axioms RangeH.Marks.Clock.Iteration.Padded.inside
+#print axioms RangeH.Marks.Clock.Iteration.Padded.last
+#print axioms RangeH.Marks.Clock.Iteration.sparse
+#print axioms RangeH.Marks.Clock.Iteration.demandBound
+#print axioms RangeH.Marks.Clock.Iteration.strictImprovement
+#print axioms RangeH.Marks.Clock.Hole.receive
+#print axioms RangeH.Marks.Clock.Hole.requiredReturn
+#print axioms RangeH.Marks.Clock.EtaRows.iterClosed
+#print axioms RangeH.Marks.Clock.EtaRows.seedClosed
+#print axioms RangeH.Marks.Clock.EtaRows.callClosed
+#print axioms RangeH.Marks.Clock.EtaRows.rowClosed
+#print axioms RangeH.Marks.Clock.EtaRows.iterRed
+#print axioms RangeH.Marks.Clock.EtaRows.increment
+#print axioms RangeH.Marks.Clock.EtaRows.peel
+#print axioms RangeH.Marks.Clock.EtaRows.opens
+#print axioms RangeH.Marks.Clock.EtaRows.finish
+#print axioms RangeH.Marks.Clock.EtaRows.live
+#print axioms RangeH.Marks.Clock.EtaRows.rowLive
+#print axioms RangeH.Marks.Clock.EtaRows.visit
+#print axioms RangeH.Marks.Clock.EtaRows.enters
+#print axioms RangeH.Marks.Clock.EtaRows.notId
+#print axioms RangeH.Marks.Clock.EtaRows.recover
+#print axioms RangeH.Marks.Clock.EtaRows.required
+#print axioms RangeH.Marks.Clock.EtaRows.entries
+#print axioms RangeH.Marks.Clock.EtaRows.used
+#print axioms RangeH.Marks.Clock.EtaRows.rowActive
+#print axioms RangeH.Marks.Clock.EtaRows.rowDemand
+#print axioms RangeH.Marks.Clock.EtaRows.maskOperator
+#print axioms RangeH.Marks.Clock.EtaRows.noReturn
+#print axioms RangeH.Marks.Clock.EtaRows.rowTest
+#print axioms RangeH.Marks.Clock.EtaRows.noBound
+#print axioms RangeH.Marks.Clock.EtaRows.repeated
+#print axioms RangeH.Marks.Clock.EtaRows.layerStep
+#print axioms RangeH.Marks.Clock.EtaRows.layerPasses
+#print axioms RangeH.Marks.Clock.EtaRows.unfoldLayers
+#print axioms RangeH.Marks.Clock.EtaRows.layerSize
+#print axioms RangeH.Marks.Clock.EtaRows.layersSize
+#print axioms RangeH.Marks.Clock.EtaRows.noTie
+#print axioms RangeH.Marks.Clock.EtaRows.nested
+#print axioms RangeH.Marks.Clock.EtaRows.rigidEntry
