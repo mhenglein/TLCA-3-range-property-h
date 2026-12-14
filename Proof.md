@@ -221,6 +221,19 @@ In the [single-term selection](extension/ForwardCriterion.lean), the interval in
 
 This [excludes Example 6.56](extension/EtaForward.lean) at radius one. It includes terms found by descending under binders, where an operator can be an iterated expansion of a free variable. The proof leaves open whether a strict witness can continually change the argument or preserve it while varying the operator interval.
 
+### What if the later argument reduces back to the earlier one?
+
+[Theorem 6.61](paper/FinitePatterns.pdf#page=53) uses a different selection of k+1 calls. Start at the earliest selected call F A. Take h to be the gap to the next one **in time**. If F z reaches R D in exactly h events with z fresh and D →* z, the later argument reduces back to A. This includes I z, I (I z) and arbitrary finite delays of the variable. It does not require that R omit z.
+
+- For a [single term](extension/SentCriterion.lean), the interval in comparison order between the two operators must contain at least two ℋ-classes. If R is ℋ-equal to a term omitting z, [F itself has a tie](extension/SentTransfer.lean).
+- For a [pair](extension/SentEdge.lean), this lower-row test forces the operators at the earliest selected position to be unequal in ℋ. The [direct lambda exclusion](extension/BodyCut.lean) uses a narrower test. If F is syntactically an abstraction, a literal return R z with z absent from R is impossible on the lower row in increasing time or on the upper row in decreasing time. The single-term selection excludes it in both directions.
+
+One projection can [skip an initial sequence](extension/RunWindow.lean). The other still retains every event above the threshold. If the first match lies earlier, [reverse the direction](extension/LaterShift.lean) and follow the matches towards later events. Demand still propagates in comparison order, so in decreasing time the theorem guarantees a required call only at the earliest position.
+
+[Example 6.62](paper/FinitePatterns.pdf#page=55) wraps each input in I before passing it on. The [same closed term](extension/PaddedTest.lean) fails the earlier bound for every radius and satisfies the new bound with just two calls. It reduces to the earlier unpadded seed, where the centred bound holds. These are conditions on representatives.
+
+**Open.** Can an unequal pair survive the [single deletion](extension/OneRedex.lean) and its reverse comparison? The new local obstacle is a return whose argument still contains redexes. In the body proof, replacing the final z by D inserts copies of D throughout the body. The permitted extra root events do not contract all these copies under binders. Can this descent be justified even for D = I z without assuming the operators have normal forms?
+
 ### Following the original redexes
 
 [Theorem 6.28](paper/FinitePatterns.pdf#page=28) gives a test on any particular diagram X ⊑₀ Y, X →* U, Y →* V, V ⊑₀ U. Name the original redexes by their addresses. Keep the name on each surviving copy. Leave newly formed redexes unnamed. Let P and Q collect names used on the way to U and V respectively. At each live position where a named redex in V faces one in U, draw an edge **from the name in V to the name in U**. Liveness requires solvability all the way down to both redexes.

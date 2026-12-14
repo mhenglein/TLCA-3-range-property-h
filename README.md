@@ -34,7 +34,9 @@ Suppose two reductions from one term give structurally comparable results. Both 
 
 There is also a [test on both paths](paper/FinitePatterns.pdf#page=39) that allows arbitrary copying, including repeated self-application. See also the [single deletion](paper/FinitePatterns.pdf#page=24).
 
-**What would a counterexample have to do?** [Theorem 6.55](paper/FinitePatterns.pdf#page=48) forces arbitrarily long ordered selections of calls from inside every representative. At a common depth, replacing an argument by Ω must prevent agreement at every common stage of complete development. [Example 6.56](paper/FinitePatterns.pdf#page=50) meets this condition without a tie. [Theorem 6.58](paper/FinitePatterns.pdf#page=51) excludes that example by testing whether a fresh argument passes unchanged to the next selected call.
+[The one-run criterion](extension/CallIntervals.lean#L64) reduces antisymmetry to a comparison between two applications on a single deterministic run. It allows either time order. In a proper run satisfying the crossing hypotheses, [consecutive selected calls with normal operators](extension/AdjacentNormal.lean#L76) must be at least two events apart. Whether the comparison always forces equality in ℋ remains open.
+
+**What would a counterexample have to do?** [Theorem 6.55](paper/FinitePatterns.pdf#page=48) forces arbitrarily long ordered selections of calls from inside every representative. At a common depth, replacing an argument by Ω must prevent agreement at every common stage of complete development. [Example 6.56](paper/FinitePatterns.pdf#page=50) meets this condition without a tie. [Theorem 6.58](paper/FinitePatterns.pdf#page=51) excludes that example by testing whether a fresh argument passes unchanged to the next selected call. [Theorem 6.61](paper/FinitePatterns.pdf#page=53) also tests an argument that reduces back to the input. It starts at the earliest selected call and [handles inserted identities](extension/PaddedTest.lean).
 
 These results have had internal AI review. Priority is unconfirmed.
 
@@ -65,7 +67,7 @@ python3 scripts/verify_orders.py
 python3 scripts/build_papers.py
 ```
 
-The [proof checker](scripts/verify_orders.py) combines all proofs, checks the expanded [order](checks/Five.lean) and [comparison](checks/Comparison.lean) statements and 1432 exact axiom sets, then runs ordinary and fresh kernel replay. It writes the standalone source to `.work/Orders.lean`. See the [receipt](output/orders.json).
+The [proof checker](scripts/verify_orders.py) combines all proofs, checks the expanded [order](checks/Five.lean) and [comparison](checks/Comparison.lean) statements and 1731 exact axiom sets, then runs ordinary and fresh kernel replay. It writes the standalone source to `.work/Orders.lean`. See the [receipt](output/orders.json).
 
 To build just the papers, run `python3 scripts/build_papers.py` at the root of the checkout or extracted package. The [paper builder](scripts/build_papers.py) uses Tectonic 0.17.0. Add `--only-cached` for a populated offline cache.
 
