@@ -25,7 +25,7 @@
 
 \title{Which finite orders occur as ranges in $\HH$?}
 \author{TLCA 3 verification project}
-\date{13 December 2026}
+\date{14 December 2026}
 
 \begin{document}
 \maketitle
@@ -41,7 +41,10 @@ given to an arbitrary closed input. A surviving mark carries a chosen
 closed term, and the order between outputs recovers the order between
 these terms. The simpler construction that tests fixed rows with Polonsky's
 two-valued classifier gives exactly the nonempty finite lattices.
-The proofs are formalized in Lean~4.
+It remains open here whether mutual comparison implies equality in
+$\HH$. We show that testing all ranges of any one fixed size at least
+three is equivalent to testing all terms. The proofs are formalized
+in Lean~4.
 \end{abstract}
 
 \section{The order of a finite range}\label{sec:intro}
@@ -86,8 +89,9 @@ Joins are defined dually.
 \end{definition}
 
 There is always a least value, represented by $F\Omega$. We count
-classes modulo $\HH$ throughout, even if we do not know whether mutual
-comparison implies equality.
+$\HH$-classes throughout. Write $A\sim B$ when $A\preceq B$ and
+$B\preceq A$. Passing to classes modulo $\sim$ would give a partial
+order by definition and could change the number of values.
 
 \subsection{Main results}\label{sec:five}
 
@@ -159,6 +163,7 @@ for one pair (\cref{sec:fork}). Feeding the input its own results gives
 seven values without a meet (\cref{sec:seven}). Finally,
 \cref{sec:marks} proves \cref{thm:all} by replacing tests with marked
 arguments. The last construction is independent of the two examples.
+\Cref{sec:scope} uses it to ask whether $A\sim B$ implies $A\eqh B$.
 
 \section{Tests on fixed rows}\label{sec:fixed}
 
@@ -303,13 +308,21 @@ closed under the two rules
 \]
 We identify terms up to renaming bound variables. Requiring $V$ also
 to be unsolvable in the erasure rule gives the symmetric structural
-relation of the companion proof \cite{base}.
+relation of the companion proof \cite{base}. We write $\simeq_0$ for
+that relation and reserve the companion's symbol $\sim$ for mutual
+comparison. Its certificate theorem says
+\[
+ A\eqh B\quad\Longleftrightarrow\quad
+ \exists U,V\ (A\red U,\ B\red V,\ U\simeq_0 V).
+\]
+Here each erasure must have an unsolvable term on \emph{both} sides.
+The next lemma uses a one-sided erasure.
 
 \begin{lemma}[Directed certificates]\label{lem:directed}
 $A\preceq B$ if and only if $A\red U$ and $B\red V$ for some $U\sqsubseteq_0 V$.
 \end{lemma}
 \begin{proof}
-Structural comparison preserves head convergence from left to right by the same demand argument as in Lemma~\ref{lem:stable}. It is transitive and respects simultaneous substitution. A parallel $\beta$-step on either side can be copied on the other side up to structural comparison. At an erased source one can keep the opposite side unchanged. If a target contraction occurs at an application whose source function was erased, the entire source application is unsolvable. Otherwise copy the contraction using substitution.
+Structural comparison preserves head convergence from left to right by the same demand argument as in Lemma~\ref{lem:stable}. It is transitive and respects simultaneous substitution. A parallel $\beta$-step on either side can be copied on the other side up to structural comparison. At an erased source one can keep the opposite side unchanged. If the source function was erased, the whole source application is unsolvable. A contraction at either root can then be matched by leaving the other side unchanged. Otherwise copy the contraction using substitution.
 
 Iterate for finite reductions. To compose two certificates, join the two reductions of the middle term by confluence. Copy each extension to the corresponding outer term. The resulting relation is compatible, contains $\HH$ by the two-sided certificate lemma of \cite{base}, and contains $\Omega\preceq T$. Conversely, each structural erasure is allowed since its source equals $\Omega$ in $\HH$. $\beta$-reductions are allowed in both directions.
 \end{proof}
@@ -659,24 +672,44 @@ The second action preserves both the successful mark and the unsolvable class.
 Let the input project the first component and apply it to $I$. The initial payload reduces to $\lambda z.zT_1 I$. There is one old argument and no local binder in $U=u_1 I$. For $n\geq2$, the expression $W_n(zT_1)\,I\,\Omega^{[n]}\,I$ passes $\Omega$ to $y$. Merely finding a tag at the head does not guarantee that the tag survives.
 \end{example}
 
-\subsection{Exhaustion and order reflection}\label{sec:realize}
+\subsection{Exhaustion, equality and comparison}\label{sec:realize}
 
 Build $\Gamma$ with the enumeration, guarded tree and prediction checks of \cref{sec:guard,sec:shift}. Replace both the quoted syntax update and the executed action by two copies of $S_n$. On the left use $n=1$. On the right use $n=k+1$ after the scanner finds a head form of weight $k$. As before, the scanner's original action applied to $I$ forces the search on the right. Its role ends there. The new actions need only preserve marks and $\Omega$.
 
 For each closed $X$, the enumeration eventually reaches the whole term $F_X$. At this index the challenge $\beta$-reduces to the current symbolic payload. If the challenge is unsolvable, that payload already equals $\Omega$ in $\HH$. Otherwise Lemma~\ref{lem:mcapture} applies to the challenge itself by the invariant in Section~\ref{sec:marks}. The next probe gives a mark or $\Omega$. Agreement at a finite stage lifts to agreement at the root, since the other branches erase their input. This proves exhaustion for $G$. We impose no restriction on the range of $\Gamma$ on arbitrary inputs.
 
-\begin{lemma}[Order reflection]\label{lem:reflect}
+\begin{lemma}[Reflection]\label{lem:reflect}
 For closed $U,V$ fixed modulo $\HH$ by all actions on the chosen path,
 \[
-                       \Gamma U\preceq\Gamma V
-                       \quad\Longleftrightarrow\quad U\preceq V .
+ \begin{aligned}
+   \Gamma U\eqh\Gamma V &\quad\Longleftrightarrow\quad U\eqh V,\\
+   \Gamma U\preceq\Gamma V &\quad\Longleftrightarrow\quad U\preceq V.
+ \end{aligned}
 \]
 \end{lemma}
 \begin{proof}
-Compatibility gives the reverse implication. For the forward direction use the directed certificate of Section~\ref{sec:order}. The two reducts either both retain the payload or both expose a pair. In the first case the argument comparison is a certificate for $U\preceq V$. In the second, take the comparison of the two children on the chosen path. Their states agree, their payloads still equal $U,V$ modulo $\HH$, and the first reduct has decreased in size. This finite descent proves the implication.
+Compatibility gives both reverse implications. For the forward
+implications take the corresponding certificate from \cref{sec:order}.
+Use $\simeq_0$ for equality and $\sqsubseteq_0$ for comparison.
+The two solvable roots must match. Either both retain their payloads
+as right arguments, or both expose pairs. In the second case follow
+the children on the chosen path. Their states agree, their payloads
+still equal $U,V$ modulo $\HH$, and the first reduct has decreased in
+size. Thus we reach retained arguments after finitely many steps.
+The remaining certificate on the arguments gives the desired equality
+or comparison. In particular the equality proof uses two-sided
+erasures at every step.
 \end{proof}
 
-Thus $\Gamma\Omega$ lies strictly below each $\Gamma M_T$, since $M_T$ is solvable. Also $M_T\preceq M_{T'}$ exactly when $T\preceq T'$. Apply both to $I$ for one direction and use compatibility for the other.
+Since $M_T$ is solvable, $\Gamma\Omega$ lies strictly below each
+$\Gamma M_T$. Applying $M_T$ to $I$ recovers $T$. Thus for either
+relation $R$ in \cref{lem:reflect},
+\[
+          \Gamma M_T\ R\ \Gamma M_{T'} \quad\Longleftrightarrow\quad
+          T\ R\ T'.
+\]
+Consequently $m$ pairwise $\HH$-distinct tags give exactly $m+1$
+values, even if some tags compare both ways.
 
 \begin{proof}[Proof of \cref{thm:all}]
 For every closed $F$ and every closed $X$, compatibility applied to
@@ -701,8 +734,10 @@ hence to $a\leq c$. Use all these tags in $G$. The least point is
 represented by $\Gamma\Omega$. Every other point $a$ is represented
 by $\Gamma M_{T_a}$, and the exhaustion argument excludes every other
 class. By \cref{lem:reflect} the comparisons are exactly the prescribed
-ones. If two representatives were equal in $\HH$, both comparisons
-would hold, so antisymmetry of $L$ would force equality of the points.
+ones. Distinct nonleast points have different down-sets, so some
+projection gives $I$ for one tag and $\Omega$ for the other. Equality
+reflection separates the corresponding outputs in $\HH$. The least
+output is strictly below each of them.
 \end{proof}
 
 \begin{remark}
@@ -712,24 +747,240 @@ in the figure. The label $0000$ names the separate least output.
 No tag is needed for that point.
 \end{remark}
 
-\section{Scope and further questions}\label{sec:scope}
+\section{Does mutual comparison imply equality?}\label{sec:scope}
 
-Polonsky settled the original question about sizes \cite{thesis,jsl}. The same size can support different orders. The threshold example in \cite{base} gives a three-element chain, while Section~\ref{sec:fork} gives two incomparable points above a least point. \Cref{thm:all,thm:min} identify all finite partial orders that can occur and the exact sizes for failure of meets.
+Polonsky settled the question about sizes \cite{thesis,jsl}. The same
+size can support different orders. For instance, the threshold example
+in \cite{base} gives a three-element chain, while \cref{sec:fork} gives
+two incomparable points above a least point. \Cref{thm:all} treats
+partial orders prescribed in advance. For arbitrary terms the assertion
+\begin{equation}\label{eq:A}
+  \mathcal A:\qquad A\sim B \ \Longrightarrow\ A\eqh B
+\end{equation}
+remains open here. Even restricting the question to ranges of exactly
+three values keeps its full strength.
 
-The characterization concerns partial orders prescribed in advance.
-We have not proved that every finite range is antisymmetric under
-$\preceq$. In particular, can two distinct output classes in one
-finite range lie below one another in both directions? The counting
-argument for the minimum does not depend on an answer to this question.
-The order results extend the verification of Polonsky's size theorem.
-We make no claim of priority for these results or their formalization.
+\subsection{Testing a fixed size}\label{sec:fixedsize}
+
+We can first restrict \eqref{eq:A} to closed terms. Close a pair by
+abstracting over the same list of all its free variables. Both
+comparisons survive. Equality reflects back through each abstraction.
+Indeed, reducts of an abstraction retain the binder. In a two-sided
+certificate the bodies therefore match, or both abstractions are
+unsolvable, in which case so are both bodies.
+
+Suppose now that $U,V$ are closed, $U\sim V$ and $U\neqh V$. Use
+precisely these two tags in \cref{sec:marks}. By \cref{lem:reflect}
+the three outputs are distinct in $\HH$, with
+\[
+ \Gamma\Omega \ \prec\ \Gamma M_U\ \sim\ \Gamma M_V ,
+\]
+where $X\prec Y$ means $X\preceq Y$ and $Y\npreceq X$. Quotienting by
+$\sim$ would leave only two points. The following result generalizes
+the example.
+
+\begin{theorem}\label{thm:preorders}
+Let $(L,\leq)$ be a finite preorder with a least point $0$ such that
+$a\leq 0$ implies $a=0$. It occurs on the actual $\HH$-classes of an
+entire range if and only if it is antisymmetric or $\mathcal A$ fails.
+\end{theorem}
+\begin{proof}
+If $\mathcal A$ holds, every realized relation is antisymmetric. Every
+partial order as in the statement occurs by \cref{thm:all}.
+
+Suppose $\mathcal A$ fails, and take $U,V$ as above. We can assume
+there is a nonleast point. For each $a\ne0$ take a tuple indexed by
+$b\in L$ with entries
+\[
+  \pr{t_{b,a}}{s_{b,a}},\qquad
+  t_{b,a}=\begin{cases}I& b\leq a,\\ \Omega&\text{otherwise},\end{cases}
+  \qquad
+  s_{b,a}=\begin{cases}U& b=a,\\ V&\text{otherwise}.\end{cases}
+\]
+The first coordinates compare exactly by inclusion of down-sets,
+equivalent to $a\leq c$ for the two tuples at $a,c$. The second
+coordinates permit every comparison. Yet if $a\ne c$, projecting
+the second coordinate at $b=a$ separates the tuples in $\HH$.
+Use the tuples as tags. Reflection preserves both conclusions, and
+$\Gamma\Omega$ supplies the unique least point.
+\end{proof}
+
+\begin{theorem}\label{thm:sizeTest}
+For each fixed $n\geq3$, $\mathcal A$ holds if and only if mutual
+comparison implies $\HH$-equality on every range of exactly $n$ values.
+Equivalently, it suffices to test all finite ranges.
+\end{theorem}
+\begin{proof}
+One direction is restriction. If $\mathcal A$ fails, apply
+\cref{thm:preorders} to a strict least point with $n-1$ points above
+it, each comparable to every other in both directions.
+\end{proof}
+
+This includes $n=5$ and $n=6$. The meet bound in \cref{thm:min} is
+unconditional. The construction gives no answer for two values or
+for preorders with several distinct least points.
+
+\subsection{Two tests on terms}\label{sec:tests}
+
+\begin{theorem}\label{thm:interval}
+Each of the following statements is equivalent to $\mathcal A$.
+\begin{enumerate}
+\item For every closed $F$, $F I\preceq F\Omega$ implies
+      $F I\eqh F\Omega$. There is no finiteness hypothesis on $F$.
+\item Whenever $X\sqsubseteq_0 Y\sqsubseteq_0 Z$ and $X\eqh Z$,
+      we have $X\eqh Y$. It suffices to test closed terms in the diagram
+      \[
+        A\red X\red W,\qquad A\red Z\red W,\qquad
+        X\sqsubseteq_0 Y\sqsubseteq_0 Z .
+      \]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Both statements follow from $\mathcal A$, since $F\Omega\preceq FI$
+and structural comparisons imply comparisons.
+
+Conversely take closed $A\sim B$. For the first test use a certificate
+$A\red X$, $B\red Y$, $X\sqsubseteq_0 Y$. In the syntax of $Y$,
+replace the target $T$ at every erasure in this derivation by $sT$,
+for one fresh variable $s$. Bind $s$ around the result to form $F$.
+At $I$ every replacement reduces to $T$. At $\Omega$ each is
+unsolvable and so equals the corresponding source in $\HH$, even
+under binders. Thus $F\Omega\eqh A$ and $FI\eqh B$. The reverse
+comparison gives the premise of the first test.
+
+For the second test take certificates for both directions. Join the
+two reducts of $B$ to a common $Y$ and copy the extensions to the
+respective reducts of $A$ as in \cref{lem:directed}. This gives
+$A\red X$, $A\red Z$ and $X\sqsubseteq_0 Y\sqsubseteq_0 Z$.
+Confluence gives $W$. The restricted test now gives $A\eqh B$.
+\end{proof}
+
+Replacing $I$ in the first test by a fresh variable $s$ changes the
+problem. If $Fs\preceq F\Omega$, the same construction gives a closed
+representative of $Fs$ in $\HH$. Only the upper term had to be
+closed. Substitution for $s$ then makes $F$ constant.
+
+\subsection{What a counterexample would require}\label{sec:necessary}
+
+\begin{lemma}\label{lem:clocks}
+If $X\sqsubseteq_0 Z$ and either $X\red Z$ or $Z\red X$, then
+$X\simeq_0 Z$. In particular every $Y$ between them in
+$\sqsubseteq_0$ satisfies $X\eqh Y$.
+\end{lemma}
+\begin{proof}
+Count the transitions of the head evaluator with an argument stack
+\cite{base}. An application pushes its argument, a lambda with a
+nonempty stack substitutes the top argument, and a lambda with an
+empty stack opens its binder. A variable stops the evaluation.
+On a solvable source, structural comparison copies the successful
+run step for step, since it never demands an erased subterm.
+
+Finite $\beta$-reduction cannot increase the cost of a successful run
+\cite{base}. Contracting the root of an application saves at least
+the push and substitution. Thus if the two terms are solvable
+applications of equal cost, a reduction between them must act
+separately on their two children. Induct on the structural comparison.
+At an unsolvable root both sides are unsolvable by reduction invariance.
+At a solvable application use the preceding split and the induction
+hypotheses. Abstractions retain their binders, and variables match.
+This proves $X\simeq_0 Z$. Between matching constructors descend to
+their children. Between two unsolvables the middle must be unsolvable
+by preservation of solvability from left to right.
+\end{proof}
+
+For a term $T$ let $s(T)$ count its syntax nodes after discarding
+every unsolvable subtree entirely. To ignore the head structure
+already exposed, define
+\[
+ \begin{aligned}
+ p(x)&=0, & p(\lambda x.U)&=p(U),\\
+ p(UV)&=\begin{cases}
+ \max\{p(U),p(V)\}&\text{if $U$ is variable-headed},\\
+ s(UV)&\text{otherwise}.
+ \end{cases}
+ \end{aligned}
+\]
+Here variable-headed means syntactically $x\,U_1\cdots U_k$,
+including $k=0$. These sizes are mathematical measures. Their use
+does not require deciding solvability.
+
+\begin{theorem}\label{thm:necessary}
+Suppose $A\sim B$ and $A\neqh B$. For every $A\red U$ and every
+natural number $n$ the following hold.
+\begin{enumerate}
+\item Among the reducts of $U$ there are $n$ terms forming a chain
+      for $\sqsubseteq_0$ and an antichain for $\beta$-reduction.
+\item There exists $U\red V$ such that $p(W)>n$ for every $V\red W$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Build a structural chain alternating between reducts of $U$ and of
+$B$. Start with $U$. To add a term above the last one, use a directed
+certificate from that last term to the opposite representative.
+This may reduce the last term. Copy the reduction down the existing
+chain by \cref{lem:directed}, retaining the alternating classes.
+We may likewise reduce the final top arbitrarily.
+
+Take $n$ entries from the $U$ side. Between any two is a reduct of
+$B$, so \cref{lem:clocks} precludes a reduction in either direction.
+For the second conclusion take a chain with at least $n+1$ steps
+ending on the $U$ side. We show that its length in steps bounds
+$p$ of its top from below, even after reducing the top and copying
+back down.
+
+First, $s$ strictly increases at every step. Indeed, under structural
+comparison, either $s$ increases or the terms agree up to two-sided
+erasure, by induction on the comparison. Thus the claim follows at
+once if the top is an application with a function that is not
+variable-headed.
+
+Otherwise peel off common outer structure. All entries are solvable,
+since they compare both ways and their two classes differ. A lambda
+at the top must be present throughout the chain. Likewise a
+variable-headed application forces the same spine throughout.
+These constructors persist under reduction. The certificates of
+\cref{sec:order} therefore project both equality and comparison to
+the bodies or corresponding children. At least one child still has
+two distinct alternating classes, since equality is a congruence.
+Continue with that child, preserving the length. A variable cannot
+end a nontrivial chain. Induction on the syntax of the top proves
+the claim, since $p$ takes the maximum over the children.
+\end{proof}
+
+A finite normal form with unsolvable holes has bounded $s$ on its
+reducts. Hence even a term equal in $\HH$ to such a form admits no
+distinct mutually comparable partner. The maximum in $p$ also deals
+with some infinite trees.
+
+\begin{example}\label{ex:binary}
+Consider the closed term
+\[
+       T=\lambda h.D_h D_h,\qquad D_h=\lambda x.h\,(xx)\,(xx).
+\]
+Each $D_h D_h$ unfolds to $h\,(D_h D_h)\,(D_h D_h)$. The term
+$D_h$ is normal. Thus every reduct under the binder is a finite
+binary tree with a copy of $D_h D_h$ at each leaf. Unfolding one
+branch forces $s$ arbitrarily high in all later reducts. Yet $p$
+is bounded by $p(D_h D_h)$
+throughout. By \cref{thm:necessary}, $T\sim B$ implies $T\eqh B$.
+\end{example}
+
+In the open case of \cref{thm:interval}, neither $X$ nor $Z$
+$\beta$-reduces to the other. Must the two paths from $A$ to $W$
+and the intervening structural comparisons give a two-sided
+certificate for $X\eqh Y$? An apparent precedent is Selinger's
+construction for $\beta$ and $\beta\eta$ \cite[Proposition~2.1 and
+\S4.4.2]{selinger}. There the recursive head call repeats without
+reaching a head variable. The terms it separates are unsolvable and
+therefore equal in $\HH$. We make no claim of priority for the order
+results or their formalization.
 
 \appendix
 \section{Formal verification}\label{sec:formal}
 
 \subsection{Statements and assumptions}
 The \href{https://github.com/mhenglein/TLCA-3-range-property-h/tree/76bd3fae4a2101475d105cc3d51a771e5b871ecb/extension}{pinned Lean sources}
-refer to the proof revision for the order results. The companion
+refer to the proof revision for the original order results. The companion
 paper \cite{base} is cited in its archived form and links the earlier
 revision verifying the cardinalities. Both use the same closed-input
 convention. The declaration
@@ -815,17 +1066,51 @@ invariant. The proof of \href{https://github.com/mhenglein/TLCA-3-range-property
 The declarations \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/extension/MarkFamily.lean\#L89}{\file{family}} and
 \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/extension/MarkOrder.lean\#L43}{\file{reflect}} give exact coverage and recovery of the order.
 
+\paragraph{Mutual comparison.}
+The additional sources are pinned at local proof revision
+\file{c6f10aa577ad8faf56f08b3c667cd113db86b7b4}. The following
+links are relative to a checkout of that revision. In
+\href{../extension/Comparison.lean}{\file{Comparison.lean}},
+\file{reflectH} and \file{imageH} give the equality part of
+\cref{lem:reflect}. We use it to separate outputs in
+\cref{thm:all}. The original \file{orderSpectrum} instead uses
+antisymmetry of the prescribed order for that step.
+See \file{threeCriterion} for size three and
+\href{../extension/Preorders.lean}{\file{Preorders.lean}} for
+\file{uniqueLeastSpectrum} and \file{sizeCriterion}
+(\cref{thm:preorders,thm:sizeTest}).
+The two reductions in \cref{thm:interval} are
+\href{../extension/FixedInputs.lean}{\file{reverseCriterion}} and
+\href{../extension/Comparison.lean}{\file{betaCriterion}}.
+The fresh-variable variant is \file{openTest}.
+\Cref{lem:clocks} uses
+\href{../extension/HeadClocks.lean}{\file{comparableTwin}}.
+For \cref{thm:necessary} see
+\href{../extension/Antichain.lean}{\file{betaAntichains}},
+\href{../extension/Obstruction.lean}{\file{liveCompare}} and
+\href{../extension/FrontierSize.lean}{\file{pendingUnbounded}}.
+See \file{partialNormalCriterion} for normal forms with holes.
+In \href{../extension/BinaryTree.lean}{\file{BinaryTree.lean}},
+\file{treeUnfold}, \file{treeGrowth} and \file{treeCriterion} check
+one unfolding, unbounded live size and the equality conclusion of
+\cref{ex:binary}. The description of the infinite tree by iteration
+and the discussion of Selinger are informal. The expanded statements
+in \href{../checks/Comparison.lean}{\file{checks/Comparison.lean}}
+use the original $\HH$ and $\preceq$.
+
 \subsection{Reproduction}
 
 Use Lean~4.33.1 with no external packages. From the repository root run
 \begin{center}
 \file{python3 scripts/verify\_orders.py}
 \end{center}
-The script builds one import-free proof, checks 131 exact axiom sets,
+The script builds one import-free proof, checks 166 exact axiom sets,
 and runs ordinary and fresh kernel replay. The main results use
 \file{propext}, \file{Classical.choice} and \file{Quot.sound}.
-The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/output/orders.json}{verification record}
-gives the source hashes and axiom sets.
+The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/output/orders.json}{earlier record}
+covers the first 131 checks. The
+\href{../output/orders.json}{\file{output/orders.json}} at the
+local proof revision gives all source hashes and axiom sets.
 
 Codex developed the proofs and checks. Separate AI reviewers examined
 the mathematics and the Lean argument. There has been no external peer

@@ -14,7 +14,9 @@ The common lower bounds of `1110` and `1101` are `0000`, `1000` and `0100`. The 
 
 **Which finite partial orders occur?** [Exactly those with a least element](extension/FiniteOrders.lean). The construction gives the input a tuple of marked arguments. It can select a supplied mark or lose all marks. By choosing what the marks contain, we control their order.
 
-Whether mutual comparison always implies ℋ-equality on finite images remains unsettled here. These extensions have had internal AI review. We make no priority claim.
+**Does mutual comparison imply ℋ-equality? Open.** We count the original ℋ-classes. By [Theorem 6.2](paper/FinitePatterns.pdf#page=14), checking **all ranges of exactly three values** is equivalent to checking all terms, including open terms. The same holds at any one fixed size from three up. If a counterexample exists, [every finite preorder with a unique least point](extension/Preorders.lean) occurs. The construction leaves size two and ties at the least point open.
+
+An equivalent [test](extension/FixedInputs.lean) asks whether `F I ≼ F Ω` implies `F I =ℋ F Ω` for every closed `F`, with no restriction on its range. [Proof notes](Proof.md#mutual-comparison) describe what a counterexample would require. These results have had internal AI review. Priority is unconfirmed.
 
 ## How the examples fit together
 
@@ -32,7 +34,7 @@ Whether mutual comparison always implies ℋ-equality on finite images remains u
 | [Verifying Polonsky’s counterexample (PDF)](paper/TLCA3.pdf) | [LaTeX](paper/TLCA3.tex) | [Standalone verification](output/TLCA3.lean) |
 | [Which finite orders occur as ranges in ℋ? (PDF)](paper/FinitePatterns.pdf) | [LaTeX](paper/FinitePatterns.tex) | [Finite orders](extension/FiniteOrders.lean), [minimum and spectrum](extension/Five.lean) |
 
-[Download both papers as a standalone LaTeX package](https://raw.githubusercontent.com/mhenglein/TLCA-3-range-property-h/refs/heads/main/paper/LaTeX.zip). It includes the editable sources, all diagrams, [shared bibliography](paper/references.bib), build instructions and script.
+[Download both papers as a standalone LaTeX package](paper/LaTeX.zip). It includes the editable sources, all diagrams, [shared bibliography](paper/references.bib), build instructions and script.
 
 ## Reproduce
 
@@ -43,7 +45,7 @@ python3 scripts/verify_orders.py
 python3 scripts/build_papers.py
 ```
 
-The [proof checker](scripts/verify_orders.py) combines all proofs, checks the [expanded statements](checks/Five.lean) and 131 exact axiom sets, then runs ordinary and fresh kernel replay. It writes the standalone source to `.work/Orders.lean`. See the [receipt](output/orders.json).
+The [proof checker](scripts/verify_orders.py) combines all proofs, checks the expanded [order](checks/Five.lean) and [comparison](checks/Comparison.lean) statements and 166 exact axiom sets, then runs ordinary and fresh kernel replay. It writes the standalone source to `.work/Orders.lean`. See the [receipt](output/orders.json).
 
 To build just the papers, run `python3 scripts/build_papers.py` at the root of the checkout or extracted package. The [paper builder](scripts/build_papers.py) uses Tectonic 0.17.0. Add `--only-cached` for a populated offline cache.
 

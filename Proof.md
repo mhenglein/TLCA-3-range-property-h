@@ -62,6 +62,34 @@ There are `n` copies of Ω in `Sₙ`. The left branch uses `probe 0`. The right 
 
 For the five points, a tag records the points below its index as a tuple of `I` and Ω. The [order proof](extension/MarkOrder.lean) shows that the programs preserve and reflect comparison. See the [diagram and proof of the minimum](paper/FinitePatterns.pdf#page=2).
 
+## Mutual comparison
+
+**Open.** Suppose `A ≼ B` and `B ≼ A`. Do we have `A =ℋ B`? Using mutual comparison as equality would change the problem. The [formal statements](checks/Comparison.lean) retain all closed inputs and count distinct ℋ-classes. In [the paper](paper/FinitePatterns.pdf#page=13), the symbol ∼ denotes mutual comparison. In the [companion](paper/TLCA3.pdf#page=5), it denotes the two-sided structural relation.
+
+| Relation | Certificate after reducing each side by ordinary β |
+| --- | --- |
+| [`H`](RangeH/Theory.lean) | [`Twin`](RangeH/Generic.lean) matches constructors and permits erasing a pair of unsolvable subterms. |
+| [`Below`](extension/OrderedRanges.lean) | `Approx` matches constructors and permits any term opposite an unsolvable on the left. |
+
+These rules apply under binders. The two inequalities can have different certificates. Confluence joins the two reductions from the middle term. [`sandwich`](extension/Comparison.lean) then copies those extensions to the outer terms. This gives
+
+```text
+A →* X →* W      A →* Z →* W      B →* Y
+X ⊑₀ Y ⊑₀ Z
+```
+
+Here ⊑₀ is `Approx` and the arrows are finite β-reduction. The common reduct W relates X to Z. To finish we need a two-sided certificate relating X to Y.
+
+**Next decisive question.** In that diagram, must X and Y be equal in ℋ when neither X nor Z β-reduces to the other? One can restrict to closed terms by abstracting all free variables and reflecting ℋ-equality through the binders. Conversely, any such diagram with `X ≠ℋ Y` yields a strict witness. [`intervalOfRed`](extension/HeadClocks.lean) settles the case of a β-reduction between the endpoints. On a solvable application the head cost is identical along structural comparison. A root contraction would strictly decrease that cost.
+
+Three other consequences help locate the problem.
+
+- [`fixedInputs`](extension/FixedInputs.lean) realizes a comparison with a closed upper term at Ω and I. At every erasure replace the upper subterm T by `s T` for a single fresh variable s and abstract it. Testing the reverse comparison at I suffices for the whole question. The resulting program need not have finite range.
+- [`imageH`](extension/Comparison.lean) recovers equality on tags by following a **two-sided** certificate along the live path. [`imageOrder`](extension/MarkOrder.lean) uses a directed certificate. Thus two ℋ-distinct mutually comparable tags would remain distinct and mutually comparable in a three-element range, strictly above the output at Ω. [`uniqueLeastSpectrum` and `sizeCriterion`](extension/Preorders.lean) extend this conditional construction by separating down-set membership and the identity of a point. They leave ties at the least point open.
+- In a strict witness, each cone of reducts of either term would contain [arbitrarily large finite β-antichains](extension/Antichain.lean). In each cone one could also force the [largest unfinished component](extension/FrontierSize.lean) above any prescribed size for all later reducts. Strip binders and variable-headed spines and count [live nodes](extension/Obstruction.lean) in each remaining component. The position may vary. The [binary tree example](extension/BinaryTree.lean) has unbounded total live size but bounded component size, so it has no distinct mutually comparable partner.
+
+See [§6 of the order paper](paper/FinitePatterns.pdf#page=13) and [issue 1](https://github.com/mhenglein/TLCA-3-range-property-h/issues/1).
+
 ## Reading the original modules
 
 - [Syntax and substitution](RangeH/Syntax.lean), [head evaluation](RangeH/Head.lean) and [applicative solvability](RangeH/Solvability.lean) connect the de Bruijn representation to the usual closed-input question. In the reverse direction of head convergence, the evaluation budget charges each contracted redex and counts each use of its argument. This accounts for duplication.

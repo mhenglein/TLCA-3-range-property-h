@@ -40,7 +40,7 @@ The [working paper](paper/FinitePatterns.pdf) asks which joint outcomes occur fo
 
 ## Does the lattice restriction extend to all finite ranges?
 
-The [working paper, §3](paper/FinitePatterns.pdf#page=6) and [Lean proof](extension/NoLattice.lean) answer **no** for the least compatible preorder containing ℋ and Ω below every term. This question concerns the order on output classes, beyond the size question in TLCA 3. The counterexample uses a variation of Polonsky’s classifier. We use the thesis for the original construction, including the method of monitoring wrong predictions. The separation argument uses the finite certificates from the project’s independent reconstruction.
+The [working paper, §3](paper/FinitePatterns.pdf#page=7) and [Lean proof](extension/NoLattice.lean) answer **no** for the least compatible preorder containing ℋ and Ω below every term. This question concerns the order on output classes, beyond the size question in TLCA 3. The counterexample uses a variation of Polonsky’s classifier. We use the thesis for the original construction, including the method of monitoring wrong predictions. The separation argument uses the finite certificates from the project’s independent reconstruction.
 
 Before formalizing this extension we checked the original statement, Polonsky’s construction and remarks on larger ranges, and the sources above. We also checked the following related work.
 
@@ -70,3 +70,11 @@ We checked the original statement, the publisher’s record, [Polonsky’s Remar
 The literature search covered five- and six-element images, ordered term models, finite partial orders with a least element, binary meets and lower bounds. It included recent-result searches from 2023 onward and a further search for the one-tunnel construction. GitHub code searches in Lean, with up to eight matches per query, returned no results for `Polonsky finiteRange`, `meetSizeBound`, `HasMeets ExactRange`, `unsolvable leastOutput` and `Polonsky five`. Even a known identifier from this project was absent. This limits what can be inferred from search indexing.
 
 We did not find the order characterization or the sharp meet bound in the material inspected. The full journal article and the book chapter remain unchecked. We make no claim of priority for the mathematics or formalization.
+
+## Does mutual comparison imply equality in ℋ?
+
+The [open question and reductions](paper/FinitePatterns.pdf#page=13) concern the least compatible preorder containing ℋ and every `Ω ≼ T`. We found no answer in the material checked on 14 December 2026. In particular, the size construction in [Polonsky’s thesis, Remark 63 and §6.6](https://www.skolemmachines.org/related/a.pdf#page=115) and the conditions for an infinite image in [David and Nour, §5](https://lmcs.episciences.org/849/pdf#page=17) do not supply an antisymmetry proof here.
+
+[Peter Selinger, *Order-incompleteness and finite lambda reduction models*](https://www.mathstat.dal.ca/~selinger/papers/cmaa.pdf#page=3), Theoretical Computer Science 309 (2003), 43–63, gives a related obstruction for β and βη. Proposition 2.1 puts a distinct term between two β-equal terms under a putative nontrivial order. In the [specific construction in §4.4.2](https://www.mathstat.dal.ca/~selinger/papers/cmaa.pdf#page=12), the head call `f y x` repeats with a changed argument and never reaches a head variable. Those terms are all unsolvable, hence already equal in ℋ. This exclusion is informal. The present question is about the stated syntactic relation on ℋ-classes. It does not ask for a classification of ordered models.
+
+Additional searches covered orderability of the least sensible theory, compatible orders with a least element and finite ranges in ℋ. GitHub searches included `AntisymmetricImage ExactRange`, `Polonsky solvability Below`, `unsolvables antisymmetry lambda`, `RangeH.Frontier.Below` and `range property Polonsky Lean` with up to eight hits per query. No independent resolution was identified. Indexing and access limits still apply. Priority for the order results and the comparison reductions is unconfirmed.
