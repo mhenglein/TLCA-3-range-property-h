@@ -820,6 +820,52 @@ This includes $n=5$ and $n=6$. The meet bound in \cref{thm:min} is
 unconditional. The construction gives no answer for two values or
 for preorders with several distinct least points.
 
+\subsection{Five and six values without a meet}\label{sec:shape}
+
+For some ranges the missing meet itself rules out a tie. Call two
+distinct $\HH$-classes a \emph{tie} if they compare both ways.
+
+\begin{theorem}\label{thm:both}
+Every five-value range missing a meet has exactly the order in
+\cref{fig:five}, up to relabelling. If a six-value range has both
+a missing meet and a tie, its relation is obtained by doubling one
+point of that diagram. At any finite size $n$, a range with both
+failures exists if and only if $n\geq6$ and $\mathcal A$ fails.
+\end{theorem}
+
+\begin{proof}
+First consider any finite range with two values $c,d$ lacking a meet.
+They are incomparable. Some common lower bound $a$ is maximal among
+the common lower bounds, since the set is nonempty and finite.
+Some other common lower bound $b$ is not below $a$, since $a$ is
+not greatest. Maximality gives $a\npreceq b$. Neither can be least.
+Hence any least value together with $a,b,c,d$ gives five distinct points with
+exactly the comparisons in \cref{fig:five}. No two of them form a tie.
+This proves the first assertion.
+
+A point tied to another can be omitted when checking the meet law.
+Every comparison with it has the same truth value at the retained
+point, by transitivity. This applies to both arguments, to a proposed
+meet and to every test lower bound. With six values and a tie,
+deleting one of the two leaves five representatives still missing
+a meet. They must form the diagram just proved. Restoring the deleted
+point doubles precisely one position.
+
+It follows that both failures require at least six values, and a
+tie refutes $\mathcal A$. Conversely, suppose $n\geq6$ and $\mathcal A$ fails.
+Keep points $0,1,2,3$ of \cref{fig:five} and use $n-4$ copies of
+point $4$, comparing copies in both directions. The least point
+is still unique, so \cref{thm:preorders} realizes the relation.
+Point $3$ and any copy of $4$ still have no meet. Two copies of $4$
+give a tie.
+\end{proof}
+
+Under the same hypothesis, doubling any specified nonleast point
+at size six is possible by \cref{thm:preorders}. Whether a doubled
+least point can occur is left open. In a larger range a copy of the
+five-point diagram alone need not witness a missing meet, since an
+extra value could supply the bound.
+
 \subsection{Two tests on terms}\label{sec:tests}
 
 \begin{theorem}\label{thm:interval}
@@ -1068,7 +1114,7 @@ The declarations \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob
 
 \paragraph{Mutual comparison.}
 The additional sources are pinned at local proof revision
-\file{c6f10aa577ad8faf56f08b3c667cd113db86b7b4}. The following
+\file{ae90828a5c82c9d459aa048e679f83c698fa0845}. The following
 links are relative to a checkout of that revision. In
 \href{../extension/Comparison.lean}{\file{Comparison.lean}},
 \file{reflectH} and \file{imageH} give the equality part of
@@ -1079,6 +1125,10 @@ See \file{threeCriterion} for size three and
 \href{../extension/Preorders.lean}{\file{Preorders.lean}} for
 \file{uniqueLeastSpectrum} and \file{sizeCriterion}
 (\cref{thm:preorders,thm:sizeTest}).
+For \cref{thm:both}, \href{../extension/MeetShape.lean}{\file{MeetShape.lean}}
+proves \file{containsFive}, \file{fiveShape} and \file{sixShape}.
+\href{../extension/TiedMeets.lean}{\file{TiedMeets.lean}} gives
+\file{doubledNonleast} and \file{tiedMeetSpectrum}.
 The two reductions in \cref{thm:interval} are
 \href{../extension/FixedInputs.lean}{\file{reverseCriterion}} and
 \href{../extension/Comparison.lean}{\file{betaCriterion}}.
@@ -1104,7 +1154,7 @@ Use Lean~4.33.1 with no external packages. From the repository root run
 \begin{center}
 \file{python3 scripts/verify\_orders.py}
 \end{center}
-The script builds one import-free proof, checks 166 exact axiom sets,
+The script builds one import-free proof, checks 175 exact axiom sets,
 and runs ordinary and fresh kernel replay. The main results use
 \file{propext}, \file{Classical.choice} and \file{Quot.sound}.
 The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/output/orders.json}{earlier record}
