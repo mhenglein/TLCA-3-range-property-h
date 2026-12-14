@@ -716,3 +716,98 @@ RangeH.Marks.Clock.Copies.mapUnrolled Quot.sound propext
 RangeH.Marks.Clock.Copies.develop Quot.sound propext
 RangeH.Marks.Clock.Copies.stage Quot.sound propext
 RangeH.Marks.Clock.Copies.cofinal Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Flow.atVar
+RangeH.Marks.Clock.Events.fired Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.after Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.here Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.later Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.stopped Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.get Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.located Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.compare Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.projection Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.Along.trans Quot.sound propext
+RangeH.Marks.Clock.Events.Along.through Quot.sound propext
+RangeH.Marks.Clock.Events.Chain.reverse Quot.sound propext
+RangeH.Marks.Clock.Events.trace Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.traceEither Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.ends
+RangeH.Marks.Clock.Events.finish Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.first Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.drift Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Parts.apps
+RangeH.Marks.Clock.Parts.trans
+RangeH.Marks.Clock.Parts.structural Quot.sound propext
+RangeH.Marks.Clock.Events.reached Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.available Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.traceRange Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.readOff Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.together Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Sequence.same Quot.sound propext
+RangeH.Marks.Clock.Sequence.between Quot.sound propext
+RangeH.Marks.Clock.Sequence.both Quot.sound propext
+RangeH.Marks.Clock.Sequence.distinct
+RangeH.Marks.Clock.Pop.substitute Quot.sound propext
+RangeH.Marks.Clock.Events.substitute Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.endsAtVariable Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.bypass Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.hop propext
+RangeH.Marks.Clock.Events.hops propext
+RangeH.Marks.Clock.Events.accessible Quot.sound propext
+RangeH.Marks.Clock.Events.add Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.tail Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.extend Classical.choice Quot.sound propext
+RangeH.Marks.Clock.comparableIdentity Classical.choice Quot.sound propext
+RangeH.Marks.Clock.identityIff Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Parts.identity Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.jump Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.select Classical.choice Quot.sound propext
+RangeH.Marks.Clock.OrderedRun.withoutIdentity Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Sequence.proper Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Turns.reflect Quot.sound propext
+RangeH.Marks.Clock.Turns.inside
+RangeH.Marks.Clock.Turns.between Quot.sound propext
+RangeH.Marks.Clock.Events.identical
+RangeH.Marks.Clock.Aim.undo Quot.sound propext
+RangeH.Marks.Clock.Aim.abs Quot.sound propext
+RangeH.Marks.Clock.Aim.app Quot.sound propext
+RangeH.Marks.Clock.Aim.live Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Events.children Quot.sound propext
+RangeH.Marks.Clock.Events.extract Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Witness.unbounded Quot.sound propext
+RangeH.Marks.Clock.orderedCriterion Classical.choice Quot.sound propext
+RangeH.Marks.Clock.strictSequences Classical.choice Quot.sound propext
+RangeH.Marks.Clock.strictSequencesOfBelow Classical.choice Quot.sound propext
+RangeH.Marks.Clock.ChainBound.targets Classical.choice Quot.sound propext
+RangeH.Marks.Clock.ChainBound.agree Classical.choice Quot.sound propext
+RangeH.Marks.Clock.ChainBound.separate Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Tied.congr
+RangeH.Marks.Clock.Tied.live Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Tied.noBound Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Witness.tied Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Tied.next Classical.choice Quot.sound propext
+RangeH.Marks.Clock.orderedRuns Classical.choice Quot.sound propext
+RangeH.Marks.Clock.OrderedRun.length Quot.sound propext
+RangeH.Marks.Clock.Tied.nested Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Towers.closed propext
+RangeH.Marks.Clock.Towers.fires Quot.sound propext
+RangeH.Marks.Clock.Towers.opens
+RangeH.Marks.Clock.Towers.fixed Quot.sound propext
+RangeH.Marks.Clock.Towers.inside Quot.sound propext
+RangeH.Marks.Clock.Towers.run Quot.sound propext
+RangeH.Marks.Clock.Towers.same Quot.sound propext
+RangeH.Marks.Clock.Towers.Good.seedTerm
+RangeH.Marks.Clock.Towers.Good.children
+RangeH.Marks.Clock.Towers.Good.rename
+RangeH.Marks.Clock.Towers.Good.next Quot.sound propext
+RangeH.Marks.Clock.Towers.Good.inside Quot.sound propext
+RangeH.Marks.Clock.Towers.Good.last Quot.sound propext
+RangeH.Marks.Clock.Towers.bounded Quot.sound propext
+RangeH.Marks.Clock.Towers.many Quot.sound propext
+RangeH.Marks.Clock.Towers.prefixTower Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Towers.ordered Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Towers.proper Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Towers.unbounded Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Pair.live Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Pair.finish Classical.choice Quot.sound propext
+RangeH.Marks.Clock.Pair.nested Classical.choice Quot.sound propext
