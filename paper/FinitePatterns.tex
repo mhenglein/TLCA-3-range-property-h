@@ -1467,9 +1467,171 @@ least for $B'$, it now qualifies for $B$, so the least pruning
 for $B$ lies below it.
 \end{proof}
 
-The question remains open. With the restrictions in
-\cref{thm:mixed,thm:minsupport}, can $T\preceq M$ hold with
-$T\neqh M$ when $S$ is protected? An apparent precedent is Selinger's
+\begin{example}\label{ex:register}
+The tests in \cref{thm:demand} cannot separate even $\Omega$ from
+$I$ after the same change of representation. In fact the whole
+preorder embeds in a set on which all the tests agree. Put
+\[
+  L=\lambda s z k.k(s\,s\,z),\quad R_X=L\,L\,X,\quad
+  B_X=(\lambda z k.k(L\,L\,z))X,\quad C(U)=\lambda k.k\,U
+\]
+with $k$ fresh for $U$. Then $R_X\red B_X\red C(R_X)$.
+In every finite reduct of $R_X$ we can strip finitely many copies
+of $C$ to reach a solvable application whose last argument is a
+reduct of $X$. Indeed until the outer application contracts, that
+argument stays separate. The only way for $L\,L$ to become a lambda
+is to contract its root and then reduce under the binders. Those
+later reductions can be copied after substitution for $z$, so the
+contracted application gives a reduct of $C(R_X)$. Continue down
+the finite result. This argument works also for open payloads by
+undoing the shifts at each binder.
+
+In a comparison certificate for $R_X,R_Y$ the two numbers of exposed
+layers must match. Both reducts are solvable, so an abstraction
+on one side forces an abstraction on the other.
+Comparing the final arguments therefore gives $X\preceq Y$. The
+same argument works for two-sided certificates. Since $R_X\eqh B_X$,
+\[
+ B_X\preceq B_Y\ \Longleftrightarrow\ X\preceq Y,\qquad
+ B_X\eqh B_Y\ \Longleftrightarrow\ X\eqh Y .
+\]
+The terms $B_X$ are exactly the structural enlargements of $B_\Omega$,
+since every subterm of the operator in $B_\Omega$ is solvable.
+
+Nevertheless in any template $T$ the test $U[B_X]\asymp T[B_X]$
+for a pruning $U$ is independent of $X$, even at a specified stage.
+Indeed $D B_X=C(B_{DX})$. Since $B_X$ is an application, its
+substitution creates no new redex across the substitution boundary
+in that pass. Hence
+\[
+ D^n(T[B_X])=T_n[B_{D^n X}],\qquad
+ T_0=T,\qquad T_{n+1}=(DT_n)[C(z)]
+\]
+for distinguished free variable $z$. This preserves the pruning
+$U_n\sqsubseteq_0 T_n$. Whether $T_n[B_{D^n X}]$ is in head normal
+form is independent of $X$, since the head of each inserted term
+is a redex. Every solvable term reaches a head normal form after
+some number of complete developments, by cofinality. So solvability
+in every template is independent of $X$ as well. Finally induct on
+$U_n\sqsubseteq_0 T_n$ to compare the instantiated terms up to
+$\simeq_0$. At live constructors the test descends. At an erasure
+it asks only whether the other side too is unsolvable. At $z$ both
+sides have the very same insertion. This proves the claim.
+\end{example}
+
+\subsection{One redex and two fixed inputs}\label{sec:one}
+
+The following test needs no search for a suitable copying context.
+The key is to use a normal form twice, once to check that every
+position is present and once to run it. Representing a program by
+a normal form is familiar from self-interpretation \cite{mogensen}.
+Brown and Palsberg \cite[\S3.3]{brown} use a variable at applications
+and supply an identity to enable reduction in a typed calculus.
+Here we mark abstractions in the untyped calculus.
+
+For fresh $w$ define
+\[
+ x^*=x,\quad (UV)^*=U^*V^*,\quad
+ (\lambda x.U)^*=w(\lambda x.U^*),\qquad A_T=\lambda w.T^*.
+\]
+Write $J=\lambda f.f I$ in this subsection and put
+\[
+ P_T=(\lambda a.(aJ)(aI))A_T
+ \ \longrightarrow_\beta\ Q_T=(A_T J)(A_T I).
+\]
+
+\begin{lemma}\label{lem:one}
+For every closed $T$, the only redex in $P_T$ is at the root,
+$Q_T\red T$, and every solvable pruning of $P_T$ is literally
+$P_T$ up to renaming bound variables.
+\end{lemma}
+\begin{proof}
+Every translated expression has a variable head and is normal.
+The operator of $P_T$ is normal too. At $w=I$, contracting the
+inserted identities gives $A_T I\red T$.
+
+In the test, first prune the translation of a subexpression, then
+supply $J$ for $w$ and $I$ for all free object variables.
+With no erasure the test reduces to $I$. Replacing any node in
+the translation by an unsolvable term prevents head convergence.
+Prove both statements together by induction. Variables are
+immediate. In an application the left part returns $I$, so the
+right part is demanded too. At a binder, $J(\lambda x.U^*)$
+supplies $I$ for $x$ and demands the resulting body. Erasing the
+head $w$ or the abstraction that it receives also prevents
+convergence. Thus $A_T J\red I$, and no proper pruning of $A_T$
+can pass this test.
+
+The test itself must survive. The only solvable pruning of $J$
+other than $J$ is, up to $\simeq_0$, $\lambda f.f\Omega$.
+Supplying this instead assigns $\Omega$ to every object variable.
+The same induction now gives divergence, using the left child
+in the application case. Supplying an unsolvable term for $w$
+also gives divergence, since the left spine of a closed expression
+ends at an abstraction before translation. Pruning both code and
+test cannot restore convergence, by monotonicity of solvability.
+
+In a solvable pruning of $P_T$, therefore, the first occurrence
+of $a$, its argument $J$ and the shared code are all intact.
+The first use returns $I$, demanding the second use. The other
+occurrence of $a$ and its argument $I$ must also survive, since
+every proper pruning of $I$ is unsolvable. This accounts for
+all positions, including the surrounding applications and binders.
+\end{proof}
+
+\begin{theorem}\label{thm:one}
+Statement $\mathcal A$ is equivalent to protection of $Q_T$
+for every closed $T$. It suffices to test one deletion at a fixed
+position. For each closed $F$ take $T=FI$ and put
+\[
+ \begin{aligned}
+ A&=\lambda w.F^*(wI),&
+ B&=\lambda w.F^*\bigl(w(\lambda z.\Omega)\bigr),\\
+ Q&=(AJ)(AI),&
+ M&=(AJ)(BI).
+ \end{aligned}
+\]
+Then $\mathcal A$ holds if and only if $Q\preceq M$ always implies
+$Q\eqh M$.
+\end{theorem}
+\begin{proof}
+Here $A=A_T$, and $B$ loses exactly the bound-variable leaf of
+the final $I$. We have $M\sqsubseteq_0 Q=Q_T$, so protection
+of $Q_T$ gives the stated implication. Conversely
+$Q\red FI$ and $M\red F(\lambda z.\Omega)\eqh F\Omega$.
+Apply the first test of \cref{thm:interval}. If $\mathcal A$
+holds, every term is protected by definition.
+\end{proof}
+
+The two codes can be distinguished already by solvability at $J$.
+The question concerns their second use, at $I$. There is also
+a restriction on the number of prunings. In the test $FI,F\Omega$
+replace $F$ by $P_F$. Up to $\simeq_0$ the only possible solvable
+prunings of $P_F I$ are itself and $P_F\Omega$, by \cref{lem:one}.
+Thus any failure occurs already with just two solvable prunings
+of the upper term up to $\simeq_0$.
+
+\begin{theorem}\label{thm:probes}
+Fix $n\geq3$ and put $K_0=\lambda x y.x$, $K_1=\lambda x y.y$.
+Statement $\mathcal A$ holds if and only if, for every closed $T$
+such that $P_T$ has exactly $n$ values on all closed inputs,
+\[
+        P_T K_0\sim P_T K_1\quad\Longrightarrow\quad
+        P_T K_0\eqh P_T K_1 .
+\]
+\end{theorem}
+\begin{proof}
+Necessity is immediate. Given any closed $F$ of the specified
+range size and any closed inputs $X,Y$, take
+$T=\lambda u.F(u X Y)$. The program $P_T$ has the same range as
+$F$. Every closed $u$ supplies a closed input to $F$, and
+$\lambda x y.Z$ supplies any prescribed closed $Z$. The fixed
+projections recover $FX,FY$ modulo $\HH$. Apply \cref{thm:sizeTest}.
+\end{proof}
+
+The question remains open. Can the single deletion in
+\cref{thm:one} preserve mutual comparison while changing the
+$\HH$-class? An apparent precedent is Selinger's
 construction for $\beta$ and $\beta\eta$ \cite[Proposition~2.1 and
 \S4.4.2]{selinger}. There the recursive head call repeats without
 reaching a head variable. The terms it separates are unsolvable and
@@ -1569,7 +1731,7 @@ The declarations \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob
 
 \paragraph{Mutual comparison.}
 The remaining proof links refer to files in the local checkout at revision
-\file{92fb6d1f413cfd0af756b19d2fba1908551bd803}.
+\file{952608abdec05a240b637366bea5e1414fbb13be}.
 
 In
 \href{../extension/Comparison.lean}{\file{Comparison.lean}},
@@ -1634,6 +1796,16 @@ The proofs of \cref{thm:minsupport,thm:demand} are
 \href{../extension/Demand.lean}{\file{demandExists}, \file{Demand.mono}}.
 See also \href{../extension/SupportHeight.lean}{\file{heightRate}}
 for the growth of chains of distinct least prunings.
+
+In \href{../extension/Register.lean}{\file{Register.lean}},
+\file{equal}, \file{order}, \file{cone} and \file{template} prove
+\cref{ex:register}. For \cref{lem:one,thm:one} see
+\href{../extension/OneRedex.lean}{\file{OneRedex.lean}},
+in particular \file{codeNormal}, \file{driverNormal},
+\file{executes}, \file{rigid}, \file{criterion} and \file{protection}.
+The two-pruning restriction is \file{twoCriterion}.
+For \cref{thm:probes} see
+\href{../extension/TwoProbes.lean}{\file{reindexExact} and \file{probeCriterion}}.
 The iteration in \cref{ex:binary} and the discussion of Selinger are
 informal. See \href{../checks/Comparison.lean}{\file{checks/Comparison.lean}}
 for expanded statements.
@@ -1644,7 +1816,7 @@ Use Lean~4.33.1 with no external packages. From the repository root run
 \begin{center}
 \file{python3 scripts/verify\_orders.py}
 \end{center}
-This checks 340 exact axiom sets and runs ordinary and fresh kernel
+This checks 392 exact axiom sets and runs ordinary and fresh kernel
 replay on one import-free proof. The main results use
 \file{propext}, \file{Classical.choice} and \file{Quot.sound}.
 The \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/76bd3fae4a2101475d105cc3d51a771e5b871ecb/output/orders.json}{earlier record}

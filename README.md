@@ -14,11 +14,11 @@ The common lower bounds of `1110` and `1101` are `0000`, `1000` and `0100`. The 
 
 **Which finite partial orders occur?** [Exactly those with a least element](extension/FiniteOrders.lean). The construction gives the input a tuple of marked arguments. It can select a supplied mark or lose all marks. By choosing what the marks contain, we control their order.
 
-**Does mutual comparison imply ℋ-equality? Open.** We count the original ℋ-classes. By [Theorem 6.2](paper/FinitePatterns.pdf#page=14), checking **all ranges of exactly three values** is equivalent to checking all terms, including open terms. The same holds at any one fixed size from three up. If a counterexample exists, [every finite preorder with a unique least point](extension/Preorders.lean) occurs. The construction leaves size two and ties at the least point open.
+**Does mutual comparison imply ℋ-equality? Open.** We count the original ℋ-classes. By [Theorem 6.2](paper/FinitePatterns.pdf#page=14), checking **all ranges of exactly three values** is equivalent to checking all terms, including open terms. The same holds at any one fixed size from three up. Even [two fixed inputs](paper/FinitePatterns.pdf#page=24), the first and second projections, suffice for the comparisons. We still count values on **all** closed inputs. If a counterexample exists, [every finite preorder with a unique least point](extension/Preorders.lean) occurs. The construction leaves size two and ties at the least point open.
 
 [Theorem 6.3](paper/FinitePatterns.pdf#page=15) gives a second test. A range with both a missing meet and two distinct mutually comparable values exists at size `n` exactly when `n ≥ 6` and the general implication fails. At six, the only possible shape duplicates one point of the five-point diagram.
 
-An equivalent [test](extension/FixedInputs.lean) asks whether `F I ≼ F Ω` implies `F I =ℋ F Ω` for every closed `F`, with no restriction on its range. [Theorem 6.15](paper/FinitePatterns.pdf#page=20) narrows any failure to making and then pruning two copies in one context. The [proof notes](Proof.md#mutual-comparison) explain the remaining step. These results have had internal AI review. Priority is unconfirmed.
+An equivalent [test](extension/FixedInputs.lean) asks whether `F I ≼ F Ω` implies `F I =ℋ F Ω` for every closed `F`, with no restriction on its range. [Theorem 6.22](paper/FinitePatterns.pdf#page=24) reduces this to erasing one variable in the second copy of a normal form. The [proof notes](Proof.md#mutual-comparison) explain the remaining step. These results have had internal AI review. Priority is unconfirmed.
 
 ## How the examples fit together
 
@@ -47,7 +47,7 @@ python3 scripts/verify_orders.py
 python3 scripts/build_papers.py
 ```
 
-The [proof checker](scripts/verify_orders.py) combines all proofs, checks the expanded [order](checks/Five.lean) and [comparison](checks/Comparison.lean) statements and 340 exact axiom sets, then runs ordinary and fresh kernel replay. It writes the standalone source to `.work/Orders.lean`. See the [receipt](output/orders.json).
+The [proof checker](scripts/verify_orders.py) combines all proofs, checks the expanded [order](checks/Five.lean) and [comparison](checks/Comparison.lean) statements and 392 exact axiom sets, then runs ordinary and fresh kernel replay. It writes the standalone source to `.work/Orders.lean`. See the [receipt](output/orders.json).
 
 To build just the papers, run `python3 scripts/build_papers.py` at the root of the checkout or extracted package. The [paper builder](scripts/build_papers.py) uses Tectonic 0.17.0. Add `--only-cached` for a populated offline cache.
 

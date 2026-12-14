@@ -71,7 +71,23 @@ For the five points, a tag records the points below its index as a tuple of `I` 
 | [`H`](RangeH/Theory.lean) | [`Twin`](RangeH/Generic.lean) matches constructors and permits erasing a pair of unsolvable subterms. |
 | [`Below`](extension/OrderedRanges.lean) | `Approx` matches constructors and permits any term opposite an unsolvable on the left. |
 
-### The local question
+### One erasure
+
+The [fixed-input test](extension/FixedInputs.lean) asks whether F I ≼ F Ω forces F I =ℋ F Ω for every closed F. There is no restriction on its range. The other direction of comparison always holds. Here is a precise location for the difference between the two terms.
+
+Translate T to T* by replacing each abstraction λx.U by w (λx.U*) with w fresh. Translate variables and applications homomorphically. Write J = λf.f I and A = λw.T*. Then
+
+```text
+P_T = (λa.(a J)(a I)) A   →β   Q_T = (A J)(A I)   →*   T .
+```
+
+The [proof](extension/OneRedex.lean) uses the first copy to check the whole code and the second to run it. A is normal. In the check, J supplies I for each bound variable, so applications demand both parts. Erasing any part of the code before substitution breaks the check. In fact P_T has one redex and every solvable pruning is P_T itself.
+
+**Next decisive question.** Take T = F I. In the second copy of A erase the final bound-variable leaf, changing λw.F* (w I) to B = λw.F* (w (λz.Ω)). Put M = (A J)(B I). Can Q_T ≼ M hold with Q_T ≠ℋ M? We have M ⊑₀ Q_T and M →* F (λz.Ω) =ℋ F Ω. A yes is exactly a failure of the fixed-input test. See [Theorem 6.22](paper/FinitePatterns.pdf#page=24).
+
+There is a [separate finite-range test](extension/TwoProbes.lean). For any one size n ≥ 3, it suffices to compare P_T (λx y.x) and P_T (λx y.y) **both ways** for every closed T for which P_T has n values. Indeed to compare F X and F Y put T = λu.F (u X Y). Every closed input gives an output of F, and every closed Z can be supplied to F by taking u = λs t.Z. This preserves the whole image. Each of the two applications has at most two solvable prunings up to two-sided erasure, even allowing open prunings.
+
+### Copying in an arbitrary context
 
 Call U a pruning of T if U ⊑₀ T. Say that **T is protected** if every pruning U for which T ≼ U satisfies T =ℋ U. This quantifies over all prunings, including open ones. It concerns a particular term, so replacing T by an ℋ-equal term needs justification.
 
@@ -83,7 +99,7 @@ S = C[δ A]      →β      T = C[⟨A,A⟩]
                         M = C[⟨X,Y⟩]
 ```
 
-**Next decisive question.** Can S be protected while T ≼ M and T ≠ℋ M? By [Theorems 6.14 and 6.15](paper/FinitePatterns.pdf#page=20) a yes gives a strict pair, and any strict pair anywhere forces a yes with the following restrictions.
+Can S be protected while T ≼ M and T ≠ℋ M? By [Theorems 6.14 and 6.15](paper/FinitePatterns.pdf#page=20) a yes gives a strict pair, and any strict pair anywhere forces a yes with the following restrictions.
 
 - S, T and M are closed. X and Y are solvable and ℋ-distinct. A is their [least common enlargement](extension/Boundary.lean) for ⊑₀. It retains the union of their surviving syntax. This asserts no join in the range order.
 - Any further pruning U ⊑₀ M with T ≼ U either matches M up to two-sided erasure or equals T in ℋ. Choose a failing pruning of minimum live size, then retain its surrounding context on both sides. [The proof](extension/Mixed.lean) transfers protection to the pruned context with the smaller shared argument.
@@ -102,7 +118,7 @@ For each T there is a least pruning K(T) agreeing with T at a common stage. To s
 
 - [One fixed sequence of redex choices](extension/Plans.lean) preserves and reflects the structural order of these least prunings. The proof completes two [paired reductions](extension/Paired.lean) in parallel. Independent sequences of choices need separate justification.
 - In the local question, [S, M, A, X and Y](extension/CopySupport.lean) must already be their own least prunings up to two-sided erasure. We have no such claim for T. The proof is in [Theorem 6.18](paper/FinitePatterns.pdf#page=22).
-- For an open template and an input B, prune the template before substituting B. Among prunings that give agreement at a common stage after substitution, the [least one](extension/Demand.lean) is monotone in B under ≼. Thus mutually comparable inputs require the same part of every template up to two-sided erasure. Whether this suffices for equality in ℋ is a separate question.
+- For an open template and an input B, prune the template before substituting B. Among prunings that give agreement at a common stage after substitution, the [least one](extension/Demand.lean) is monotone in B under ≼. Thus mutually comparable inputs require the same part of every template up to two-sided erasure. These tests alone cannot recover equality. The [embedding in Example 6.20](paper/FinitePatterns.pdf#page=23) takes each X to B_X = (λz k.k (L L z)) X, with L = λs z k.k (s s z). All B_X give identical test results, even at each fixed stage. Yet a [finite certificate](extension/Register.lean) for B_X and B_Y must compare X and Y at the same exposed depth. In particular B_Ω ≼ B_I and B_I ≰ B_Ω.
 
 There is also a numerical consequence. Let h(T) count the most steps in a chain of prunings ending at T, where adjacent terms never agree at a common stage. It is bounded by live size and increases weakly under β-reduction by the fixed-choice result. A certificate A →* X ⊑₀ Y ←* B gives some c with Y →* Dᶜ B. Develop the two reductions and the structural comparison n times. Then h(Dⁿ A) ≤ h(Dⁿ⁺ᶜ B), strictly if A ≠ℋ B since one can append the structural step. Thus for a strict mutual pair [some fixed c > 0 gives a gain of at least two](extension/SupportHeight.lean) between every stage n and every reduct of stage n+c. The definition of h gives no decision procedure.
 
