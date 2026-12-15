@@ -501,3 +501,10 @@ RangeH.Marks.Clock.TwoEvent.History.Index.Origin.Thin.independent Classical.choi
 RangeH.Marks.Clock.TwoEvent.History.Index.Origin.Thin.right Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.History.Index.Origin.interval Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.History.Index.Origin.earlier Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Index.Origin.Blanks.shift Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Index.Origin.unmarked Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Index.Origin.under Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Index.Origin.openArm Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Index.Origin.inputs Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Index.Origin.twoLists Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Index.Origin.independentRight Quot.sound propext

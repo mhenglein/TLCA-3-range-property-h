@@ -1,3 +1,4 @@
+import extension.TwoEventOpen
 import extension.TwoEventSupply
 import extension.TwoEventDirect
 import extension.TwoEventBands
@@ -1721,4 +1722,76 @@ example (n : Nat) (t z : Tm)
     obtain rfl := List.mem_singleton.mp u
     exact .inr h
   exact TwoEvent.History.Index.Origin.interval (Red.beta _ _).lam p i j (.inl w)
+end
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.Blanks.shift
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.unmarked
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.under
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.openArm
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.inputs
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.twoLists
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.independentRight
+section
+open TwoEvent.History.Index.Origin
+
+example (d a b l r : Tm) (ps : List Contraction) (lo : ¬ Sol a)
+    (p : Red (inst d b) l) (q : Serial d ps r) (j : Shape false l (inst r a))
+    (w : ∀ c ∈ ps, uses 0 c.body ≤ 1 ∨ arity c.arg = 0) : H (inst d a) (inst d b) :=
+  openArm lo p ⟨_,q,w⟩ j
+
+example (f l r : Tm) (c : Closed f) (ps qs : List Contraction)
+    (p : Serial (ap f ident) ps l) (q : Serial (ap f (v 0)) qs r)
+    (h : Shape false l r) (bad : ¬ H (ap f ident) (ap f bot)) :
+    (∃ d ∈ ps, 2 ≤ uses 0 d.body ∧ 0 < arity d.arg) ∧
+    (∃ d ∈ qs, 2 ≤ uses 0 d.body ∧ 0 < arity d.arg) :=
+  twoLists c p q h bad
+
+namespace CheckOpenArm
+def funBody (g : Tm) := ap (lam g) (ap (ap (v 0) (v 0)) bot)
+def after (g a : Tm) := ap (lam g) (ap (ap a a) bot)
+private theorem run {g} (c : Closed g) (a) :
+    inst (funBody g) a = after g a := by
+  unfold inst funBody after
+  simp only [sub,c.fixed,co.fixed]
+  rfl
+
+example (c : Option Bool) (n : Nat) :
+    let g := lam (ap (v 0) (Iteration.call c n))
+    let f := lam (funBody g)
+    let l := after g ident
+    let r := after g (v 0)
+    Red (ap f ident) l ∧ Red (ap f (v 0)) r ∧ Approx l r ∧ ¬ Twin l r ∧
+      H (ap f ident) (ap f bot) := by
+  intro g f l r
+  have k : Closed g := ⟨Nat.zero_lt_succ _,RangeH.Code.embed (Iteration.callClosed c n) _⟩
+  have p : Red (ap f ident) l := by unfold l; rw [← run k]; exact .beta _ _
+  have q : Serial (ap f (v 0)) [⟨.hole,funBody g,v 0⟩] r := by
+    unfold r
+    rw [← run k]
+    exact .cons ⟨.hole,funBody g,v 0⟩ (.nil _)
+  have dead : ¬ Sol (ap (ap ident ident) bot) := by
+    have h : Red (ap (ap ident ident) bot) bot :=
+      (Red.beta (v 0) ident).apL.trans (.beta _ _)
+    exact fun d => not_sol_bot (d.fwd h)
+  have i : Approx l r := .app (.refl _ _) (.erase dead (by simp))
+  have t : Thin (ap f (v 0)) r := by
+    refine ⟨_,q,?_⟩
+    intro d e
+    obtain rfl := List.mem_singleton.mp e
+    exact .inr rfl
+  refine ⟨p,q.red,i,?_,inputs (by
+    change Bdd 1 (funBody g)
+    exact ⟨RangeH.Code.embed k _,⟨⟨Nat.zero_lt_succ _,Nat.zero_lt_succ _⟩,RangeH.Code.embed co _⟩⟩)
+    ci p q.red i (.inr t)⟩
+  intro e
+  have live : Sol (ap (ap (v 0) (v 0)) bot) := .app (.app (.var _ _))
+  have x : Sol l := by
+    have u := Red.beta g (ap (ap ident ident) bot)
+    unfold inst at u
+    rw [k.fixed] at u
+    exact (show Sol g from .under (.app (.var _ _))).back u
+  unfold l r after at e
+  cases e with
+  | erase u => exact u x
+  | app _ x => exact dead ((Twin.flip x).sol live)
+end CheckOpenArm
 end

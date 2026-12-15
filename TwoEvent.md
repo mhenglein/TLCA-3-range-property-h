@@ -1245,6 +1245,44 @@ is both fired and retained, giving a loop with a stop in both
 directions, while the results are identical. This example only
 tests the graph of the original comparison.
 
+## The open arm must copy a lambda too
+
+The [open substitution theorem](extension/TwoEventOpen.lean)
+applies to an arbitrary template d, a possibly open unsolvable
+term a and any term b. Suppose
+
+    d[b] →* l ⊑₀ r[a],     d →* r.
+
+If the second reduction has a list on which no step duplicates
+an operand containing a lambda, then d[a] =ℋ d[b]. This is a
+condition on d →* r before substitution. There is no corresponding
+restriction on the first path.
+
+Number the lambdas in d and follow the second list. For the comparison
+start instead with d[a] ⊑₀ d[b]. Copy the second path at a and
+label the other path from d[b] to l. The two sources match on all
+live positions by using the same prefixes in the two substitutions.
+Copies of a may introduce an arbitrary number of repeated names.
+However a remains unsolvable under lifting. In a live pair of lambdas
+at l ⊑₀ r[a] the upper lambda must therefore come from r. In fact
+their list of names on the upper side is a sublist of the original
+list for r. One proves this by induction, allowing an extra prefix
+at the root. At an inserted unsolvable, the corresponding lower
+term is dead. At a retained lambda, a prefix preserves the last
+letter. Consequently the upper names in this graph are still unique
+and disjoint from the terminations on that arm. This precludes
+the backwards choice on a cycle and proves equality of the sources.
+
+Now let F, B be closed and F B →* l ⊑₀ r ←* F u. Closedness of l
+gives l ⊑₀ r[Ω]. Apply the open theorem with d = F u, a = Ω and
+b = B. Alternatively if the list from F B passes the same test,
+use the ordinary fork at F B with middle r[Ω] and upper result r[B].
+Either way F B =ℋ F Ω. For B = I the contrapositive
+[Origin.twoLists](extension/TwoEventOpen.lean) applies to **both
+original lists**. Each must duplicate an operand that already
+contains a lambda. The duplicating contraction need not itself
+be the one where the colour count increases.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -1287,6 +1325,15 @@ Aₙ Aₙ for every n. Its complete run takes 2n+1 turns to λk.k A₀.
 The no-decrease test excludes a distinct partner for G G A₀ even
 though the lengths of these runs are unbounded.
 
+The open test includes the following proper structural comparison
+for all growing choices c and indices n. Put G = λh.h (call c n)
+and F = λu.(λz.G) (u u Ω). On both sides take just the first step.
+The argument I I Ω is unsolvable while u u Ω is solvable. Thus
+the results are strictly ordered structurally. On the first list
+the copied term is I. On the open list it is u, which contains
+no lambda. The open theorem gives F I =ℋ F Ω. Here the outer
+erasure also makes equality easy to check directly.
+
 ## Replay
 
 Use Lean 4.33.1, commit `819816b2e0a3bf405af45ae5c7af2491d8f5bee6`.
@@ -1299,8 +1346,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. The replay matched 2,250 sets and 295 inputs.
+and with `--fresh`. The replay matched 2,257 sets and 296 inputs.
 The combined SHA-256 was
-`00c8897831e55222eb132d4e195ddd7d75025e9fa9ba31233b3195a684f46c85`.
-The 283 modules were also compiled separately. The supplement is isolated
+`643e2f0f0ac39d4403c6ee4c9d45a11a6029cd39c77a62e7959d1f5c4ebb79da`.
+The 284 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.

@@ -57,7 +57,7 @@ private theorem independentLeft (h : Independent Q b)
     exact h.2 _ p (t.symm ▸ u.subset (List.mem_map.mpr ⟨_,e,rfl⟩))
   exact n (congrArg Prod.snd (unique (h.1.sublist u) e f rfl))
 
-private theorem independentRight (h : Independent P a)
+theorem independentRight (h : Independent P a)
     (u : (es.map Prod.snd).Sublist (available a)) (z : tag k' ∈ P.map tag)
     (w : Exit (flip (graph es)) i (tag k')) : False := by
   obtain ⟨_,_,_,e,_,rfl|⟨_,f,n,_⟩⟩ := w
