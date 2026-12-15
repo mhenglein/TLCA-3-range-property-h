@@ -228,3 +228,27 @@ RangeH.Marks.Clock.TwoEvent.Sites.again Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.Sites.both Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.Sites.slices Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.Sites.backward Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.blendClosed Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.noPeak Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.blendCap Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.convex Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Batch.square Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Trip.square Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Batch.follow Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Trip.follow Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.closed Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.plain propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.common propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.total propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.record Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.row Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.Row.matches Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.Row.agree Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.acrossClosed Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.extendClosed Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.Row.advance Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.test Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.windowClosed Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.windows Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Batch.raw Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Batch.fired Quot.sound propext

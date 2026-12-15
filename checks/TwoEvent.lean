@@ -1,3 +1,4 @@
+import extension.TwoEventWindows
 import extension.TwoEventReplay
 import extension.TwoEventWeight
 import extension.TwoEventWaiver
@@ -768,3 +769,52 @@ end
 #print axioms RangeH.Marks.Clock.TwoEvent.Sites.both
 #print axioms RangeH.Marks.Clock.TwoEvent.Sites.slices
 #print axioms RangeH.Marks.Clock.TwoEvent.Sites.backward
+#print axioms RangeH.Marks.Clock.TwoEvent.History.blendClosed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.noPeak
+#print axioms RangeH.Marks.Clock.TwoEvent.History.blendCap
+#print axioms RangeH.Marks.Clock.TwoEvent.History.convex
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Batch.square
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Trip.square
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Batch.follow
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Trip.follow
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.closed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.plain
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.common
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.total
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.record
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.row
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.Row.matches
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.Row.agree
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.acrossClosed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.extendClosed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.Row.advance
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.test
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.windowClosed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.windows
+
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Batch.raw
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Batch.fired
+
+section
+open TwoEvent.History TwoEvent.History.Grid
+example (forward : Bool) (a b z l r : Tm) (_ : Closed a) (_ : Closed b) (_ : Closed z)
+    (_ : Sol (ap D a)) (_ : Sol (ap D b)) (_ : Sol (ap D z))
+    (h : if forward then Turns 2 (ap D a) (ap D b) else Turns 2 (ap D b) (ap D a))
+    (p : Red a l) (q : Red b r) (i : Shape false l z) (j : Shape false z r)
+    (bad : ¬ H (ap D a) (ap D z)) (n : Nat) :
+    ∃ x y u v m, x.raw = ap D l ∧ y.raw = ap D r ∧ Rows (n+1) x y (ap D z) u v m ∧
+      Red (ap D l) u.raw ∧ Red (ap D z) m ∧ Shape false u.raw m ∧ Shape false m v.raw ∧
+      (¬ H u.raw m) ∧ ∀ t, Match Eq t u → Sync t.raw u.raw → ∀ k : Nat → Nat, 1 ≤ k 2 →
+        ∃ p q, Seen t v p q ∧ Window (Forced x y) n (lower p) (upper p) ∧
+          Window (Forced x y) n (lower q) (upper q) ∧ upper p = lower q ∧
+          cost k (lower p) + cost k (upper q) < 2 * cost k (upper p) := by
+  obtain ⟨_,_,y,x,f,g,e,d,k,_⟩ := original (forward := forward) h p q i j bad
+  have a : Shape false x.raw (ap D z) := by rw [d]; exact .app (.refl _ _) i
+  have b : Shape false (ap D z) y.raw := by rw [e]; exact .app (.refl _ _) j
+  have c : ¬ H x.raw (ap D z) := by rw [d]; exact fun t => bad (p.apR.eqH.trans t)
+  obtain ⟨_,_,_,s,t,o,m,l,w,_,r⟩ := windows (forcedClosed x y) k g f a b c n
+  refine ⟨x,y,_,_,_,d,e,s,d ▸ t,o,m,l,w,fun u g h k j => ?_⟩
+  obtain ⟨_,_,i,⟨d,e,l⟩,v⟩ := r u g h k j
+  exact ⟨_,_,i,d,e,l,v⟩
+
+end

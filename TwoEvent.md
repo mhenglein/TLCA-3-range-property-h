@@ -672,6 +672,59 @@ There is no proof that the qualifying region comes from a split
 argument alone. Substitution may activate a computation even when
 the function and argument separately have no distinct partners.
 
+## A succession of overlapping histories
+
+A strict interval in the original test gives arbitrarily many
+successive rows of the following construction. The structural middle
+in every row is a reduct of the **original** D Z. It stays distinct
+from the lower term in ℋ. There are no choices of weights in the
+construction.
+
+Start with labelled reductions T → X and T → Y, with
+X ⊑ M ⊑ Y after forgetting labels. In the test take T to be the
+earlier term with distinct constructor names, X and Y the results
+D L and D R, and M = D Z. Use the
+[labelled diamond](extension/TwoEventGrid.lean) to reduce X and Y to
+one and the same labelled W. At the live positions of X make a new
+label recording the two old words at X and Y. Use disjoint copies
+of the alphabet, leaving 0 through 3 available for new firings.
+Write π and ρ for reading the left and right copies, respectively.
+Either reading retains all new brackets.
+
+Take the shape of X as the new common source. Copy X → W into it
+to get A and copy Y → W down through the structural match to get B.
+Each parallel step can be copied on solvable subterms, doing nothing
+inside an unsolvable one. This gives B ⊑ M′ ⊑ A with M → M′,
+X → B and A structurally equal to W up to unsolvables.
+At each live pair p in B and q in A the readings ρp and πq agree
+as **words**, since both read W. Additionally πp and ρp, and likewise
+πq and ρq, are related by the old relation whenever that relation
+on the matching words of X and Y is closed under the history
+operations. These three conditions together are again closed.
+Repeat with B and A as the endpoints.
+
+The following obstruction holds in **each** new row. Take any
+pruning U of B retaining its live labels and agreeing with B after
+common development. Price the preceding alphabet by any nonnegative
+integer weights with positive price for 2. Some position live in U,
+with words p and q in U and A, has
+
+    cost(πp) + cost(ρq) < 2 cost(ρp),     ρp = πq.
+
+For the [proof](extension/TwoEventConvex.lean), charge a word the
+two prices of its readings. If every position passed the opposite
+weak inequality, this inequality and the overlap of costs would
+propagate to all pairs on the walks in the history argument.
+The successive first differences on each walk would be nondecreasing.
+Thus each first price would be bounded by the larger first price
+at the two ends. The ends belong to finite lists of fired words.
+Since the first price counts at least every new operand opening,
+the bound forces synchronization, even with the pruning. This
+contradicts strictness. The [iteration](extension/TwoEventWindows.lean)
+and its [specialization to both time directions](checks/TwoEvent.lean)
+keep the quantifiers explicit. At this stage the witnessing position
+may depend on the prices.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -703,8 +756,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. With the recurrence the replay matched 1,977 sets and 251 inputs.
+and with `--fresh`. With the overlapping histories the replay matched 2,001 sets and 254 inputs.
 The combined SHA-256 was
-`9b521c2e37f59846d1f5339696622d6b619e2562e538203081c7bb02a5fe5302`.
-The 239 modules were also compiled separately. The supplement is isolated
+`7d61ef216f3fc7d68baa6fcb252cbc1eb9b859c3bd78db64dd168d61c09c9b59`.
+The 242 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.
