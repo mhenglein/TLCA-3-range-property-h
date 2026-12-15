@@ -769,6 +769,52 @@ counts for every other symbol are weakly concave too, by taking its
 price arbitrarily large. The list can depend on the row and pruning.
 No bound on its multiplicities or the column lengths has been proved.
 
+## Which histories must become indistinguishable
+
+There is a separate obstruction on the **original** two lists of
+possible deletions. Call an equivalence on words predictive for R
+if any two R-steps starting in the same class end in the same class.
+There need not be a step from every word. Let E be the least such
+equivalence in the forward direction, and F the least in the reverse
+direction. Form these by closing reflexivity under symmetry,
+transitivity and the indicated rule for a pair of steps.
+
+If the interval is strict, there is a single operator history u
+on an actual excursion as above such that histories v on actual
+excursions with **arbitrarily many operand openings** satisfy both
+E(u,v) and F(u,v). Here R may be taken to be the original forced
+relation. The excursions can differ. Neither equivalence requires
+compatibility with any operations on words.
+
+For the [proof](extension/TwoEventClasses.lean), fix one possible
+start and one possible end. Choose a walk between them if any exists.
+The classes along this walk predict the classes on all other walks
+up to its length. If a walk continues beyond the last class and
+returns to it, choose one such nonempty return. Its finite list
+of classes predicts all continuations ending there, by cycling.
+Otherwise there is no continuation to consider. Hence finitely
+many classes cover all walks between the two finite lists. Repeat
+in reverse. Within some fixed intersection the operand counts on
+actual excursions must be unbounded. Use one of the words of this
+intersection as u. This argument concerns only the words actually
+needed in the projection proof.
+
+One [finite sufficient test](extension/TwoEventPhase.lean) assigns a
+vector of signed integer prices to each letter. Choose a function on
+the coordinates. On live matched words require the later total at
+each coordinate to equal the earlier total at its image. Require the
+same for both pairs of added brackets. Vector equality then predicts
+the next vector. If even one coordinate is nonnegative on all letters
+and positive at 2, equality follows from the obstruction above.
+
+On I (I I) two coordinates suffice. Interchange them. The first
+charges one for 2 and zero elsewhere. The second charges one for
+2, 4 and 10, minus two for 6 and zero elsewhere, using the names
+in the [checked example](checks/TwoEvent.lean). This handles the
+very match that defeated nonnegative monotone prices. It remains
+open whether actual strict intervals can meet the two-sided
+indistinguishability condition.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -800,8 +846,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. The replay matched 2,012 sets and 257 inputs.
+and with `--fresh`. The replay matched 2,023 sets and 259 inputs.
 The combined SHA-256 was
-`ac299fae8869b18132a87853ff6d705f3c363230dea588951e8ae7a8bb519941`.
-The 245 modules were also compiled separately. The supplement is isolated
+`d8da06284363fdbff1e3e77e06e931614586ef54532b3a1068d3a65ad2c71f24`.
+The 247 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.

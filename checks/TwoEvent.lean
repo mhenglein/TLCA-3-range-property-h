@@ -1,3 +1,4 @@
+import extension.TwoEventPhase
 import extension.TwoEventColumns
 import extension.TwoEventWindows
 import extension.TwoEventReplay
@@ -852,5 +853,68 @@ example {x y t : TwoEvent.History.L} {P Q : List Word} {z}
   refine ⟨_,_,_,r,d,l,k,w,fun u c h => ?_⟩
   obtain ⟨s,v,a,b⟩ := columns e c h
   exact ⟨s,fun _ t => (v _ t).1,a,b⟩
+
+end
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Classes.finite
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Classes.palette
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Classes.fixed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Classes.canonical
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Classes.least
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Classes.collision
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Classes.separate
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Classes.shiftClosed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Classes.prediction
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Classes.fuelBound
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Classes.phases
+
+namespace RangeH.Marks.Clock.TwoEvent.History.Examples
+open Classes
+
+-- On I (I I) the nonnegative price and a signed price interchange.
+private def price : Bool → Nat → Int
+  | false, i => if i = 2 then 1 else 0
+  | true, i => if i = 2 ∨ i = 4 ∨ i = 10 then 1 else if i = 6 then -2 else 0
+
+example : Classes.Common price Bool.not ∧ Match (Shift price Bool.not) lo hi ∧
+    ∀ u, Shape false lo.raw u → Shape false u hi.raw → H lo.raw u := by
+  have g : Classes.Common price Bool.not := by intro i; cases i <;> decide
+  have r : Match (Shift price Bool.not) lo hi := by
+    unfold lo hi I
+    refine .app ?_ (.abs ?_ (.var _ ?_)) (.abs ?_ (.var _ ?_)) <;>
+      intro i <;> cases i <;> decide
+  have p : Trip [[5]] s lo := .step (.beta (by decide) (.var _ _)
+      (.app (.abs (.var _ _)) (.abs (.var _ _)))) (.refl _)
+  have q : Trip [[9]] s hi := .step (.app (.abs (.var _ _))
+      (.beta (by decide) (.var _ _) (.abs (.var _ _)))) (.refl _)
+  have l : Match Eq s s := .app rfl (.abs rfl (.var _ rfl))
+    (.app rfl (.abs rfl (.var _ rfl)) (.abs rfl (.var _ rfl)))
+  exact ⟨g,r,phases g false (fun j => by simp [price]; split <;> decide)
+    (by decide) l q p r .interval⟩
+
+end RangeH.Marks.Clock.TwoEvent.History.Examples
+
+section
+open TwoEvent.History TwoEvent.History.Classes
+
+-- The same two-sided ambiguity must recur at actual events.
+example {x y t : TwoEvent.History.L} {P Q : List Word} {z}
+    (p : Trip P t x) (q : Trip Q t y) (i : Shape false x.raw z)
+    (j : Shape false z y.raw) (bad : ¬ H x.raw z) :
+    ∃ u, ∀ m, ∃ d e a b rs ps qs h, Match Eq d e ∧ Trip Q d a ∧ Trip P e b ∧
+      Match (Forced x y) b a ∧ Tape d rs ∧ Tape e rs ∧ Tape b ps ∧ Tape a qs ∧
+      Delete P rs ps ∧ Delete Q rs qs ∧ h ∈ rs ∧ Between (Edge ps qs) Q P h ∧
+      (∀ E, Predicts (Forced x y) E → E u h) ∧
+      (∀ F, Predicts (fun p q => Forced x y q p) F → F u h) ∧ m ≤ h.count 2 := by
+  have a : Match Eq t t := by
+    clear p q
+    induction t with
+    | v => exact .var _ rfl
+    | lam _ _ e => exact .abs rfl e
+    | ap _ _ _ l r => exact .app rfl l r
+  have b : ¬ Aim.interval.agrees t.raw t.raw y.raw x.raw := fun w => bad (w z i j)
+  obtain ⟨u,_,f⟩ := collision (forcedClosed x y) a q p (forcedMatch (approxTrans i j)) b
+  refine ⟨u,fun m => ?_⟩
+  obtain ⟨_,⟨_,_,_,_,_,_,_,_,e,l,r,h,_,_,_,_,_,s,t,g,d,_,a,b,v,k⟩,c,w,n⟩ := f m
+  exact ⟨_,_,_,_,_,_,_,_,e,l,r,h,s,t,g,d,a,b,v,k,fun _ => least c,fun _ => least w,n⟩
 
 end

@@ -263,3 +263,14 @@ RangeH.Marks.Clock.TwoEvent.History.Grid.triple Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.History.Grid.adjacent Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.History.Grid.consecutive Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.History.Grid.columns Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Classes.finite Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Classes.palette Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Classes.fixed Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Classes.canonical
+RangeH.Marks.Clock.TwoEvent.History.Classes.least
+RangeH.Marks.Clock.TwoEvent.History.Classes.collision Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Classes.separate Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Classes.shiftClosed Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Classes.prediction
+RangeH.Marks.Clock.TwoEvent.History.Classes.fuelBound Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Classes.phases Classical.choice Quot.sound propext
