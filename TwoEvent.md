@@ -1083,6 +1083,53 @@ if there is any cut with a reverse move for the prefix at I and a
 reverse move for the suffix at Ω. This does not require one reading
 that works throughout. Existence of such a cut in general is open.
 
+## Two single-leaf changes in the original classes
+
+One can now force changes of **actual ℋ-class** in the preceding
+infinite diagram. The changes are on inner prunings. Let P be
+membership in [F Ω], or any union of ℋ-classes containing [F Ω]
+and omitting [F I]. Keep Xᵢ, Zᵢ, Yᵢ in their original classes and
+keep the original layer counts and permissions on all four paths.
+In every row one can simultaneously choose
+
+    Xᵢ ⊑₀ aᵢ ⊏₀ bᵢ ⊑₀ Zᵢ ⊑₀ cᵢ ⊏₀ dᵢ ⊑₀ Yᵢ.
+
+* Deleting a single variable in bᵢ gives aᵢ. P holds on aᵢ and
+  fails on bᵢ. Deleting a different variable in dᵢ gives cᵢ.
+  P fails on cᵢ and holds on dᵢ.
+* Every proper intermediate pruning in either small interval has
+  the answer at the lower end. Here proper means it differs from
+  the upper end up to two-sided erasure. In particular deleting
+  **any** upper live variable absent from the lower term changes
+  the answer. Both selected variables are indispensable for
+  simultaneous agreement in the full Yᵢ. Each of their depths
+  tends to infinity.
+* The selected position in b₀ descends from the variable of I.
+  Within each small interval the next two terms lie between
+  reducts of the present two, with the same n layers. The new
+  selected leaf carries the previous one's letter. For each sign
+  separately there are infinitely many nested insertions in
+  these layers.
+
+For the [single-leaf step](extension/TwoEventPivot.lean), develop
+the two ends with the same choices. The lower result matches
+erasing the marked letter throughout the upper one. Restore
+the affected variables one at a time. At some restoration the
+answer changes in the required direction. Keep the address and
+minimize the upper term in this last interval subject to retaining
+its answer. The same cut on it still gives the previous lower end
+up to two-sided erasure, by structural intersection. This proves
+the condition on proper intermediates. The [other live variables](extension/TwoEventChoice.lean)
+follow because their deletion still lies above the lower end.
+
+To [iterate](extension/TwoEventBands.lean), first pull the upper
+path down through the second small interval and then the first.
+The two uses agree on the middle reduction by construction.
+Cross the resulting bottom reduction with the diagonal and repeat.
+For the initial second interval use the same restoration argument
+on l ⊑₀ r[λx.Ω/u] with the opposite answer. Only the full endpoints
+are asserted to remain in the three prescribed classes for general P.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -1110,6 +1157,14 @@ step reverses at I. The duplicated argument u X fails indivisibility
 as witnessed by u Ω and substitution of I, but is an atom at Ω.
 So the second step reverses at Ω and the cut gives equality.
 
+A separate test uses [Register.hide](extension/Register.lean)
+on the pairs (Ω, Ω), (I, Ω), (I, I). Unfold each register n times.
+Take P to mean being outside the middle ℋ-class. Both opposite
+single-leaf changes with the condition on all proper intermediates
+exist at depths at least n. This holds for all n. Projection
+excludes comparison of the last term back to the first. Thus the
+two signs and arbitrary depth alone do not resolve the return path.
+
 ## Replay
 
 Use Lean 4.33.1, commit `819816b2e0a3bf405af45ae5c7af2491d8f5bee6`.
@@ -1122,8 +1177,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. The replay matched 2,161 sets and 277 inputs.
+and with `--fresh`. The replay matched 2,181 sets and 280 inputs.
 The combined SHA-256 was
-`827d5f77cb4a6ad4a88c942a07a865d7c97248ced59dfdc726ebd1c4aefa10f5`.
-The 265 modules were also compiled separately. The supplement is isolated
+`39ec33a00aabd5407acb4b62c709566976f421f3192475b0f03ab005a2a8ed90`.
+The 268 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.

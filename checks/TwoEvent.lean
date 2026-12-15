@@ -1,3 +1,4 @@
+import extension.TwoEventBands
 import extension.TwoEventOrder
 import extension.TwoEventShift
 import extension.TwoEventShallow
@@ -1379,4 +1380,146 @@ example (c n) :
     H (ap (F x) ident) (ap (F x) bot) ∧ ¬ Indivisible (ap (v 0) x) :=
   test ⟨by simp [Bdd,delta],Iteration.callClosed c n⟩ (.beta _ _)
 end CheckSupply
+end
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.toggle
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Focus.strict
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Focus.keep
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Focus.live
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Cut.restrict
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Focus.sharpen
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Refines.step
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Through.event
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.findFocus
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Refines.shape
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Refines.enlarge
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Sharp.localChange
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Sharp.localNecessary
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Sharp.each
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Witness.next
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Witness.distinct
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Witness.forever
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.BandRun.away
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.BandRun.late
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.switches
+
+section
+open TwoEvent.Track TwoEvent.Words TwoEvent.Sites
+
+example {f l r : Tm} {ps qs} (c : Closed f)
+    (p : Serial (ap f ident) ps l) (q : Serial (ap f (v 0)) qs r) (a : Shape false l r)
+    (bad : ¬ H (ap f ident) (ap f bot)) :
+    ∃ u : Nat → TwoEvent.Track.Stage, (u 0).mid = l ∧ (u 0).top = inst r (lam bot) ∧
+      Through (fromList true ps) ps.length (TwoEvent.Track.initial f) (u 0).out ∧
+      (∀ d, ∃ t, ∀ i, t ≤ i →
+        d ≤ (u i).out.pos.count true ∧ d ≤ (u i).back.pos.count true) ∧
+      ∀ i, let s := u i
+           let t := u (i+1)
+           let b := ap f bot
+           H s.low b ∧ H s.mid (ap f ident) ∧ H s.top b ∧
+           Shape false s.low s.out.low ∧
+           TwoEvent.Track.Cut s.out.pos s.out.ix s.out.high s.out.low ∧
+           Shape false s.out.high s.mid ∧ Shape false s.mid s.back.low ∧
+           TwoEvent.Track.Cut s.back.pos s.back.ix s.back.high s.back.low ∧
+           Shape false s.back.high s.top ∧ s.out.pos ≠ s.back.pos ∧
+           H b s.out.low ∧ ¬ H b s.out.high ∧ ¬ H b s.back.low ∧ H b s.back.high ∧
+           (∀ z, Shape false s.out.low z → Shape false z s.out.high →
+             ¬ Shape true z s.out.high → H b z) ∧
+           (∀ z, Shape false s.back.low z → Shape false z s.back.high →
+             ¬ Shape true z s.back.high → ¬ H b z) ∧
+           Layers (fromList true ps) ps.length s.low t.low ∧
+           Layers (fromList true ps) ps.length s.mid t.mid ∧
+           Layers (fromList true ps) ps.length s.top t.top ∧
+           Layers (generated qs) qs.length s.low t.top ∧
+           Through (fromList true ps) ps.length s.out t.out ∧
+           Through (fromList true ps) ps.length s.back t.back := by
+  obtain ⟨u,j,k,b,d,h⟩ := switches (c := singleColour (ap f bot)) c p q a (.refl _)
+    (fun e => bad (H.symm e))
+  refine ⟨u,j,k,b,d.away,fun i => ?_⟩
+  obtain ⟨m,n,w⟩ := h i
+  obtain ⟨v,s⟩ := d i
+  have x : H (ap f bot) (u i).back.high := Classical.byContradiction v.right.2.1.last
+  exact ⟨m,n,w,v.left.1,v.left.2.1.cut,v.left.2.2,v.right.1,v.right.2.1.cut,v.right.2.2,
+    v.distinct,v.left.2.1.first,v.left.2.1.last,v.right.2.1.first,x,
+    fun _ i j k => v.sharp i j k,fun _ i j k => v.also i j k,s.lower,s.middle,s.upper,s.diagonal,s.left,s.right⟩
+
+namespace CheckRegister
+open RangeH.Code RangeH.Guard
+
+private def grow (x : Tm) : Nat → Tm
+  | 0 => Register.hide x
+  | n+1 => lam (ap (v 0) (grow x n))
+
+private theorem step {x} (cl : Closed x) (n) : Red (grow x n) (grow x (n+1)) := by
+  induction n with
+  | zero =>
+    have h := (Register.unfold x).trans
+      ((Red.apR ((Register.start x).mapRen Nat.succ) (c := v 0)).lam)
+    change Red _ (lam (ap (v 0) (ren _ (Register.hide x)))) at h
+    rw [(Register.hideClosed cl).weak] at h
+    exact h
+  | succ n ih => exact ih.apR.lam
+
+private theorem path {x} (cl : Closed x) (n) : Red (Register.hide x) (grow x n) := by
+  induction n with
+  | zero => exact .refl _
+  | succ n ih => exact ih.trans (step cl n)
+
+private theorem under {x y} (h : Approx x y) (n) : Approx (grow x n) (grow y n) := by
+  induction n with
+  | zero => exact Register.shape.mpr h
+  | succ n ih => exact .abs (.app (.var _) ih)
+
+private theorem deep {x y} (_h : Approx x y) (n) (p) (l : Live (grow y n) p)
+    (e : ¬ Live (grow x n) p) : n ≤ p.count true := by
+  induction n generalizing p with
+  | zero => omega
+  | succ n ih =>
+    cases l with
+    | under l =>
+      cases l with
+      | left _ v =>
+        cases v
+        exact (e (.under (.left (.app (.var _ _)) (.here _)))).elim
+      | right _ v =>
+        have t := ih _ v (fun w => e (.under (.right (.app (.var _ _)) w)))
+        simpa using Nat.succ_le_succ t
+
+private def X := box bot bot
+private def Y := box ident bot
+private def Z := box ident ident
+private def C := (singleColour (Register.hide Y)).other
+
+-- Both signs of the same class test at growing depths without a return path.
+example (n : Nat) :
+    (∃ s t, Refines C (grow X n) (grow Y n) s ∧ Sharp C s.low s.high ∧
+      Refines C.other (grow Y n) (grow Z n) t ∧ Sharp C.other t.low t.high ∧
+      n ≤ s.pos.count true ∧ n ≤ t.pos.count true) ∧
+      ¬ Below (grow Z n) (grow X n) := by
+  have cl : Closed X := boxBdd co co
+  have cm : Closed Y := boxBdd ci co
+  have cr : Closed Z := boxBdd ci ci
+  have a : Approx X Y := boxApprox (blank _) (.refl _ _)
+  have b : Approx Y Z := boxApprox (.refl _ _) (blank _)
+  have i : C.on (grow X n) := by
+    intro h
+    have e : H Y X := Register.equal.mp (H.trans h (path cl n).eqH.symm)
+    exact H.neBot (((projL ident bot).eqH.symm.trans (H.app e (.refl _))).trans
+      (projL bot bot).eqH)
+  have j : ¬ C.on (grow Y n) := fun h => h (path cm n).eqH
+  have k : C.on (grow Z n) := by
+    intro h
+    have e : H Y Z := Register.equal.mp (H.trans h (path cr n).eqH.symm)
+    exact H.neBot (((projR ident ident).eqH.symm.trans (H.app e.symm (.refl _))).trans
+      (projR ident bot).eqH)
+  obtain ⟨s,f,v⟩ := findFocus (c := C) (under a n) i j
+  obtain ⟨t,g,w⟩ := findFocus (c := C.other) (under b n) j (fun h => h k)
+  refine ⟨⟨_,_,f,v,g,w,deep a n _ (f.2.1.live.mono f.2.2)
+    (fun l => f.2.1.cut.missing (l.mono f.1)),deep b n _ (g.2.1.live.mono g.2.2)
+    (fun l => g.2.1.cut.missing (l.mono g.1))⟩,?_⟩
+  intro bad
+  have e : Below Z X := Register.order.mp
+    ((Below.eq (path cr n).eqH).trans (bad.trans (.eq (path cl n).eqH.symm)))
+  obtain ⟨_,_,p,q,l⟩ := e.project.1.directed
+  exact not_sol_bot ((l.sol (sol_ident.fwd p)).back q)
+end CheckRegister
 end

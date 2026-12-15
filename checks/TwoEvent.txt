@@ -412,3 +412,23 @@ RangeH.Marks.Clock.TwoEvent.Absorb.Gain.conflict Classical.choice Quot.sound pro
 RangeH.Marks.Clock.TwoEvent.Absorb.ordered Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.Absorb.commonThreshold Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.Absorb.cut Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.toggle Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Focus.strict
+RangeH.Marks.Clock.TwoEvent.Track.Focus.keep Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Focus.live Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Cut.restrict Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Focus.sharpen Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Refines.step Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Through.event Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.findFocus Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Refines.shape Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Refines.enlarge Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Sharp.localChange Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Sharp.localNecessary Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Sharp.each Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Witness.next Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Witness.distinct Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Witness.forever Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.BandRun.away Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.BandRun.late Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.switches Classical.choice Quot.sound propext
