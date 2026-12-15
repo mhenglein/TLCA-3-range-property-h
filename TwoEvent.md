@@ -941,6 +941,93 @@ Every contraction with body x x … x, associated to the left with
 any number of copies, passes this depth test. The padded identity
 rows pass it in arbitrary contexts for every index.
 
+## A finite test with signed counts
+
+Label constructors by distinct names, retaining 0 through 3 for
+brackets as in the history construction. Start with a return
+
+    X ⊑₀ Y,      X →* A,      Y →* B,      B ⊑₀ A.
+
+Names agree on the live part of X. At **each** position live in B
+add up the prices of the letters of its history, and likewise
+at the same position in A. Write P f and Q f for the resulting
+columns for B and A respectively. Prices are arbitrary integers
+on a fixed list of d names, zero everywhere else including on
+brackets. A repeated letter contributes repeatedly.
+
+For the open certificate F I →* l ⊑₀ r ←* F u take
+
+    X = F (λx.Ω),   Y = F I,   A = r[λx.Ω/u],   B = l.
+
+Give the variable leaf of the input I a private name, 4. Let e
+charge one for 4 and zero elsewhere. The following is sufficient
+for F I =ℋ F Ω. Find d+1 columns of prices f₀,…,f_d with
+
+    f₀ = e,       Q f₀ = 0,       P fᵢ = Q fᵢ₊₁  for 0 ≤ i < d.
+
+All equations are on the **two given reductions**. It also suffices
+to terminate a chain with zero at any earlier point. There is no
+bound on how far the eventual equalizing reductions may go. A
+solution over the rationals works by clearing denominators, since
+nonzero scalar multiples detect the same vanishing.
+
+Call f null at a labelled term if some reduct has zero total at
+every live constructor. This property persists along reductions.
+Indeed zero on live constructors persists since substitution and
+firing add prices and never introduce live syntax out of a dead
+subterm. The labelled square joins the vanishing reduct with
+any other reduct. Nullity passes down any structural comparison
+matching prices at the live positions of the smaller term, by
+copying the witnessing reduction. In particular, if P f = Q g
+and g is null at Y then f is null at Y. Go down from Y to X,
+forward to A, down to B with the changed prices, and back up the
+reduction to Y. This is the [transfer lemma](extension/TwoEventSigned.lean).
+
+To prove the [dimension bound](extension/TwoEventFlag.lean) put
+K₀ = {0}, Kᵢ₊₁ = {f | Q f = P g for some g in Kᵢ}.
+These are increasing subgroups closed under integer multiples.
+We have fᵢ in Kᵢ₊₁. If any nonzero multiple of fᵢ is already
+in Kᵢ, subtract the witnessing chain of length i from the scaled
+initial segment. The last difference is zero. Apply transfer
+backwards i times. Thus a nonzero multiple of f₀ is null, so f₀
+is null. Otherwise the d+1 columns are independent. Indeed one can
+eliminate a coordinate nonzero on f₀ from all later columns
+by multiplying each by the pivot and subtracting a multiple
+of f₀. Each later column still avoids its earlier subgroup
+even after any nonzero scaling. Drop the first column and that
+coordinate and repeat. This cannot continue beyond d coordinates.
+
+To recover [erasure](extension/TwoEventErase.lean), replace a whole
+subterm by Ω whenever its root history contains 4. One labelled
+parallel step and the corresponding choices on the erasure
+produce erasures again, up to matching dead subterms. In a β step
+an erased operator makes the application dead, and the name in
+its history marks the result root. Otherwise erasure commutes with
+the substitution. Thus nullity of e implies agreement after common
+development with the initial erasure. In the [input case](extension/TwoEventShift.lean)
+this erasure is F (λx.Ω). The same reasoning applies to a whole
+structural interval when the named erasure is below its middle.
+
+The [two checked forks](checks/TwoEvent.lean) illustrate the
+constraint on copying. In the first take
+
+    F u = (λa.(λb.I) u) I.
+
+After supplying the input, fire the outer redex for B and the
+inner one for A. Price the input leaf, then the leaf of the final
+I, then nothing. This works. In the second take
+
+    F u = (λg.(λa.(λb.g) u) g) I.
+
+Contract the redex supplying g on both sides before making the
+same two choices. Both results still have raw term (λb.I) I.
+But the two I bodies on the Q side now have exactly the same
+history, where the P side requires prices zero and one. No first
+shift exists. This example refutes universal solvability on a
+prescribed pair of reductions. Both inputs give equal outputs.
+The issue is whether some further choice of reductions can always
+remove the conflicts introduced by sharing.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -972,8 +1059,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. The replay matched 2,091 sets and 268 inputs.
+and with `--fresh`. The replay matched 2,122 sets and 272 inputs.
 The combined SHA-256 was
-`93b597a2b9f2c01467ac926e58c9187dfa711d05674c43a2f7b616cc582d766f`.
-The 256 modules were also compiled separately. The supplement is isolated
+`8ef05f2341896e2305eea13d92348f84ca97144af1c07c237566a932fd92db06`.
+The 260 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.

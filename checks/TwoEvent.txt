@@ -342,3 +342,34 @@ RangeH.Marks.Clock.TwoEvent.Words.rawReplace Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.Words.keepPlug propext
 RangeH.Marks.Clock.TwoEvent.Words.anyLive Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.Words.extra Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.zero Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.closed Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Dormant.forward Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Dies.forward Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Dies.back Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Dies.down Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.atSame
+RangeH.Marks.Clock.TwoEvent.History.Signed.transfer Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.diffuse Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.scale Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.combine Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.multiply Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Dies.unscale Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.dormantZero
+RangeH.Marks.Clock.TwoEvent.History.Signed.zeroStage Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Stage.more Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Stage.diff Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.width Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Lift.on Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Lift.finite Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.strip.below Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.strip.sync Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Dies.erase Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Lift.interval Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.ends Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.paired Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.source Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.clean Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.given Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Lift.input Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.obstruction Classical.choice Quot.sound propext
