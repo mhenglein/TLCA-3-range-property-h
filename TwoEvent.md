@@ -596,6 +596,82 @@ application therefore reduces to any supplied payload by permitted
 steps as well. The checks use an arbitrary enclosing context and
 leave the competing reduction unrestricted.
 
+## Recurrence with the original contraction lists
+
+Start with a strict fork
+
+    S →* X ⊑₀ M ⊑₀ Y ←* S,     X ≠ℋ M.
+
+Choose any list of single contractions for each arrow. The two lists
+give independent tests. The first list is used at Y, the second at X.
+To use a contraction (λx.B) A from a list, substitute once for outside
+variables and reduce the body and argument separately. For the first
+list allow structural pruning of the resulting components. For the
+second allow structural enlargement. A solvable instance requires the
+original redex to have been solvable. These permissions persist under
+substitution and internal reductions. Indeed one can follow internal
+steps on the changed pair back through the structural comparison.
+Write h for the resulting restriction, fixing one list throughout.
+
+Call a term a starting point if it is the top (first list) or bottom
+(second list) of a nonflat structural interval whose endpoints reduce
+to a common term, with the path from that point using h. A term
+qualifies if it reaches a starting point by h alone. Every qualifying
+term has a distinct mutually comparable partner. Give it one unit plus
+the weights of its children. Give a nonqualifying term weight zero.
+Thus one counts only the connected qualifying part at the root.
+
+[The recurrence](extension/TwoEventSites.lean) is as follows. From any
+qualifying term there is a path, using h and descent to children, to
+a redex allowed by h. All terms along this path qualify. Firing this
+redex strictly increases weight. The contractum and **at least one
+immediate child of it** qualify. Repeat starting at that child, with
+the same list, the same direction and no extra permission. In
+particular no chosen term or intermediate can be ℋ-equal to any
+of the original growing calls, the repacked calls or their repacked
+stream. The preceding leaf bound and this new weight test need not
+select the same site.
+
+Here is the proof. Commute the two paths of the fork. The common
+reduct supplies the initial interval with the required restricted
+path. From any starting point, the common reduct is a new starting
+point. Copy the restricted path through the middle to the other
+endpoint in the allowed direction. Commute that copy with the other
+path. The new middle remains different in ℋ, since it is an ordinary
+reduct of the old one.
+
+Among starting points reachable from the given term by the permitted
+moves, minimize the weight, breaking ties by length of the complete
+run of root events. If the restricted path does not increase weight,
+the common reduct has the same weight and the same run length. The
+other endpoint also has that length, by structural comparison and
+solvability. Thus at an application both paths split without firing
+the root. At an abstraction both pass under the binder. At least one
+child now has its own nonflat interval with the same restriction,
+contradicting minimality. A variable cannot give a nonflat interval.
+
+So the restricted path increases weight. Locate a step where it
+increases, developing the children of a parallel contraction before
+the root. Qualification propagates backwards along permitted steps.
+Consequently an increase in a child can be followed down while
+keeping every enclosing term qualified. At the chosen root firing
+the initial weight is positive, so the final weight is at least two,
+as required.
+
+[Application to both time directions](extension/TwoEventReplay.lean)
+uses the open slices. Supply I to get the common source and the
+structural interval, retaining just the permissions supplied by each
+**open** list. This adds no automatic permission to fire either fixed
+call. In the backward case the left slice is W(I,u), the right one
+W(u,q). Structural order still determines which list permits pruning.
+
+The next question is whether the two recurrences can be made
+compatible with one another and the original structural middle.
+At present each recurrence can select a new interval independently.
+There is no proof that the qualifying region comes from a split
+argument alone. Substitution may activate a computation even when
+the function and argument separately have no distinct partners.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -627,8 +703,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. With the growth test the replay matched 1,956 sets and 249 inputs.
+and with `--fresh`. With the recurrence the replay matched 1,977 sets and 251 inputs.
 The combined SHA-256 was
-`f176ffbe4261f09073f34987b6bcf293cf931ba38d171c683c6b2470176c521a`.
-The 237 modules were also compiled separately. The supplement is isolated
+`9b521c2e37f59846d1f5339696622d6b619e2562e538203081c7bb02a5fe5302`.
+The 239 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.

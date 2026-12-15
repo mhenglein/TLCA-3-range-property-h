@@ -1,3 +1,4 @@
+import extension.TwoEventReplay
 import extension.TwoEventWeight
 import extension.TwoEventWaiver
 import extension.TwoEventRoute
@@ -711,3 +712,59 @@ end
 #print axioms RangeH.Marks.Clock.TwoEvent.Growth.exposed
 #print axioms RangeH.Marks.Clock.TwoEvent.Growth.slices
 #print axioms RangeH.Marks.Clock.TwoEvent.Growth.refineBoth
+
+section
+open TwoEvent.Sites
+
+-- The two paths have opposite permissions for changing an instance.
+example {x m y w} {ps qs : List Contraction} (p : Serial w ps x) (q : Serial w qs y)
+    (l : Shape false x m) (r : Shape false m y) (e : ¬ H x m) :
+    (∃ c ∈ ps, ∃ s f a g b u, Red (sub (up s) c.body) f ∧ Red (sub s c.arg) a ∧
+      Shape false g f ∧ Shape false b a ∧ Sol (ap (lam c.body) c.arg) ∧
+      Tied (inst g b) ∧ Child (inst g b) u ∧ Tied u ∧
+      ∃ t v z w, (fromList true ps).Path u t ∧ Shape false v z ∧ Shape false z t ∧
+        ¬ H t z ∧ Red v w ∧ (fromList true ps).Path t w) ∧
+    (∃ c ∈ qs, ∃ s f a g b u, Red (sub (up s) c.body) f ∧ Red (sub s c.arg) a ∧
+      Shape false f g ∧ Shape false a b ∧ Sol (ap (lam c.body) c.arg) ∧
+      Tied (inst g b) ∧ Child (inst g b) u ∧ Tied u ∧
+      ∃ t v z w, (fromList false qs).Path u t ∧ Shape false t z ∧ Shape false z v ∧
+        ¬ H t z ∧ (fromList false qs).Path t w ∧ Red v w) := by
+  obtain ⟨a,b⟩ := both p q l r e
+  constructor
+  · obtain ⟨_,d,_,_,_,⟨h,_,_,⟨_,i,j⟩,f,g⟩,_,_,k,c,t,_,v,_,_,_,z,w,u⟩ := again a
+    exact ⟨_,d,_,_,_,_,_,_,i,j,f,g,h (k.live.back (.beta _ _)),k,c,t,
+      _,_,_,_,v,z.last,z.first,z.strict,u,w⟩
+  obtain ⟨_,d,_,_,_,⟨h,_,_,⟨_,i,j⟩,f,g⟩,_,_,k,c,t,_,v,_,_,_,z,w,u⟩ := again b
+  exact ⟨_,d,_,_,_,_,_,_,i,j,f,g,h (k.live.back (.beta _ _)),k,c,t,
+    _,_,_,_,v,z.first,z.last,z.strict,w,u⟩
+
+example {d h u} (k : Leads d h u) (c n) :
+    (¬ H u (Iteration.call c n)) ∧ (¬ H u (RepackedRows.call n)) ∧
+    (¬ H u RepackedRows.stream) :=
+  ⟨fun e => Iteration.noTie none (k.tied.congr (e.trans (Iteration.callRed c n).eqH)),
+    fun e => RepackedRows.noTie n (k.tied.congr e),
+    fun e => RepackedRows.streamFree (k.tied.congr e)⟩
+
+end
+
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Problem.leads
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Leads.back
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Gap.tied
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Leads.tied
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Gap.slide
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Gap.descend
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.positive
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Child.less
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Route.endpoints
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Route.trans
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Site.leads
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Leads.find
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Leads.repeatSite
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.copied
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.given
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.fork
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.mirror
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.again
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.both
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.slices
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.backward
