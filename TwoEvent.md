@@ -1028,6 +1028,61 @@ prescribed pair of reductions. Both inputs give equal outputs.
 The issue is whether some further choice of reductions can always
 remove the conflicts introduced by sharing.
 
+## Reversing an open template after substitution
+
+Use an environment s to read a template b as b[s]. A [move](extension/TwoEventAbsorb.lean)
+from (s,b) to (t,a) gives b[s] =ℋ a[t] and sends each pruning of b to
+a pruning of a by another such move. The constructors include ordinary
+transport, a change of variables with equal interpreted values, and
+replacement of an atom by anything with the same value. Here an atom
+is a template whose every pruning either becomes unsolvable or agrees
+with it in ℋ after substitution. One can also bind an entry back into
+a redex. Moves compose and work under applications and abstractions.
+
+If a ⊑₀ m ⊑₀ b and there is a move from (s,b) to (s,a), then b[s] =ℋ m[s].
+Indeed m moves to a pruning of a. Repeat with top m. Live size drops
+unless m already matches b on both sides. In particular, suppose
+sᵢ =ℋ dᵢ[s] for every component of a simultaneous substitution d.
+Then b[d] →* a suffices. The fixed points need no uniform unfolding.
+For instance, if b[C(x)] →* b[x], d ⊑₀ t ⊑₀ C and U =ℋ d[U],
+then b[U] =ℋ b[t[U]]. Run the absorption plan also on b[d] and b[t]
+to obtain the lower end and middle.
+
+A [reverse β step](extension/TwoEventValue.lean) works if the argument
+is an atom in the local environment, regardless of multiplicity.
+Replace each copy by the variable carrying the argument's value, then
+bind. In both orientations the two open W slices move to each other
+when read at I. Thus a reverse move along the upper arm suffices.
+
+## A common threshold on the upper arm
+
+For two distinct ℋ-classes α, β take a [chain](extension/TwoEventColours.lean)
+of nested prunings whose values after interpretation are alternately
+in α, β, α, …, α. Count pairs of changes. The count is bounded by half
+the live size. Every move preserves attainability of each count by
+repeated lifting of the next pruning, starting at the top.
+
+In the original test take α = [D A], β = [D Z] and read the slices at I.
+Use the maximum n ending at X. It bounds the count ending at the source
+of the upper arm since this source moves to X. At Y one can append U
+and Y to reach n+1. On **every** serialization of the upper arm there is
+a [first gain](extension/TwoEventOnset.lean) of that count. The redex
+must duplicate its operand. The operand, its contractum and the entire
+result in context must each have a pruning with solvable value in a
+different ℋ-class after the relevant substitution.
+
+For closed F with F I →* l ⊑₀ r ←* F u use α = [F Ω], β = [F I].
+Now allow chains to end at any pruning. Maximize at l to get n.
+Starting with F Ω ⊑₀ F u and moving to l at I ensures existence.
+At I the count on F u is at most n. At Ω the count on r is at least n+1
+since l is closed and one can append l and r. Every count attained
+under Ω is attained under I as well. Simply put Ω in place of u in
+the whole chain. Consequently on any upper list the [first crossing](extension/TwoEventOrder.lean)
+of n+1 at I occurs **at or before** that at Ω. Equality follows
+if there is any cut with a reverse move for the prefix at I and a
+reverse move for the suffix at Ω. This does not require one reading
+that works throughout. Existence of such a cut in general is open.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -1047,6 +1102,14 @@ which is why the first step still qualifies. Thus the result covers
 these reductions even inside a larger program where absence of a
 distinct partner for the entire program has not been established.
 
+The common threshold also applies with X = (λz.δ) (call c n),
+where δ = λx.x x, c is any of the growing input choices and n arbitrary.
+Take F = λu.(λa.λh.h (a a)) (u X). Fire both redexes on both arms.
+The I side has a dead child since I X reduces to δ. The upper first
+step reverses at I. The duplicated argument u X fails indivisibility
+as witnessed by u Ω and substitution of I, but is an atom at Ω.
+So the second step reverses at Ω and the cut gives equality.
+
 ## Replay
 
 Use Lean 4.33.1, commit `819816b2e0a3bf405af45ae5c7af2491d8f5bee6`.
@@ -1059,8 +1122,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. The replay matched 2,122 sets and 272 inputs.
+and with `--fresh`. The replay matched 2,161 sets and 277 inputs.
 The combined SHA-256 was
-`8ef05f2341896e2305eea13d92348f84ca97144af1c07c237566a932fd92db06`.
-The 260 modules were also compiled separately. The supplement is isolated
+`827d5f77cb4a6ad4a88c942a07a865d7c97248ced59dfdc726ebd1c4aefa10f5`.
+The 265 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.

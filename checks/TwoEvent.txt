@@ -373,3 +373,42 @@ RangeH.Marks.Clock.TwoEvent.History.Signed.clean Classical.choice Quot.sound pro
 RangeH.Marks.Clock.TwoEvent.History.Signed.given Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.History.Signed.Lift.input Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.History.Signed.obstruction Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.Atom.lower Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.Move.eq Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.Move.dead Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.Move.down Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.Move.squeeze Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.fixed Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.single Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.insert Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.Atom.weaken Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.Atom.plain Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.Atom.var Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.Atom.ident Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.separate Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.expand Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.crossing Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.diagonalMoves Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.slices Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.Chain.top
+RangeH.Marks.Clock.TwoEvent.Absorb.Chain.move Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.Chain.bound Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.peak Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.around
+RangeH.Marks.Clock.TwoEvent.Absorb.split Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.irreversibility Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.Jump.conflict Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.first Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.onset Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.forward Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.backward Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.both Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.Has.move Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.Has.under Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.Has.above Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.Has.read Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.most Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.Gain.conflict Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.ordered Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.commonThreshold Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Absorb.cut Classical.choice Quot.sound propext

@@ -1,3 +1,4 @@
+import extension.TwoEventOrder
 import extension.TwoEventShift
 import extension.TwoEventShallow
 import extension.TwoEventWidth
@@ -1259,3 +1260,123 @@ example : Return (low shared) (high shared) two one ∧ one.raw = two.raw ∧
   exact .app (.refl _) absBot
 
 end RangeH.Marks.Clock.TwoEvent.History.Signed.Checks
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.Atom.lower
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.Move.eq
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.Move.dead
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.Move.down
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.Move.squeeze
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.fixed
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.single
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.insert
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.Atom.weaken
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.Atom.plain
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.Atom.var
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.Atom.ident
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.separate
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.expand
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.crossing
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.diagonalMoves
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.slices
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.Chain.top
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.Chain.move
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.Chain.bound
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.peak
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.around
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.split
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.irreversibility
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.Jump.conflict
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.first
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.onset
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.forward
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.backward
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.both
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.Has.move
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.Has.under
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.Has.above
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.Has.read
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.most
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.Gain.conflict
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.ordered
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.commonThreshold
+#print axioms RangeH.Marks.Clock.TwoEvent.Absorb.cut
+
+section
+open TwoEvent.Absorb
+example (s d : Env) (a m b : Tm)
+    (e : ∀ i, H (s i) (sub s (d i))) (h : Red (sub d b) a)
+    (l : Shape false a m) (r : Shape false m b) : H (sub s b) (sub s m) :=
+  fixed e (.red h) l r
+example (u d t x b : Tm) (k : H u (inst d u)) (l : Shape false d t) (r : Shape false t x)
+    (h : Red (sub (push x (fun i => v (i+1))) b) b) :
+    H (inst b u) (inst b (inst t u)) := TwoEvent.Absorb.insert k l r h
+example (a b z l r : Tm) (_ : Closed a) (_ : Closed b) (_ : Closed z)
+    (s : Sol (ap D a)) (_ : Sol (ap D b)) (_ : Sol (ap D z))
+    (m : Turns 2 (ap D a) (ap D b)) (p : Red a l) (q : Red b r)
+    (i : Shape false l z) (j : Shape false z r) (bad : ¬ H (ap D a) (ap D z)) :
+    ∃ w₀ w x y u n, (w₀ = ident ∨ w₀ = Tm.v 0) ∧ Red a (lam (inst w w₀)) ∧
+      Red b (lam (TwoEvent.right w)) ∧ Red (inst w w₀) x ∧ Red z (lam u) ∧
+      Red (TwoEvent.right w) y ∧ Shape false x u ∧ Shape false u y ∧
+      Chain (ap D a) (ap D z) supply n x ∧
+      ∀ ps, Serial (TwoEvent.right w) ps y → ∃ c ∈ ps,
+        (¬ Chain (ap D a) (ap D z) supply (n+1) c.start) ∧
+        Chain (ap D a) (ap D z) supply (n+1) c.finish ∧
+        2 ≤ uses 0 c.body ∧ ∃ t, Shape false t c.arg ∧ Sol (sub (localAt c.ctx supply) t) ∧
+        ¬ H (sub (localAt c.ctx supply) t) (sub (localAt c.ctx supply) c.arg) := by
+  obtain ⟨_,_,_,_,_,e,f,g,t,k,h,l,r,n,v,_,w⟩ := forward s m p q i j bad
+  refine ⟨_,_,_,_,_,n,e,f,g,t,k,h,l,r,v,?_⟩
+  intro ps a
+  obtain ⟨_,e,d⟩ := w ps a
+  exact ⟨_,e,d.1,d.2,d.conflict.1,d.conflict.2.1⟩
+example (f l r : Tm) (c : Closed f) (p : Red (ap f ident) l) (q : Red (ap f (v 0)) r)
+    (i : Shape false l r) (d : ¬ H (ap f ident) (ap f bot)) :
+    let a := ap f bot
+    let b := ap f ident
+    ∃ n, (∃ u, Shape false u l ∧ Chain a b supply n u) ∧
+      (¬ Has a b supply (n+1) l) ∧ (¬ Has a b supply (n+1) (ap f (v 0))) ∧
+      Has a b zero (n+1) r ∧ ∀ ps, Serial (ap f (v 0)) ps r →
+        (∃ c ∈ ps, Gain a b supply (n+1) c ∧ Gain a b zero (n+1) c) ∨
+        ∃ i c j d k, ps = i ++ (c :: (j ++ (d :: k))) ∧
+          Gain a b supply (n+1) c ∧ Gain a b zero (n+1) d :=
+  commonThreshold c p q i d
+
+namespace CheckSupply
+open RangeH.Code
+private def pair := lam (ap (v 0) (ap (v 1) (v 1)))
+private def body (x) := ap (lam pair) (ap (v 0) x)
+private def F (x) := lam (body x)
+private theorem test {x : Tm} (c : Closed x) (e : Red x delta) :
+    H (ap (F x) ident) (ap (F x) bot) ∧ ¬ Indivisible (ap (v 0) x) := by
+  have k : Closed (F x) := by
+    exact ⟨by simp [Bdd,pair],Nat.zero_lt_succ _,embed c 1⟩
+  have f (t : Tm) : Red (ap (F x) t) (ap (lam pair) (ap t x)) := by
+    have h := Red.beta (body x) t
+    change Red _ (ap (lam pair) (ap t (sub (push t v) x))) at h
+    rw [c.fixed] at h
+    exact h
+  have d : Red (ap ident x) delta := (Red.beta (v 0) x).trans e
+  have g : Red (ap (wk (ap ident x)) (wk (ap ident x))) bot :=
+    (d.mapRen Nat.succ).ap (d.mapRen Nat.succ)
+  have j : Shape false (inst pair (ap ident x)) (inst pair (ap (v 0) x)) :=
+    .abs (.app (.var _) (.erase (fun h => not_sol_bot (h.fwd g)) (by simp)))
+  have l : Move supply (ap (lam pair) (ap (v 0) x)) supply (ap (F x) (v 0)) := by
+    have m := expand (Atom.var supply 0) (body x)
+    change Move _ (ap (lam pair) (ap (v 0) (sub (push (v 0) v) x))) _ _ at m
+    rw [c.fixed] at m
+    exact m
+  have a : Atom zero (ap (v 0) x) := by
+    intro t h s
+    have u := (h.mapSub (s := zero) (r := zero) (fun _ => .refl _ _)).sol s
+    exact (not_sol_bot u.left).elim
+  refine ⟨cut k ((f ident).trans (.beta _ _)) ((f (v 0)).trans (.beta _ _)) j l
+    (expand a _),?_⟩
+  intro z
+  have h := (z _ (.app (.var _) (blank _)) (.app (.var _ _))).uniform supply
+  rw [sub,sub,co.fixed,sub,c.fixed] at h
+  have ds : Sol delta := .under (.app (.var _ _))
+  exact not_sol_bot ((h.symm.sol (ds.back d)).fwd (Red.beta (v 0) bot))
+example (c n) :
+    let x := ap (lam delta) (Iteration.call c n)
+    H (ap (F x) ident) (ap (F x) bot) ∧ ¬ Indivisible (ap (v 0) x) :=
+  test ⟨by simp [Bdd,delta],Iteration.callClosed c n⟩ (.beta _ _)
+end CheckSupply
+end
