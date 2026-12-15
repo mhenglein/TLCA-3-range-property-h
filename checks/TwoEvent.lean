@@ -1,4 +1,8 @@
 import extension.TwoEventBody
+import extension.TwoEventDemand
+import extension.TwoEventMinimum
+import extension.TwoEventSwitch
+import extension.TwoEventTransfer
 import extension.GrowingDemand
 import extension.RecurrentLimit
 import extension.PaddedTest
@@ -62,3 +66,119 @@ example (x t : Tm) (n : Nat)
 #print axioms RangeH.Marks.Clock.TwoEvent.refineInterval
 #print axioms RangeH.Marks.Clock.TwoEvent.diagonal
 #print axioms RangeH.Marks.Clock.TwoEvent.slices
+
+-- Supply I only in the free variable that corresponds to the first
+-- argument of W. The second argument is unchanged. No closedness
+-- of the observer is needed.
+example (w f : Tm) (h : Below (inst w (v 0)) (sub (up (push ident v)) w)) :
+    Sol (ap f (sub (push ident (push ident v)) w)) ↔
+      Sol (ap f (sub (push ident (push bot v)) w)) := by
+  simpa only [TwoEvent.right,inst_up] using TwoEvent.observe f h
+
+-- The transposed slice W(u,I) is genuinely different. With W(u,v)
+-- equal to u(v I) the two slices both reduce to u I, although
+-- replacing u by Ω destroys convergence at (I,I).
+example :
+    let w := ap (v 1) (ap (v 0) ident)
+    Below (inst w ident) (TwoEvent.right w) ∧ Sol (inst (TwoEvent.right w) ident) ∧
+      ¬ Sol (sub (push ident (push bot v)) w) := by
+  have red : Red (ap ident ident) ident := .beta _ _
+  exact ⟨.eq (red.apR.eqH.trans (H.beta (v 0) (ap (v 0) ident)).symm),
+    sol_ident.back ((Red.beta (v 0) (ap ident ident)).trans red),
+    fun s => not_sol_bot s.left⟩
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.same
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.opened
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.rename
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.subst
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.plug
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.parallel
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.reduce
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.erase
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.pull
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.transfer
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.advance
+#print axioms RangeH.Marks.Clock.TwoEvent.Admits.run
+#print axioms RangeH.Marks.Clock.TwoEvent.Admits.erase
+#print axioms RangeH.Marks.Clock.TwoEvent.diagonalDemand
+#print axioms RangeH.Marks.Clock.TwoEvent.observe
+
+open RangeH.Marks.Clock.TwoEvent.Switch in
+example : AntisymmetricH ↔ ∀ f l r, Closed f → Sol (ap f ident) →
+    Red (ap f ident) l → Red (ap f (v 0)) r → Shape false l r →
+    H (ap D (lam (ap D (lam (ap (v 1) (ap (v 0) (ap f (v 0))))))))
+      (ap D (lam (ap (v 0) (inst r bot)))) :=
+  TwoEvent.Switch.criterion
+
+#print axioms RangeH.Marks.Clock.TwoEvent.Switch.event
+#print axioms RangeH.Marks.Clock.TwoEvent.Switch.first
+#print axioms RangeH.Marks.Clock.TwoEvent.Switch.second
+#print axioms RangeH.Marks.Clock.TwoEvent.Switch.read
+#print axioms RangeH.Marks.Clock.TwoEvent.Switch.start
+#print axioms RangeH.Marks.Clock.TwoEvent.Switch.openLower
+#print axioms RangeH.Marks.Clock.TwoEvent.Switch.comparison
+#print axioms RangeH.Marks.Clock.TwoEvent.Switch.realise
+#print axioms RangeH.Marks.Clock.TwoEvent.Switch.criterion
+
+-- A strict forward call with an open certificate on the left would
+-- force a literal, indispensable identity after erasing the right input.
+example (f l r : Tm) (c : Closed f) (s : Sol (ap f ident))
+    (p : Red (ap f (v 0)) l) (q : Red (ap f (v 0)) r)
+    (h : Approx (inst l ident) r)
+    (bad : ¬ H (ap D (TwoEvent.Switch.A f)) (ap D (lam (ap (v 0) (inst r bot))))) :
+    ∃ C, Slot C ∧ inst r bot = C ident ∧ Below (C ident) (C bot) ∧
+      ∀ n, ¬ Shape true (passes n (C bot)) (passes n (C ident)) := by
+  have v := p.mapSub (s := push ident Tm.v) (r := push ident Tm.v) (fun _ => .refl _)
+  rw [sub,c.fixed] at v
+  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,e⟩ := TwoEvent.Switch.realise c s v q h
+  obtain ⟨_,_,_,a,_,b,_,_,d,_,w⟩ := TwoEvent.transfer c p q h (fun g => bad (e.mpr g))
+  exact ⟨_,a,b,d,fun n t => w ⟨n,t⟩⟩
+
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.lower
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.pick
+#print axioms RangeH.Marks.Clock.TwoEvent.normalTransfer
+#print axioms RangeH.Marks.Clock.TwoEvent.transfer
+#print axioms RangeH.Marks.Clock.TwoEvent.transferTest
+
+open RangeH.Marks.Clock.TwoEvent.Minimum
+
+-- This consequence quantifies over arbitrary terms, including open ones.
+-- The minimum for leaves may differ from the one for all live nodes.
+example (forward : Bool) (failure : ¬ FixedOperator.Test forward) :
+    ∃ a C f x, Slot C ∧ Sol x ∧
+      (∀ u, Shape false u x → Sol u → Shape true u x) ∧
+      Shape false a (C (ap f bot)) ∧ Shape false (C (ap f bot)) (C (ap f x)) ∧
+      H a (C (ap f x)) ∧ ¬ H a (C (ap f bot)) ∧
+      (∀ u, Red (C (ap f x)) u → mass 0 (C (ap f x)) ≤ mass 0 u) ∧
+      (∀ y, H x y → mass 0 x ≤ mass 0 y) ∧
+      ∀ G b v, Slot G → C (ap f x) = G (ap (lam b) v) →
+        ¬ Shape true (G bot) (G (ap (lam b) v)) →
+        2 ≤ occurrences 0 b ∧ 2 ≤ mass 0 v := by
+  obtain ⟨a,C,f,x,s,w,h,k,_,e⟩ := critical 0 forward failure
+  refine ⟨_,_,_,_,s,w.1,fun _ d l => w.2 d l,h.first,h.last,h.equal,h.different,
+    fun _ r => k.1.noShrink h r,e,?_⟩
+  intro G b v p d live
+  rw [d] at h k
+  exact k.copies h p live
+
+example (a m : Tm) (C : Tm → Tm) (b x : Tm) (s : Slot C)
+    (v : Refined 1 (C (ap (lam b) x))) (h : Bad a m (C (ap (lam b) x)))
+    (w : ¬ Twin (C bot) (C (ap (lam b) x))) :
+    Sol x ∧ 3 ≤ (occurrences 0 b - 1) * (liveSize x - 1) := by
+  rw [← massOne x]
+  exact v.redex h s w
+
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.massZero
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.massOne
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Bad.live
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Bad.reduct
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Least.noShrink
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Least.support
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.existsLeast
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Cover.single
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Present.live
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Present.shrink
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Least.localSize
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Least.argument
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Refined.redex
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Refined.copies
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.critical

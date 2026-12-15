@@ -1,0 +1,245 @@
+# The two-event question
+
+Research handoff based on main `1234cf9`. The equality question is open.
+This note concerns the order on the original ℋ-classes. Andrew Polonsky
+solved TLCA Problem 3 about sizes of ranges.
+
+## The exact test
+
+See [Theorem 6.70](paper/FinitePatterns.tex#L4362),
+[`FixedOperator.Test` and `criterion`](extension/FixedOperator.lean).
+Write I = λx.x and D = λx.x I. A forward instance consists of
+
+* closed A, B, Z with D A, D B and D Z solvable,
+* D A ↝ A I ↝ D B in exactly two root events,
+* A →* L and B →* R by ordinary β-reduction, with L ⊑₀ Z ⊑₀ R.
+
+The required conclusion is D A =ℋ D Z. The backward version switches
+A and B in the event condition alone. Each version separately is
+equivalent to antisymmetry on all ℋ-classes, including those of open terms.
+Solvability means head normalization. An event exposes the operator's
+leading lambda by weak head evaluation and fires the outer application
+once. The arrows →* include arbitrary internal reductions, also under
+binders. Structural comparison ⊑₀ matches constructors recursively and
+allows an unsolvable lower subterm to face any upper subterm. In a
+two-sided match that upper subterm must also be unsolvable. Finite
+reduction to a two-sided match characterizes equality in ℋ. Reduction to
+a one-sided match characterizes ≼. Equating mutually comparable points
+would assume the result.
+
+## The exposed argument has a lambda
+
+[`origin`, `unblocked`, `body`, `slices`](extension/TwoEventBody.lean)
+give the following restrictions. The first event is forced. For the
+second, expose A to λu.S. Since S[I/u] is literally D B, the only
+possibilities are
+
+    S = (λx.x q) T(u)       q ∈ {I,u}       B = T(I).
+
+The argument T(u) reduces to a lambda **before** supplying I. This
+uses just solvability of D A and comparison of A and B in either direction.
+Indeed A reduces to λu.T(u) q. If T(u) is blocked, meaning it cannot
+reduce to any lambda, every sequence of consecutive blocked calls
+counted by [`Calls`](extension/OpenCalls.lean) at B I gives a sequence
+one longer at A I. Such counts agree for these two solvable calls by
+componentwise comparison. Taking the finite maximum is a contradiction.
+
+Choose T(u) →* λv.W(u,v). The arguments then reduce to
+
+    A →* λu.W(u,q)                 B →* λu.W(I,u).
+
+Join each of these reductions with the given reduction on its side.
+First follow the extension on the left through the interval, then join
+on the right and follow back. The new middle is a reduct of Z. The left
+lambda is solvable, so the middle and right retain the binder too. Thus
+for the forward test
+
+    W(u,q) →* X ⊑₀ U ⊑₀ Y ←* W(I,u)           Z →* λu.U.
+
+The conclusion still needed is W(I,I) =ℋ U[I/u]. Before reducing the
+two slices, supplying I makes them literally equal. Using that fact
+after *different* reductions on the two sides is precisely the difficulty.
+
+## Demand in the diagonal case
+
+[`Admits.run`, `diagonalDemand`, `observe`](extension/TwoEventDemand.lean)
+prove a restriction on W. If W(u,u) ≼ W(I,u), then for **every** term F,
+even open,
+
+    Sol(F(W(I,I))) ↔ Sol(F(W(Ω,I))).
+
+Mark just the occurrences of u changed to I. Write x,y,z for the
+original, changed and erased terms, erasing a mark by Ω. Require x ≼ y.
+Supplying I for u makes x and y identical. Allow a stack of arguments
+with their own triples and comparisons. Induct on the exact cost of a
+successful head evaluation after supply. At variables a marked u would
+require u ≼ I, impossible. At a binder, open it or pop an argument.
+The triples and comparisons persist under substitution.
+
+At an application, choose x →* t ⊑₀ v ←* y. Lift the first reduction
+through the marks to get y →* y' and z →* z'. Transfer the surviving
+marks in t to v, dropping marks below erased lower subtrees. Replacing
+a variable cannot turn an unsolvable open term into a solvable one.
+This gives new triples at t and v, each with the required comparison.
+At v the erasure and y' have z' as a joint lower term. Hence if both
+converge, so does z', also after supply with the corresponding stacks.
+If either reduction crosses the root it strictly decreases the cost
+after supply, so the induction applies at that endpoint. If neither
+crosses, comparison splits into operator and argument comparisons.
+Push the argument onto the stack. This proves the forward direction.
+The converse follows by structural enlargement. Apply the same argument
+inside an arbitrary observer to obtain the statement above.
+
+For q = I the analogous assertion fails. Take W(u,v) = u(v I).
+Both slices reduce to u I, W(I,I) converges, and W(Ω,I) diverges.
+The [checks](checks/TwoEvent.lean) include this example and a literal
+second event with q = u. Solvability tests alone do not establish
+ℋ-equality. The [register](extension/Register.lean) illustrates how
+a finite certificate can see information hidden from head observations.
+
+## One designated middle in the transposed case
+
+The [switch construction](extension/TwoEventSwitch.lean) takes
+W(u,v) = u (v (F v)) for arbitrary closed F. Put
+
+    A = λu.D (λv.u (v (F v)))          B = λv.I (v (F v)).
+
+Then D A ↝ A I ↝ D B. There are reductions
+
+    A →* λu.u (F I)             B →* λu.u (F u)         D A →* F I.
+
+In particular A ≼ B iff F I ≼ F u iff F I ≼ F Ω. For the first
+equivalence strip the binder and then the neutral head u. For the
+second, substitute Ω in an open directed certificate, or use Ω ≼ u.
+
+Assume F I is solvable and take **any** such certificate
+
+    F I →* l ⊑₀ r ←* F u.
+
+Since l is closed and r has at most the free variable u, one has
+l ⊑₀ r[Ω/u] ⊑₀ r. Prefixing each with λu.u gives L, Z, R respectively.
+All original hypotheses hold, and D Z reduces to r[Ω/u], a reduct of
+F Ω. Thus D A =ℋ D Z iff F I =ℋ F Ω. In the excluded unsolvable
+case both outputs of F are already unsolvable. By the
+[fixed input criterion](extension/FixedInputs.lean), this one designated
+middle for each open certificate suffices for the entire question.
+
+## When both reductions can precede substitution
+
+[Transfer](extension/TwoEventTransfer.lean) handles the additional
+hypothesis F u →* p with l = p[I/u]. The upper reduction is still
+F u →* r. Assume F I and F Ω differ in ℋ. There must be one-hole
+contexts C and E, which can bind variables in their holes, with
+
+    l = C[I]                   r[Ω/u] = E[I]
+    p[Ω/u] ⊑₀ C[Ω] ⊑₀ E[Ω]     E[I] ≼ E[Ω].
+
+Neither C[Ω] and C[I] nor E[Ω] and E[I] agree at any common
+stage of complete development up to two-sided erasure. In particular,
+when r[Ω/u] has no literal I, equality is forced for such certificates.
+
+To see this, mark the residuals of u in p. Erasing all marks
+after supplying I must prevent agreement at every common stage.
+Otherwise p[Ω/u] and l would be ℋ-equal. One mark already suffices
+with all others retained. At an application use monotonicity of
+[demand](extension/CallDemand.lean) in the sibling. If the two
+separate erasures each cost nothing, erase one and then the other.
+Carry the enclosing context through this induction.
+
+The chosen I survives in r[Ω/u] because l ⊑₀ r[Ω/u]. More generally
+any normal subterm at an indispensable address survives literally in
+every enlargement. The contexts agree off the hole up to structural
+enlargement, so C[Ω] is a common pruning of E[Ω] and C[I]. If E[Ω]
+and E[I] agreed at some common stage, the
+[common pruning lemma](extension/Support.lean) would give the same
+agreement for C[Ω] and C[I]. Finally E[I] =ℋ p[Ω/u] gives the
+reverse comparison to E[Ω]. There is no inference from failure at
+all common stages to ℋ-inequality.
+
+Two issues remain here. A reduction of F I might use I in operator
+position before reaching l, in which case it need not lift to F u.
+Even with a lift, the new comparison on E[I] need not come with
+another lift or with a smaller term.
+
+## A minimum counterexample must duplicate a compound argument
+
+[Minimum](extension/TwoEventMinimum.lean) starts with failure of either
+orientation of the original two-event question. By the fixed-operator
+and interval criteria this gives an interval
+
+    a ⊑₀ m ⊑₀ t,     a =ℋ t,     a ≠ℋ m.
+
+Minimize over **all** such intervals, including open ones. A node is live
+if the subterm there and all its ancestors are solvable. For a natural c
+count one for each live variable occurrence and c for each other live
+node. Call this count w. Minimize w(t), breaking ties by total live size.
+The choices c = 0 and c = 1 can give different witnesses.
+
+* Every proper structural enlargement strictly increases w, since any
+  newly live subtree has a live variable leaf. Replacing each term by
+  its least pruning for simultaneous agreement preserves the interval
+  and all three classes. Hence t is already its own least pruning up to
+  two-sided erasure.
+* Every reduct of t is again the top of a nonflat interval. Follow the
+  reduction backwards through the two structural comparisons, keeping
+  the reductions on the other terms in the forward direction. Neither
+  w nor the tie-breaking size at equal w can fall below the minimum.
+* Enlarge m within the interval to a maximal proper pruning of t.
+  Every intermediate strictly below t and above m still differs from a
+  in ℋ, since otherwise it would give a smaller top. Maximality forces
+  the loss of exactly one argument. More precisely, t = C[f X] and the
+  new middle is C[f Ω] up to two-sided erasure. C may bind variables in
+  the hole. To see this, descend through a lambda. At an application
+  restore just the operator, so one of the two components already
+  matches its opposite. Descend into the other component if it remains
+  solvable. Only an argument can have become unsolvable. At that point
+  X is solvable and every solvable pruning of X must match it up to
+  two-sided erasure. Replacing X alone by any ℋ-equal term preserves
+  the bad interval, so X already minimizes w in its own class.
+
+For **every live redex** (λx.B) Q in t, let mₓ count the live occurrences
+in B of the bound variable. Then Q is solvable and
+
+    (mₓ − 1) (w(Q) − 1) ≥ 1 + 2c.
+
+A substitution cannot revive a dead open term. Thus the contractum
+costs at most w(B) + mₓ max(w(Q) − 1, 0). The redex costs
+w(B) + w(Q) + 2c. A strict decrease would decrease the cost at the
+top since all ancestors are live. If Q were unsolvable the primary
+cost could not increase, while total live size would strictly decrease.
+This excludes that case and subtracting gives the bound.
+
+For c = 0 each live redex uses its binder at least twice and its
+argument has at least two live variable leaves. This excludes I,
+projections and all single-leaf arguments, regardless of their number
+of binders. For c = 1 the right hand side is three. These restrictions
+apply to a minimized interval. They need not hold for the displayed
+two-event calls or every subsequent reduct.
+
+## Growing examples
+
+The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
+the required two D calls even inside the original growing calls.
+They also exclude strict two-direction rows of every positive length
+with payloads from the original growing rows, the eta and padded calls
+at zero, and `RepackedRows.stream`. The last example admits unbounded
+selections inside every reduct. The exclusions use proved absence of a
+distinct mutually comparable partner. No search cutoff is involved.
+
+## Replay
+
+Use Lean 4.33.1, commit `819816b2e0a3bf405af45ae5c7af2491d8f5bee6`.
+From the repository root with this toolchain on PATH, run sequentially
+
+    export LEAN_NUM_THREADS=1
+    python3 scripts/verify_orders.py
+    python3 checks/TwoEvent.py
+
+The second command in Python uses the first command's verified standalone
+prefix, checks the input hashes, the expanded statements and exact
+[axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
+and with `--fresh`. With the minimum argument the replay matched 1,799 sets and 239 inputs.
+The combined SHA-256 was
+`707729a0c61b3cbbd150b308ec169918d7ffd57d8887e1856900961628d23fe4`.
+The 227 modules were also compiled separately. The supplement is isolated
+from the publication scripts and receipts.

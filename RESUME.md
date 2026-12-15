@@ -1,11 +1,13 @@
-# TLCA 3 · Research checkpoint
+# Find the obstruction in a minimum nonflat interval
 
-15 December 2026 · [Main](https://github.com/mhenglein/TLCA-3-range-property-h/tree/1234cf99eebaafcf5d0004d7bc5212c6ca2350f4) · [Issue 1](https://github.com/mhenglein/TLCA-3-range-property-h/issues/1) · [Previous archive](https://github.com/mhenglein/TLCA-3-range-property-h/tree/b46e291ba89d8749a3a1938f865a9b31c2d0cf63)
+15 December 2026 · [Issue 1](https://github.com/mhenglein/TLCA-3-range-property-h/issues/1) · [Research note](TwoEvent.md)
 
-This draft starts from the publication superseding the older snapshot. The [two-event lemmas](extension/TwoEventBody.lean) expose the origin of the second call and retain an intermediate under two substitutions. The combined replay matched 1,755 exact axiom sets. Both ordinary and fresh kernel checks passed on 235 inputs. Regenerate the prefix with `python3 scripts/verify_orders.py`, then run `python3 checks/TwoEvent.py`. Mathematical review remains pending.
+Main reference [1234cf9](https://github.com/mhenglein/TLCA-3-range-property-h/commit/1234cf99eebaafcf5d0004d7bc5212c6ca2350f4) at `1234cf99eebaafcf5d0004d7bc5212c6ca2350f4`. This extends [the earlier draft](https://github.com/mhenglein/TLCA-3-range-property-h/commit/d39705a558423ba9eaf10e961aa2bcec8342fbd8) with research tracked through `c6b27ed85bcba2ed18760c98330c7aedac9a6877`.
 
-## Next check
+The transposed case gives a test at a single middle term. In a minimum counterexample the proof now isolates duplication of a compound argument. The supplement matched 1,799 exact axiom sets and passed both kernel replays on the verified Orders prefix. The full two-event comparison remains open.
 
-Compare both possible origins of the last input under the refined interval. The general implication from mutual comparison to equality remains open.
+## Next test
 
-Research checkout through `c858b8d67e87240e4d572f0820172219660ef4c2`. Recheck ownership before resuming.
+Test whether repeated duplication at the minimum can be reconciled with the transfer obstruction. Rebuild the Orders prefix with python3 scripts/verify_orders.py before running python3 checks/TwoEvent.py.
+
+Keep draft notes off main. Integrate reviewed results separately.
