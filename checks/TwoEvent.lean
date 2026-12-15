@@ -1,3 +1,4 @@
+import extension.TwoEventWaiver
 import extension.TwoEventRoute
 import extension.TwoEventCycles
 import extension.TwoEventBody
@@ -509,3 +510,109 @@ example :
       (.abs (by constructor <;> decide) (.var _ (by constructor <;> decide)))
 
 end RangeH.Marks.Clock.TwoEvent.History.Examples
+
+section
+open TwoEvent.History
+
+example (d e u w : Tm) (l : Shape false d e) (p : Red d u) (q : Red e w)
+    (r : Shape false w u) (c : Dispensable d u ∨ Dispensable e w) :
+    (∃ n, Shape true (passes n d) (passes n e)) ∧
+    (∃ n, Shape true (passes n w) (passes n u)) := oneArm l p q r c
+
+example (forward : Bool) (a b z l r : Tm) (_ : Closed a) (_ : Closed b) (_ : Closed z)
+    (_ : Sol (ap D a)) (_ : Sol (ap D b)) (_ : Sol (ap D z))
+    (h : if forward then Turns 2 (ap D a) (ap D b) else Turns 2 (ap D b) (ap D a))
+    (p : Red a l) (q : Red b r) (i : Shape false l z) (j : Shape false z r)
+    (bad : ¬ H (ap D a) (ap D z)) :
+    ¬ (if forward then Dispensable a l else Dispensable b r) := by
+  intro c
+  apply bad
+  apply early (forward := forward) h p q i j
+  cases forward <;> exact Dispensable.context c (.right D .hole)
+
+namespace CheckPadding
+open Iteration RangeH.Marks.Thunk
+
+private theorem both {f g a b} (h : Dispensable f g) (k : Dispensable a b) :
+    Dispensable (ap f a) (ap g b) :=
+  (h.context (.left .hole _)).chain (k.context (.right _ .hole))
+
+-- On the "uses" side take the outer step before erasing the argument.
+private theorem strip (b t) : Dispensable (pad (some b) t) t := by
+  cases b with
+  | false =>
+    exact ((Dispensable.drop ident (delay t)).context (.left .hole ident)).chain
+      (.drop _ _)
+  | true =>
+    let body := ap (delay (wk t)) (v 0)
+    have h (x : Tm) : inst body x = wrap x t := by
+      unfold body inst
+      rw [sub,subDelay,← inst,inst_wk]; rfl
+    have d := Paired.beta (pairRefl (.refl false (wk t))) (pairRefl (blank ident))
+    rw [inst_wk,inst_wk] at d
+    have p := Paired.beta (pairRefl (.refl false body)) (pairRefl (blank ident))
+    rw [h,h] at p
+    have g := Dispensable.atSlot .hole body ident (p.sync.mpr (d.sync.mpr (.refl _)))
+    rw [h] at g
+    exact g.chain (.drop _ _)
+
+private theorem seedStep (b) : Dispensable (seed (some b)) (seed none) :=
+  (strip b (ap (wk (v 1)) (v 0))).context
+    (.abs (.abs (.abs (.right _ (.right _ (.right _ (.abs .hole)))))))
+
+private theorem iterStep (b n) : Dispensable (iter (some b) n) (iter none n) := by
+  induction n with
+  | zero => exact .nil _
+  | succ n h =>
+    have k : Dispensable (wk (iter (some b) n)) (wk (iter none n)) := by
+      unfold wk; rw [(iterClosed ..).weak _,(iterClosed ..).weak _]; exact h
+    exact ((strip b _).chain (both k (.nil _))).context (.abs .hole)
+
+private theorem rowStep (b n) : Dispensable (row (some b) n) (row none n) :=
+  both (iterStep ..) (both
+    (both (both (iterStep ..) (seedStep _)) (seedStep _)) (iterStep ..))
+
+-- Arbitrary surrounding binders and a completely unrestricted second path.
+example {C} (s : Slot C) (b n) (t z : Tm) (p : Red (C (row (some b) n)) t)
+    (i : Shape false (C (row none n)) z) (j : Shape false z t) :
+    H (C (row (some b) n)) z :=
+  oneArmInterval p ((rowStep b n).context s).red i j (.inr ((rowStep b n).context s))
+
+end CheckPadding
+end
+#print axioms RangeH.Marks.Clock.TwoEvent.History.projectFill
+#print axioms RangeH.Marks.Clock.TwoEvent.History.rawFire
+#print axioms RangeH.Marks.Clock.TwoEvent.History.rawRise
+#print axioms RangeH.Marks.Clock.TwoEvent.History.rawLift
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Batch.refl
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Batch.mono
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Match.fired
+#print axioms RangeH.Marks.Clock.TwoEvent.History.chargeCap
+#print axioms RangeH.Marks.Clock.TwoEvent.History.develop.raw
+#print axioms RangeH.Marks.Clock.TwoEvent.History.repeatD.raw
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Trip.concat
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Trip.develops
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Match.develop
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Match.repeated
+#print axioms RangeH.Marks.Clock.TwoEvent.History.screen
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Light.raw
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Light.down
+#print axioms RangeH.Marks.Clock.TwoEvent.History.spared
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Light.raise
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Light.lift
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Light.subst
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Light.fired
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Clip.slot
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Clip.raw
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Clip.follow
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Clip.spares
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Dispensable.red
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Dispensable.atSlot
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Dispensable.track
+#print axioms RangeH.Marks.Clock.TwoEvent.History.name.spare
+#print axioms RangeH.Marks.Clock.TwoEvent.History.oneArm
+#print axioms RangeH.Marks.Clock.TwoEvent.History.oneArmInterval
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Dispensable.chain
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Dispensable.context
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Dispensable.drop
+#print axioms RangeH.Marks.Clock.TwoEvent.History.early

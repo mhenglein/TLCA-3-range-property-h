@@ -481,6 +481,48 @@ fork forces both weights of 2 itself to vanish. Nevertheless both
 labelled results agree after one more root event on each side.
 Thus even the stronger certificate can fail before synchronization.
 
+## Testing just one reduction in its actual contexts
+
+For X ⊑₀ Y, X →* U, Y →* V, V ⊑₀ U, take **either** reduction.
+At each contraction C[(λx.B) A] compare that whole term with
+C[(λx.B) Ω], where C may bind variables in the redex. Suppose they
+agree after some common number of complete developments. The number
+may depend on the step. If such a path exists on the chosen side,
+both X,Y and V,U agree at common stages. The other path is unrestricted.
+This is [oneArm](extension/TwoEventWaiver.lean).
+
+In particular, in the original test it suffices to check the
+reduction of the earlier argument to its comparison endpoint.
+One may even do every check under the surrounding D. The other
+path begins with the two root events and needs no test. Thus every
+path for the earlier argument in a strict instance must use at least
+one operand which still matters in its whole current context.
+
+First, in the [label comparison](extension/TwoEventScreen.lean) it
+suffices to match the positions seen by a pruning of V agreeing with V
+at a common stage. Give that pruning the words of V and develop it,
+V and U to this stage. The two comparisons persist, with identical
+words on the lower pair. Two-sided erasure there gives the required
+full match between the new endpoints. Use a bound valid for arbitrary
+finite lists of deletions, since the extensions add steps. Agreement
+after extension gives agreement before it by adding the stages.
+
+Next, maintain a pruning agreeing with the chosen term at a common
+stage, whose live positions use no operand brackets. Start with the
+whole term. Before a contraction intersect this pruning with the
+one replacing A by Ω. The [common pruning lemma](extension/Support.lean)
+preserves agreement. Perform the same step on the pruning wherever
+the redex is present. At its live root, neither the application nor
+the binder carries operand brackets, so the prefix on the result
+still has none. All inserted arguments in the pruning are unsolvable,
+hence their new brackets are invisible. The paired step preserves
+agreement and proves the invariant, including under binders.
+
+If this gives a pruning of U, intersect it with V. Otherwise the
+pruning is already on V. Use operand counts decreasing from V to U
+in the first case, increasing in the second. The zero counts on the
+chosen side give the inequalities. This concludes the proof.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -490,6 +532,15 @@ with payloads from the original growing rows, the eta and padded calls
 at zero, and `RepackedRows.stream`. The last example admits unbounded
 selections inside every reduct. The exclusions use proved absence of a
 distinct mutually comparable partner. No search cutoff is involved.
+
+There is a direct application of the one-arm theorem too. For each
+Boolean choice and every n the path from the padded row n to its
+unpadded version (keeping n unchanged) passes the test in arbitrary
+contexts. For the padding that uses its argument, the checks take
+the outer step first. The next step drops the inserted argument,
+which is why the first step still qualifies. Thus the result covers
+these reductions even inside a larger program where absence of a
+distinct partner for the entire program has not been established.
 
 ## Replay
 
@@ -503,8 +554,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. With the operand bound the replay matched 1,897 sets and 246 inputs.
+and with `--fresh`. With the one-arm result the replay matched 1,933 sets and 248 inputs.
 The combined SHA-256 was
-`3a34b18fb144df81e8ee0706ef98dbc67b2df10610ede286051a088d2f89576f`.
-The 234 modules were also compiled separately. The supplement is isolated
+`9f9ae777d1c09aae10e137fc8c123cb7bae23e4120fda94d87da99cb2c8749c4`.
+The 236 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.

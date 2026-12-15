@@ -186,7 +186,7 @@ private theorem projectRise (p t) : project (rise p t) = Clock.rise p.rank (proj
 private theorem projectLift (s t) : project (liftL s t) = Clock.liftL s (project t) := by
   induction t generalizing s <;> simp_all [project,liftL,Clock.liftL]
 
-private theorem projectFill (s t) : project (fill s t) =
+theorem projectFill (s t) : project (fill s t) =
     Clock.fill (fun i => project (s i)) (project t) := by
   induction t generalizing s with
   | v => exact projectRise _ _
@@ -208,15 +208,15 @@ private theorem projectFire (p r b x) : project (fire p r b x) =
   | zero => exact projectRise _ _
   | succ => rfl
 
-private theorem rawFire (p r b x) :
+theorem rawFire (p r b x) :
     (fire p r b x).raw = inst b.raw x.raw := by
   rw [L.raw,projectFire,Clock.rawFire]
   rfl
 
-private theorem rawRise (p t) : (rise p t).raw = t.raw := by
+theorem rawRise (p t) : (rise p t).raw = t.raw := by
   cases t <;> rfl
 
-private theorem rawLift (s t) : (liftL s t).raw = ren s t.raw := by
+theorem rawLift (s t) : (liftL s t).raw = ren s t.raw := by
   rw [L.raw,projectLift,Clock.rawLift]
   rfl
 
@@ -299,13 +299,13 @@ private theorem Batch.raw (h : Batch n x y) : Par x.raw y.raw := by
   | abs _ i => exact .lam i
   | beta _ _ _ i j => rw [rawFire]; exact .beta i j
 
-private theorem Batch.refl (n t) : Batch n t t := by
+theorem Batch.refl (n t) : Batch n t t := by
   induction t with
   | v => exact .var _ _
   | ap _ _ _ h k => exact .app h k
   | lam _ _ h => exact .abs h
 
-private theorem Batch.mono (h : Batch n x y) (le : n ⊆ m) : Batch m x y := by
+theorem Batch.mono (h : Batch n x y) (le : n ⊆ m) : Batch m x y := by
   induction h with
   | var => exact .var _ _
   | app _ _ h k => exact .app h k
@@ -560,7 +560,7 @@ private theorem Match.subst (s : ClosedUnder R) (h : Match R a b) {u v : MapL}
     rw [L.raw,projectFill,Clock.rawFill]
     exact fun k => h (Sol.pull k)
 
-private theorem Match.fired (s : ClosedUnder R) {p q r d : Label}
+theorem Match.fired (s : ClosedUnder R) {p q r d : Label}
     (l : R p.log q.log) (e : R r.log d.log) (h : Match R a b) (k : Match R x y) :
     Match R (fire p r a x) (fire q d b y) := by
   apply Match.prepend s _ (s.append l (s.bracket e false))

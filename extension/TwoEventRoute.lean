@@ -235,13 +235,9 @@ private theorem pathCost {f g p q} (h : Path (Weights f g) p q) : Weights f g p 
   | refl => exact ⟨Nat.le_refl _,Nat.le_refl _⟩
   | head h _ k => exact ⟨Nat.le_trans h.1 k.1,Nat.le_trans k.2 h.2⟩
 
-/-- A finite certificate. Only the left operand bracket
-    needs a positive weight in at least one direction. -/
-theorem charged {f g : Nat → Nat} (pos : 1 ≤ f 2 + g 2)
-    (l : Match Eq x y) (p : Trip P x a) (q : Trip Q y b)
-    (r : Match (Weights f g) b a) (c : Aim) : c.agrees x.raw y.raw a.raw b.raw := by
-  refine counted (m := (Q.map (cost f)).sum + (P.map (cost g)).sum + 1)
-    (weightClosed f g) l p q r ?_ c
+theorem chargeCap {f g : Nat → Nat} (pos : 1 ≤ f 2 + g 2) (P Q : List Word) :
+    ∃ m, ∀ h, Between (Weights f g) P Q h → Operand.fuel h < m := by
+  refine ⟨(Q.map (cost f)).sum + (P.map (cost g)).sum + 1,?_⟩
   rintro h ⟨⟨u,d,t⟩,⟨v,e,w⟩⟩
   have aux (f : Nat → Nat) {a A} (h : a ∈ A) : cost f a ≤ (List.map (cost f) A).sum := by
     induction A with
@@ -254,6 +250,14 @@ theorem charged {f g : Nat → Nat} (pos : 1 ≤ f 2 + g 2)
       omega
   exact Nat.lt_succ_of_le (Nat.le_trans (price pos h) (Nat.add_le_add
     (Nat.le_trans (pathCost w).1 (aux f e)) (Nat.le_trans (pathCost t).2 (aux g d))))
+
+/-- A finite certificate. Only the left operand bracket
+    needs a positive weight in at least one direction. -/
+theorem charged {f g : Nat → Nat} (pos : 1 ≤ f 2 + g 2)
+    (l : Match Eq x y) (p : Trip P x a) (q : Trip Q y b)
+    (r : Match (Weights f g) b a) (c : Aim) : c.agrees x.raw y.raw a.raw b.raw := by
+  obtain ⟨_,cap⟩ := chargeCap pos P Q
+  exact counted (weightClosed f g) l p q r cap c
 
 theorem weighted {f g : Nat → Nat} (pos : ∀ i, 1 ≤ f i + g i)
     (l : Match Eq x y) (p : Trip P x a) (q : Trip Q y b)
