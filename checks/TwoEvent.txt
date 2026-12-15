@@ -252,3 +252,14 @@ RangeH.Marks.Clock.TwoEvent.History.Grid.windowClosed Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.History.Grid.windows Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.History.Batch.raw Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.History.Batch.fired Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.Eliminate.combine Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.Eliminate.simultaneous Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.excessLinear Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.balance Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.readCost propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.readTwo propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.overlapAt Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.triple Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.adjacent Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.consecutive Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Grid.columns Classical.choice Quot.sound propext

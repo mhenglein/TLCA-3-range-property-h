@@ -1,3 +1,4 @@
+import extension.TwoEventColumns
 import extension.TwoEventWindows
 import extension.TwoEventReplay
 import extension.TwoEventWeight
@@ -816,5 +817,40 @@ example (forward : Bool) (a b z l r : Tm) (_ : Closed a) (_ : Closed b) (_ : Clo
   refine ⟨x,y,_,_,_,d,e,s,d ▸ t,o,m,l,w,fun u g h k j => ?_⟩
   obtain ⟨_,_,i,⟨d,e,l⟩,v⟩ := r u g h k j
   exact ⟨_,_,i,d,e,l,v⟩
+
+end
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.Eliminate.combine
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.Eliminate.simultaneous
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.excessLinear
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.balance
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.readCost
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.readTwo
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.overlapAt
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.triple
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.adjacent
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.consecutive
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.columns
+
+section
+open TwoEvent.History TwoEvent.History.Grid
+
+-- One list, independent of both the prices and the interior index.
+example {x y t : TwoEvent.History.L} {P Q : List Word} {z}
+    (p : Trip P t x) (q : Trip Q t y) (i : Shape false x.raw z)
+    (j : Shape false z y.raw) (bad : ¬ H x.raw z) (n : Nat) :
+    ∃ b a m, Rows (n+1) x y z b a m ∧ Red z m ∧ Shape false b.raw m ∧
+      Shape false m a.raw ∧ (¬ H b.raw m) ∧
+      ∀ u, Match Eq u b → Sync u.raw b.raw → ∃ s : List (Word × Word),
+        (∀ r ∈ s, Seen u a r.1 r.2) ∧
+        (∀ r ∈ s, ∀ i ≤ n+1, Forced x y (column n r i) (column n r (i+1))) ∧
+        ∀ k : Nat → Nat, 1 ≤ k 2 → ∀ i ≤ n,
+          (s.map (fun r => cost k (column n r i))).sum +
+          (s.map (fun r => cost k (column n r (i+2)))).sum <
+          2 * (s.map (fun r => cost k (column n r (i+1)))).sum := by
+  obtain ⟨_,_,_,r,_,d,l,k,w,_,e⟩ :=
+    windows (forcedClosed x y) (forcedMatch (approxTrans i j)) p q i j bad n
+  refine ⟨_,_,_,r,d,l,k,w,fun u c h => ?_⟩
+  obtain ⟨s,v,a,b⟩ := columns e c h
+  exact ⟨s,fun _ t => (v _ t).1,a,b⟩
 
 end

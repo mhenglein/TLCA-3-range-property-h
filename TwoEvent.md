@@ -725,6 +725,50 @@ and its [specialization to both time directions](checks/TwoEvent.lean)
 keep the quantifiers explicit. At this stage the witnessing position
 may depend on the prices.
 
+## Simultaneous witnesses in all columns
+
+For each final row and each allowed pruning there is a **single
+finite list** of live matching positions, allowing repetitions,
+that works for every price. In row n+1 project each position back
+through the n+1 pairs of readings. There are n+3 successive
+words, with each neighbouring pair in the original closed relation.
+Write H(i) for the sum of the costs of the words in column i of
+the list. For any nonnegative integer prices on the original
+alphabet, positive on 2, we have simultaneously
+
+    H(i) + H(i+2) < 2 H(i+1)    for every 0 ≤ i ≤ n.
+
+Here is the arithmetic behind the [common list](extension/TwoEventBalance.lean).
+Use the finite set of live pairs in the pruning with the stated
+overlap. Each contributes a linear form on prices, twice the middle
+cost minus the other two costs. For every admissible price some form
+is positive. We want a sum of copies of these forms nonnegative on
+all unit vectors and positive at the unit vector of 2.
+
+[Eliminate](extension/TwoEventEliminate.lean) one unit vector d at
+a time. Keep forms nonnegative at d. For f(d) positive and g(d)
+negative include also the combination −g(d)f + f(d)g. The property
+of having some positive form at every admissible price k is preserved.
+If the positive form at k is discarded, choose among discarded forms
+positive at k one maximizing g(k)/(−g(d)). The price
+−g(d)k + g(k)d is admissible. A form positive there must have
+nonnegative value at d, by maximality of the ratio. Combining it
+with g therefore gives a form positive at k, also if its value at d
+is zero. Earlier nonnegativities persist. There are only finitely
+many letters in the initial list. After eliminating all of them,
+take a form positive at the unit vector of 2. Decomposing prices
+into unit vectors proves the assertion.
+
+For the [column conclusion](extension/TwoEventColumns.lean), the
+three words in each successive triple are obtained by a common
+choice of readings on the three immediate projections. This follows
+by induction from the overlap equations. Pull any price back along
+this choice. It still assigns a positive price to 2, so the very
+same list witnesses the strict midpoint inequality. In particular,
+counts for every other symbol are weakly concave too, by taking its
+price arbitrarily large. The list can depend on the row and pruning.
+No bound on its multiplicities or the column lengths has been proved.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -756,8 +800,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. With the overlapping histories the replay matched 2,001 sets and 254 inputs.
+and with `--fresh`. The replay matched 2,012 sets and 257 inputs.
 The combined SHA-256 was
-`7d61ef216f3fc7d68baa6fcb252cbc1eb9b859c3bd78db64dd168d61c09c9b59`.
-The 242 modules were also compiled separately. The supplement is isolated
+`ac299fae8869b18132a87853ff6d705f3c363230dea588951e8ae7a8bb519941`.
+The 245 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.
