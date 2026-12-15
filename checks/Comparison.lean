@@ -30,6 +30,8 @@ import extension.LongColumn
 import extension.RepackedRepeat
 import extension.AdjacentNormal
 import extension.AdjacentGap
+import extension.DoubleInput
+import extension.DoubleRows
 
 open RangeH RangeH.Tm RangeH.Frontier RangeH.Marks
 
@@ -931,6 +933,19 @@ example {f g a b u v} (p : OneRedex.Normal f) (q : OneRedex.Normal g) (e : ¬ H 
 open RepackedRows in
 example {n} (pos : 0 < n) (x : Tm) : Tied x ↔ ∃ t, Repeats n x t :=
   localCriterion pos x
+
+open DoubleRows in
+example {n i} (h : i < n) (x) :
+    Turns (2*i) (call n x) (atCall n x i) ∧ Turns 2 (atCall n x i) (atCall n x (i+1)) ∧
+    Required (atCall n x i) ∧ ¬ Sends 2 (atCall n x i) :=
+  ⟨visit (Nat.le_of_lt h) x,nextCall h x,requiredCall ..,FixedOperator.noSend _⟩
+
+open DoubleRows in
+example {n} (pos : 0 < n) (x) : Tied x ↔ ∃ t, Both n x t := atInput pos x
+
+open DoubleRows in
+example : ¬ AntisymmetricH ↔ ∃ x t, Closed x ∧ Closed t ∧ ∀ n, Both (n+1) x t :=
+  allLengths
 
 end Middle
 
@@ -2536,3 +2551,17 @@ end Middle
 #print axioms RangeH.Marks.Clock.Crosses.gap
 #print axioms RangeH.Marks.Clock.adjacentImpossible
 #print axioms RangeH.Marks.Clock.RepackedRows.localCriterion
+#print axioms RangeH.Marks.Clock.DoubleRows.armSub
+#print axioms RangeH.Marks.Clock.DoubleRows.step
+#print axioms RangeH.Marks.Clock.DoubleRows.shrink
+#print axioms RangeH.Marks.Clock.DoubleRows.decode
+#print axioms RangeH.Marks.Clock.DoubleRows.live
+#print axioms RangeH.Marks.Clock.DoubleRows.armClosed
+#print axioms RangeH.Marks.Clock.DoubleRows.dropArm
+#print axioms RangeH.Marks.Clock.DoubleRows.nextCall
+#print axioms RangeH.Marks.Clock.DoubleRows.visit
+#print axioms RangeH.Marks.Clock.DoubleRows.requiredCall
+#print axioms RangeH.Marks.Clock.DoubleRows.repeated
+#print axioms RangeH.Marks.Clock.DoubleRows.Both.tied
+#print axioms RangeH.Marks.Clock.DoubleRows.atInput
+#print axioms RangeH.Marks.Clock.DoubleRows.allLengths
