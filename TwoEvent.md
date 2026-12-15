@@ -815,6 +815,65 @@ very match that defeated nonnegative monotone prices. It remains
 open whether actual strict intervals can meet the two-sided
 indistinguishability condition.
 
+## Following an erased variable through both reductions
+
+In the designated transposed test, the earlier lifting hypothesis
+can be removed if we track a **variable occurrence** in place of an
+intact identity. This includes the case in which the supplied identity
+fires. Fix any two lists of contractions witnessing
+
+    F I →* l ⊑₀ r ←* F u
+
+with F closed and u the free variable. Suppose F I and F Ω differ
+in ℋ. Write n and m for the respective list lengths. Then there
+is a single infinite sequence of triples
+
+    Xᵢ ⊑₀ Zᵢ ⊑₀ Yᵢ,     Xᵢ =ℋ Yᵢ =ℋ F Ω,     Zᵢ =ℋ F I.
+
+Z₀ is l and Y₀ is r with λx.Ω supplied for u. There are exactly
+n parallel layers from each member to the corresponding member
+of the next row. Their live contractions come from the first list
+by outside substitution, internal reduction and structural pruning.
+In addition Xᵢ goes to Yᵢ₊₁ in m layers using instances of the
+**open** second list by outside substitution and internal reduction
+alone. Empty parallel layers are allowed.
+
+At one address in Zᵢ and Yᵢ we have the very same variable index.
+Replace it by Ω in both to get Bᵢ and Oᵢ. We have Xᵢ ⊑₀ Bᵢ ⊑₀ Oᵢ.
+Neither erasure agrees with its source at any common development
+stage. The first selected leaf in l carries the letter of the variable
+of the original input I. At each transition the newly selected leaf
+in Zᵢ₊₁ carries the letter of the previously selected leaf in Zᵢ,
+when that leaf alone was marked. This uses the rule for prepending
+words at substitution. It is not asserted that Bᵢ or Oᵢ is in a
+different ℋ-class from its source.
+
+To prove this, [copy parallel layers](extension/TwoEventTrack.lean)
+while retaining the erasure equations up to two-sided matches.
+Start with X ⊑₀ Z ⊑₀ Y, X and Z distinct in ℋ, and reductions
+Y → L ⊑₀ R ← X with the two permissions and layer counts.
+Let X be below the erasure of a marked leaf of Z and suppose this
+erasure prevents agreement at common stages. Copy the path out of
+Y down to Z → E, then through the erasure and down to X → D.
+Erasing the marked letter in E still prevents agreement. If every
+single leaf carrying it could be erased harmlessly, then erasing
+them together would be harmless by demand monotonicity in the
+sibling. [Pick one](extension/TwoEventLeaf.lean). Along E ⊑₀ L ⊑₀ R
+its variable survives at the same address with the same index and
+remains indispensable by the common pruning lemma.
+
+The [next row](extension/TwoEventRelay.lean) is D ⊑₀ E ⊑₀ R.
+The paths from X to D and R commute to a common target with
+the same layer counts on opposite sides. This supplies the next
+pair of reductions with literal equality at their ends. For the
+[first step](extension/TwoEventStream.lean) use X = F (λx.Ω),
+Z = Y = F I, the given reduction to l and the supplied open
+reduction. Mark the variable of the identity. The erased term is
+exactly X. Closedness of l gives the required comparison after supply.
+Classical choice iterates the construction. The
+[check](checks/TwoEvent.lean) expands the infinite sequence and
+the address conditions.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -846,8 +905,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. The replay matched 2,023 sets and 259 inputs.
+and with `--fresh`. The replay matched 2,045 sets and 263 inputs.
 The combined SHA-256 was
-`d8da06284363fdbff1e3e77e06e931614586ef54532b3a1068d3a65ad2c71f24`.
-The 247 modules were also compiled separately. The supplement is isolated
+`663ff0154cf588f7b45ff56add06d6dbe67da7d6d630a9902dfbf4d7dfbec98c`.
+The 251 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.

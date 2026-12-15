@@ -274,3 +274,25 @@ RangeH.Marks.Clock.TwoEvent.History.Classes.shiftClosed Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.History.Classes.prediction
 RangeH.Marks.Clock.TwoEvent.History.Classes.fuelBound Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.History.Classes.phases Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Layers.path
+RangeH.Marks.Clock.TwoEvent.Track.count
+RangeH.Marks.Clock.TwoEvent.Track.Layers.cross Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Layers.up Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Batch.step
+RangeH.Marks.Clock.TwoEvent.Track.Batch.down Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Layers.down Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Cut.prunes Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Cut.mark propext
+RangeH.Marks.Clock.TwoEvent.Track.select Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Cut.transfer Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Layers.copy Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.via Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.advance Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Point.interval propext
+RangeH.Marks.Clock.TwoEvent.Track.Point.next Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.within
+RangeH.Marks.Clock.TwoEvent.Track.assigned Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Layers.supply Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.forever Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.stream Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.original Classical.choice Quot.sound propext

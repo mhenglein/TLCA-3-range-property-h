@@ -1,3 +1,4 @@
+import extension.TwoEventStream
 import extension.TwoEventPhase
 import extension.TwoEventColumns
 import extension.TwoEventWindows
@@ -916,5 +917,61 @@ example {x y t : TwoEvent.History.L} {P Q : List Word} {z}
   refine ⟨u,fun m => ?_⟩
   obtain ⟨_,⟨_,_,_,_,_,_,_,_,e,l,r,h,_,_,_,_,_,s,t,g,d,_,a,b,v,k⟩,c,w,n⟩ := f m
   exact ⟨_,_,_,_,_,_,_,_,e,l,r,h,s,t,g,d,a,b,v,k,fun _ => least c,fun _ => least w,n⟩
+
+end
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Layers.path
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.count
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Layers.cross
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Layers.up
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Batch.step
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Batch.down
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Layers.down
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Cut.prunes
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Cut.mark
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.select
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Cut.transfer
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Layers.copy
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.via
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.advance
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Point.interval
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Point.next
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.within
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.assigned
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Layers.supply
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.forever
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.stream
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.original
+
+section
+open TwoEvent.Track TwoEvent.Words TwoEvent.Sites
+
+example {f l r : Tm} {ps qs} (c : Closed f)
+    (p : Serial (ap f ident) ps l) (q : Serial (ap f (v 0)) qs r) (a : Shape false l r)
+    (bad : ¬ H (ap f ident) (ap f bot)) :
+    ∃ s : Nat → TwoEvent.Track.Row, (s 0).mid = l ∧ (s 0).top = inst r (lam bot) ∧
+      (∃ t u w, raw t = ap f ident ∧ raw u = l ∧ At t [true,false] [[]] ∧
+        (∀ j w, At t j w → [] ∈ w → j = [true,false]) ∧
+        Trace t u ∧ At u (s 0).path w ∧ [] ∈ w) ∧
+      ∀ i, let v := s i
+           let w := s (i+1)
+           Shape false v.base v.mid ∧ Shape false v.mid v.top ∧
+           H v.base (ap f bot) ∧ H v.mid (ap f ident) ∧ H v.top (ap f bot) ∧
+           (¬ H v.base v.mid) ∧
+           (∃ b o, TwoEvent.Track.Cut v.path v.index v.mid b ∧ Shape false v.base b ∧
+             (¬ Sync b v.mid) ∧ TwoEvent.Track.Cut v.path v.index v.top o ∧
+             Shape false b o ∧ (¬ Sync o v.top)) ∧
+           Layers (fromList true ps) ps.length v.base w.base ∧
+           Layers (fromList true ps) ps.length v.mid w.mid ∧
+           Layers (fromList true ps) ps.length v.top w.top ∧
+           Layers (generated qs) qs.length v.base w.top ∧
+           ∃ t u h, raw t = v.mid ∧ raw u = w.mid ∧ At t v.path [[]] ∧
+             (∀ j k, At t j k → [] ∈ k → j = v.path) ∧ Trace t u ∧ At u w.path h ∧ [] ∈ h := by
+  obtain ⟨s,⟨top,_,e⟩,z,h⟩ := TwoEvent.Track.original c p q a bad
+  refine ⟨s,z,top,?_,fun i => ?_⟩
+  · rw [← z]
+    exact e
+  obtain ⟨v,⟨⟨a,b,c,d⟩,k⟩,t,u,w⟩ := h i
+  obtain ⟨l,r,n,_⟩ := Point.interval v
+  exact ⟨l,r,t,u,w,n,v.selected,a,b,c,k,d⟩
 
 end
