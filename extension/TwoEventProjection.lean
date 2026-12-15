@@ -1,4 +1,4 @@
-import extension.TwoEventHistory
+import extension.TwoEventOperand
 
 /- Keep the actual operator histories in a complete run. An
    excursion between the two reductions uses edges from one pair
@@ -205,7 +205,7 @@ private theorem reach (a : Delete Q rs ps) (b : Delete P rs qs)
 /-- Record the prefix ending before the first selected word. -/
 inductive Start (m : Nat) : Nat → L → L → Prop where
   | nil (x : L) : Start m 0 x x
-  | next {x y z : L} {p : Word} {i : Nat} : Pop x p y → p.length < m → Start m i y z →
+  | next {x y z : L} {p : Word} {i : Nat} : Pop x p y → Operand.fuel p < m → Start m i y z →
       Start m (i+1) x z
 
 theorem Start.turns (h : Start m n x y) : Turns n x.raw y.raw := by
@@ -214,12 +214,11 @@ theorem Start.turns (h : Start m n x y) : Turns n x.raw y.raw := by
   | next p _ _ i => exact .next p.turn i
 
 theorem Start.path (h : Start m n x y) :
-    x = y ∨ Relation.TransGen (Move m) (project y) (project x) := by
+    x = y ∨ Relation.TransGen (Operand.Move m) y x := by
   induction h with
   | nil => exact .inl rfl
   | next p l _ i =>
-    obtain ⟨_,k,b⟩ := p.shadow
-    have t := k.path (Nat.lt_of_le_of_lt b l)
+    have t := Operand.path p l
     rcases i with rfl|e
     · exact .inr t
     exact .inr (e.trans t)
@@ -240,7 +239,7 @@ private def initial : List Bool → Nat
 
 private theorem cut (a : Tape x ps) (b : Tape y qs) (h : Trip P x y) (s : Sol x.raw)
     {f : Word → Bool} (w : count f qs = count f ps)
-    (l : ∀ p ∈ ps, f p = false → p.length < m) :
+    (l : ∀ p ∈ ps, f p = false → Operand.fuel p < m) :
     ∃ u v, Start m (initial (ps.map f)) x u ∧ Start m (initial (qs.map f)) y v ∧
       Divide P u v := by
   induction a generalizing y qs with
@@ -275,12 +274,12 @@ private theorem cut (a : Tape x ps) (b : Tape y qs) (h : Trip P x y) (s : Sol x.
 variable {a b : L}
 
 /-- Either an unbounded candidate already occurs on this run, or
-    both paths admit matched cuts with all crossed histories short. -/
+    both paths admit matched cuts with bounded operand counts. -/
 theorem cuts (w : ClosedUnder R) (l : Match Eq x y) (s : Sol x.raw)
     (p : Trip P x a) (q : Trip Q y b) (r : Match R b a) (m : Nat) :
     (∃ rs ps qs h, Tape x rs ∧ Tape y rs ∧ Tape b ps ∧ Tape a qs ∧
       Pairs R ps qs ∧ Delete Q rs ps ∧ Delete P rs qs ∧
-      h ∈ rs ∧ Between (Edge ps qs) P Q h ∧ m ≤ h.length) ∨
+      h ∈ rs ∧ Between (Edge ps qs) P Q h ∧ m ≤ Operand.fuel h) ∨
     ∃ u v t z i j, Start m i x u ∧ Start m i y v ∧ Start m j a t ∧ Start m j b z ∧
       Divide P u t ∧ Divide Q v z ∧ Match Eq u v ∧ Match R z t := by
   have sb := (l.raw.sol s).fwd q.raw
@@ -291,11 +290,11 @@ theorem cuts (w : ClosedUnder R) (l : Match Eq x y) (s : Sol x.raw)
   obtain ⟨qs,k,j⟩ := h.matching sb w r
   have left := g.sublist p s k
   have right := d.sublist q (l.raw.sol s) h
-  by_cases hit : ∃ v ∈ rs, Between (Edge ps qs) P Q v ∧ m ≤ v.length
+  by_cases hit : ∃ v ∈ rs, Between (Edge ps qs) P Q v ∧ m ≤ Operand.fuel v
   · obtain ⟨_,v,e,n⟩ := hit
     exact .inl ⟨_,_,_,_,g,d,h,k,j,right,left,v,e,n⟩
   obtain ⟨f,e,o,c,u⟩ := reach right left j.edges.1
-  have cap (t) (a : t ∈ rs) (b : f t = false) : t.length < m :=
+  have cap (t) (a : t ∈ rs) (b : f t = false) : Operand.fuel t < m :=
     Nat.lt_of_not_ge (fun z => hit ⟨_,a,u _ b,z⟩)
   obtain ⟨_,_,x',a',d₁⟩ := cut g k p s c cap
   obtain ⟨_,_,y',b',d₂⟩ := cut d h q (l.raw.sol s) o cap

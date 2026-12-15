@@ -32,7 +32,7 @@ private theorem labelEq {p q : Label} (e : p.log = q.log) (l : p.level = q.level
     p = q := by
   cases p; cases q; congr
 
-private theorem catAssoc (a b c) : cat (cat a b) c = cat a (cat b c) :=
+theorem catAssoc (a b c) : cat (cat a b) c = cat a (cat b c) :=
   labelEq (List.append_assoc ..) (Nat.max_assoc ..)
 
 @[simp] private theorem catUnit (a) : cat unit a = a :=
@@ -50,8 +50,8 @@ def rise (p : Label) : L → L
   | ap q f a => ap (cat p q) f a
   | lam q b => lam (cat p q) b
 
-@[simp] private theorem riseZero (t) : rise unit t = t := by cases t <;> simp [rise]
-private theorem riseRise (p q t) : rise p (rise q t) = rise (cat p q) t := by
+@[simp] theorem riseZero (t) : rise unit t = t := by cases t <;> simp [rise]
+theorem riseRise (p q t) : rise p (rise q t) = rise (cat p q) t := by
   cases t <;> simp [rise,catAssoc]
 
 abbrev MapL := Nat → L
@@ -78,14 +78,14 @@ def plug (b x : L) := fill (consL x fresh) b
 def fire (p r : Label) (b x : L) :=
   rise (cat p (tick false r)) (plug b (rise (tick true r) x))
 
-private theorem liftRise (s p t) : liftL s (rise p t) = rise p (liftL s t) := by cases t <;> rfl
+theorem liftRise (s p t) : liftL s (rise p t) = rise p (liftL s t) := by cases t <;> rfl
 
 private theorem fillRise (s p t) : fill s (rise p t) = rise p (fill s t) := by
   cases t with
   | v => exact (riseRise _ _ _).symm
   | ap | lam => rfl
 
-@[simp] private theorem liftId (t) : liftL id t = t := by
+@[simp] theorem liftId (t) : liftL id t = t := by
   have h : inc id = id := funext fun i => by cases i <;> rfl
   induction t <;> simp_all [liftL]
 
@@ -96,7 +96,7 @@ private theorem fillRise (s p t) : fill s (rise p t) = rise p (fill s t) := by
   | ap _ _ _ ih ik => simp [fill,ih,ik]
   | lam _ _ ih => simp [fill,h,ih]
 
-private theorem liftLift (t r s) :
+theorem liftLift (t r s) :
     liftL r (liftL s t) = liftL (fun i => r (s i)) t := by
   induction t generalizing r s with
   | v => rfl
@@ -157,7 +157,7 @@ private theorem fillPlug (s b x) : fill s (plug b x) = plug (fill (shiftL s) b) 
     rw [riseZero,fillLift]
     exact (fillId _).symm
 
-private theorem liftFire (s p r b x) :
+theorem liftFire (s p r b x) :
     liftL s (fire p r b x) = fire p r (liftL (inc s) b) (liftL s x) := by
   simp only [fire,liftRise,plug,liftFill,fillLift]
   congr 2
@@ -166,7 +166,7 @@ private theorem liftFire (s p r b x) :
   | zero => exact liftRise _ _ _
   | succ => rfl
 
-private theorem fillFire (s p r b x) :
+theorem fillFire (s p r b x) :
     fill s (fire p r b x) = fire p r (fill (shiftL s) b) (fill s x) := by
   simp only [fire,fillRise,fillPlug]
 

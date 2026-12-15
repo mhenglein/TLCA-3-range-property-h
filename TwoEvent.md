@@ -420,8 +420,9 @@ The two initial runs have one and the same list of operator words rs.
 The runs ps on the lower result and qs on the upper result are obtained
 from rs by deletions allowed by Q and P respectively. They have equal
 length and every pair at corresponding positions satisfies the closed
-relation. Draw the directed edges ps[i] → qs[i]. Some word in rs of
-length at least m lies on a walk from P to Q using only these edges.
+relation. Draw the directed edges ps[i] → qs[i]. Some word in rs with
+at least m occurrences of 2 lies on a walk from P to Q using only
+these edges. Thus the word must grow through operand substitutions.
 This last restriction matters. An arbitrary chain of substitutions
 in a finite dictionary need not occur on *any* actual pair of runs.
 
@@ -436,23 +437,49 @@ so by counting, they also all survive into qs with exactly the same
 mask. Repeat in reverse for the words unreachable from P. Cut before
 the first mark of either kind, or at the end. The two initial cuts
 agree, as do the two final cuts. Both reductions now split into children
-if the source is an application. If no long word is on the required
-walk, every event crossed before these cuts is short. Failure passes
-to a child, since structural intermediates follow matched turns.
-Iteration would violate bounded-rank termination. Indeed the rank
-obtained by taking maxima at concatenations and adding one at either
-bracket is bounded by word length.
+if the source is an application. If every word on the required
+walks has fewer than m operand openings, all events crossed before
+these cuts have the same bound. Failure passes to a child, since
+structural intermediates follow matched turns.
+
+The [termination proof](extension/TwoEventOperand.lean) strengthens
+the argument of [RankPath](extension/RankPath.lean) based on
+[Peng, Appendix A](Sources.md#L86). Take the number of operand openings
+as rank. Any steps exposing a binder have rank at most the final
+firing rank. Call a term safe if descent through constructors and
+head steps below the bound terminates. Call a term ready if it stays
+safe under renaming, added prefixes and any stack of safe arguments.
+Substitution of ready terms into a safe term preserves safety by
+induction on the latter. A head step either comes from the original
+term or uses a ready head. To prove readiness after adding a prefix,
+induct on the deficit from the bound, then the number of pending
+arguments, then the safety proof. When a lambda consumes an argument,
+the prefix 2 r 3 on that argument strictly lowers the deficit, so the
+argument becomes ready and substitution gives a safe body. The prefix
+on the result retains the old rank, and there is one fewer pending
+argument. This second induction removes the need for a rank increase
+on the result. All terms are now safe by structural induction.
 
 This gives a finite sufficient certificate for equality. Assign each
-symbol two nonnegative integer weights, with positive sum. On the
+symbol two nonnegative integer weights. Require positive sum only
+for the symbol 2. On the
 final live matches require the first word total to increase weakly
 and the second to decrease weakly. These inequalities persist under
 the history operations. At any point on such a walk the first total
 is bounded by its final value on Q and the second by its starting
-value on P. Their sum bounds length. This test also forces agreement
+value on P. Their sum bounds operand openings. This test also forces agreement
 at a common development stage on each structural side, even with two
 different structurally ordered sources. No existence of these weights
 for every fork is assumed or proved.
+
+The [checks](checks/TwoEvent.lean) distinguish two short forks. At
+E (E I), for E T = (λx.T) I with x fresh, contract the outer redex on
+the lower path and the inner one on the upper path. The root and
+inner body force both weights of 0 to vanish. Weight one just on 2
+in the increasing direction works. At I (I I) the corresponding
+fork forces both weights of 2 itself to vanish. Nevertheless both
+labelled results agree after one more root event on each side.
+Thus even the stronger certificate can fail before synchronization.
 
 ## Growing examples
 
@@ -476,8 +503,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. Including the history result the replay matched 1,884 sets and 245 inputs.
+and with `--fresh`. With the operand bound the replay matched 1,897 sets and 246 inputs.
 The combined SHA-256 was
-`f69ac69f7ff4e8676f4af6c87dc6a4663422ed0dcb45618b4130aff88a15d278`.
-The 233 modules were also compiled separately. The supplement is isolated
+`3a34b18fb144df81e8ee0706ef98dbc67b2df10610ede286051a088d2f89576f`.
+The 234 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.

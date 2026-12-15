@@ -369,18 +369,18 @@ example (forward : Bool) (a b z l r : Tm) (_ : Closed a) (_ : Closed b) (_ : Clo
         ∃ rs ps qs h, Tape x rs ∧ Tape y rs ∧ Tape t ps ∧ Tape d qs ∧
           Pairs (Forced v u) ps qs ∧ Delete Q rs ps ∧ Delete P rs qs ∧
           h ∈ rs ∧ (∃ p ∈ P, Path (Edge ps qs) p h) ∧
-          (∃ q ∈ Q, Path (Edge ps qs) h q) ∧ m ≤ h.length := by
+          (∃ q ∈ Q, Path (Edge ps qs) h q) ∧ m ≤ h.count 2 ∧ m ≤ h.length := by
   obtain ⟨P,Q,u,v,f,g,e,l,k,j⟩ := original (forward := forward) h p q i j bad
   refine ⟨_,_,_,_,f,g,e,l,k,fun m => ?_⟩
   obtain ⟨_,_,_,_,i₁,i₂,i₃,i₄,x,y,w,r,n,s,_,_,_,_,a,b,c,d,e,f,g,t,⟨j,l⟩,k⟩ := j m
-  exact ⟨_,_,_,_,i₁,i₂,i₃,i₄,x,y,w,r,n,s,_,_,_,_,a,b,c,d,e,f,g,t,j,l,k⟩
+  exact ⟨_,_,_,_,i₁,i₂,i₃,i₄,x,y,w,r,n,s,_,_,_,_,a,b,c,d,e,f,g,t,j,l,k,Nat.le_trans k (Operand.size _)⟩
 
 example {x a b : TwoEvent.History.L} {P Q : List Word} (f g : Nat → Nat)
-    (pos : ∀ i, 1 ≤ f i + g i) (p : Trip P x a) (q : Trip Q x b)
+    (pos : 1 ≤ f 2 + g 2) (p : Trip P x a) (q : Trip Q x b)
     (k : Match (fun s t => (s.map f).sum ≤ (t.map f).sum ∧ (t.map g).sum ≤ (s.map g).sum) b a)
     (l : Match Eq x x) (z : Tm) (u : Shape false b.raw z) (v : Shape false z a.raw) :
     H b.raw z :=
-  weighted pos l p q k .interval z u v
+  charged pos l p q k .interval z u v
 end
 
 #print axioms RangeH.Marks.Clock.TwoEvent.History.Pop.shadow
@@ -418,3 +418,94 @@ end
 #print axioms RangeH.Marks.Clock.TwoEvent.History.bounded
 #print axioms RangeH.Marks.Clock.TwoEvent.History.weightClosed
 #print axioms RangeH.Marks.Clock.TwoEvent.History.weighted
+#print axioms RangeH.Marks.Clock.TwoEvent.History.catAssoc
+#print axioms RangeH.Marks.Clock.TwoEvent.History.riseZero
+#print axioms RangeH.Marks.Clock.TwoEvent.History.riseRise
+#print axioms RangeH.Marks.Clock.TwoEvent.History.liftRise
+#print axioms RangeH.Marks.Clock.TwoEvent.History.liftId
+#print axioms RangeH.Marks.Clock.TwoEvent.History.liftLift
+#print axioms RangeH.Marks.Clock.TwoEvent.History.liftFire
+#print axioms RangeH.Marks.Clock.TwoEvent.History.fillFire
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Operand.safe
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Operand.path
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Operand.size
+#print axioms RangeH.Marks.Clock.TwoEvent.History.counted
+#print axioms RangeH.Marks.Clock.TwoEvent.History.charged
+
+namespace RangeH.Marks.Clock.TwoEvent.History.Examples
+open Frontier
+
+private def I (n : Nat) := L.lam (base [n]) (.v (base [2*n-3]) 0)
+private def s := L.ap (base [4]) (I 5) (.ap (base [6]) (I 9) (I 10))
+private def lo := L.ap ⟨[4,0,5,1,7,2,5,3,6],1,by decide⟩ (I 9) (I 10)
+private def hi := L.ap (base [4]) (I 5) (.lam ⟨[6,0,9,1,15,2,9,3,10],1,by decide⟩ (.v (base [17]) 0))
+
+-- On I (I I), reducing opposite redexes defeats every additive
+-- certificate already on the first match. The fork joins in one step.
+example :
+    s = name 0 (.ap ident (.ap ident ident)) ∧
+    Trip [[5]] s lo ∧ Trip [[9]] s hi ∧
+    (∃ t, Pop lo [9] t ∧ Pop hi [5] t) ∧ lo.raw = hi.raw ∧ (∀ f g, Match (Weights f g) lo hi → f 2 + g 2 = 0) := by
+  refine ⟨rfl,?_,?_,?_,rfl,?_⟩
+  · exact .step (.beta (by decide) (.var _ _)
+      (.app (.abs (.var _ _)) (.abs (.var _ _)))) (.refl _)
+  · exact .step (.app (.abs (.var _ _))
+      (.beta (by decide) (.var _ _) (.abs (.var _ _)))) (.refl _)
+  · exact ⟨_,.beta ..,.beta ..⟩
+  intro f g h
+  have live : Sol lo.raw := sol_ident.back (show Red (.ap ident ident) ident from .beta _ _)
+  unfold lo hi I at *
+  cases h with
+  | erase n => exact (n live).elim
+  | app e _ a =>
+    cases a with
+    | erase n => exact (n sol_ident).elim
+    | abs d _ =>
+      have t := e.1
+      have k := d.2
+      simp [cost,base] at t k
+      omega
+
+
+private def drop := L.ap (base [4])
+  (.lam (base [5]) (.ap (base [7]) (.lam (base [11]) (I 19)) (I 12))) (I 6)
+private def left := L.ap ⟨[4,0,5,1,7],1,by decide⟩ (.lam (base [11]) (I 19)) (I 12)
+private def right := L.ap (base [4])
+  (.lam (base [5]) (.lam ⟨[7,0,11,1,19],1,by decide⟩ (.v (base [35]) 0))) (I 6)
+
+-- On E (E I), E x = (λ_.x) I, both reductions add only result
+-- brackets. All-symbol positivity fails, operand positivity works.
+example :
+    drop = name 0 (.ap (.lam (.ap (.lam ident) ident)) ident) ∧
+    Trip [[5]] drop left ∧ Trip [[11]] drop right ∧
+    (∀ f g, Match (Weights f g) left right → f 0 + g 0 = 0) ∧
+    Match (Weights (fun i => if i = 2 then 1 else 0) (fun _ => 0)) left right := by
+  refine ⟨rfl,?_,?_,?_,?_⟩
+  · exact .step (.beta (by decide)
+      (.app (.abs (.abs (.var _ _))) (.abs (.var _ _))) (.abs (.var _ _))) (.refl _)
+  · exact .step (.app (.abs (.beta (by decide) (.abs (.var _ _))
+      (.abs (.var _ _)))) (.abs (.var _ _))) (.refl _)
+  · intro f g h
+    have live : Sol left.raw :=
+      sol_ident.back (show Red (.ap (.lam ident) ident) ident from .beta _ _)
+    unfold left right I at *
+    cases h with
+    | erase n => exact (n live).elim
+    | app e a _ =>
+      cases a with
+      | erase n => exact (n live.left).elim
+      | abs _ d =>
+        cases d with
+        | erase n => exact (n sol_ident).elim
+        | abs d _ =>
+          have t := e.1
+          have k := d.2
+          simp [cost,base] at t k
+          omega
+  · unfold left right I
+    exact .app (by constructor <;> decide)
+      (.abs (by constructor <;> decide) (.abs (by constructor <;> decide)
+        (.var _ (by constructor <;> decide))))
+      (.abs (by constructor <;> decide) (.var _ (by constructor <;> decide)))
+
+end RangeH.Marks.Clock.TwoEvent.History.Examples

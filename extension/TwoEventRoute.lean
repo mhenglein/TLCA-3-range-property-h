@@ -12,7 +12,7 @@ variable {R : Word → Word → Prop} {P Q : List Word} {x y a b : L}
 private theorem children {u v d t : Tm} (l : Match Eq x y) (s : Sol x.raw)
     (i : Inside u x.raw) (j : Inside v y.raw) (k : Inside d a.raw) (o : Inside t b.raw)
     (a' : Divide P x a) (b' : Divide Q y b) (r : Match R b a)
-    (h : ∀ f g a b, Move m (project f) (project x) → Inside u f.raw → Inside v g.raw →
+    (h : ∀ f g a b, Operand.Move m f x → Inside u f.raw → Inside v g.raw →
       Inside d a.raw → Inside t b.raw → Match Eq f g → Trip P f a → Trip Q g b →
       Match R b a → c.agrees f.raw g.raw a.raw b.raw) : c.agrees x.raw y.raw a.raw b.raw := by
   have sb := (l.raw.sol s).fwd b'.1.raw
@@ -51,21 +51,20 @@ def Excursion (c : Aim) (R : Word → Word → Prop) (P Q : List Word) (m : Nat)
     (¬ c.agrees x.raw y.raw a.raw b.raw) ∧ Sol x.raw ∧
     ∃ rs ps qs h, Tape x rs ∧ Tape y rs ∧ Tape b ps ∧ Tape a qs ∧
       Pairs R ps qs ∧ Delete Q rs ps ∧ Delete P rs qs ∧
-      h ∈ rs ∧ Between (Edge ps qs) P Q h ∧ m ≤ h.length
+      h ∈ rs ∧ Between (Edge ps qs) P Q h ∧ m ≤ Operand.fuel h
 
 theorem excursion (w : ClosedUnder R) (l : Match Eq x y)
     (p : Trip P x a) (q : Trip Q y b) (r : Match R b a)
     (bad : ¬ c.agrees x.raw y.raw a.raw b.raw) (m : Nat) :
     Excursion c R P Q m x.raw y.raw a.raw b.raw := by
-  have aux (t : Clock.L) (e : Acc (Relation.TransGen (Move m)) t) :
-      ∀ (f g d z : L), project f = t → Inside x.raw f.raw → Inside y.raw g.raw →
+  have aux (f : L) (e : Acc (Relation.TransGen (Operand.Move m)) f) :
+      ∀ (g d z : L), Inside x.raw f.raw → Inside y.raw g.raw →
         Inside a.raw d.raw → Inside b.raw z.raw → Match Eq f g → Trip P f d → Trip Q g z →
         Match R z d → (¬ c.agrees f.raw g.raw d.raw z.raw) →
         Excursion c R P Q m x.raw y.raw a.raw b.raw := by
     induction e with
-    | intro t _ ih =>
-      intro f g d z eq i j k o l p q r bad
-      subst t
+    | intro f _ ih =>
+      intro g d z i j k o l p q r bad
       have s := Aim.live p.raw q.raw r.raw bad
       have sb := (l.raw.sol s).fwd q.raw
       rcases cuts w l s p q r m with h | ⟨_,_,_,_,_,_,a',b',d',z',m₁,m₂,n₁,n₂⟩
@@ -80,11 +79,11 @@ theorem excursion (w : ClosedUnder R) (l : Match Eq x y)
       apply Classical.byContradiction
       intro ne
       apply no
-      refine ih (project f') ?_ _ _ _ _ rfl i' j' k' o' l' p' q' r' ne
+      refine ih f' ?_ _ _ _ i' j' k' o' l' p' q' r' ne
       rcases a'.path with eq|path
       · rw [eq]; exact .single mv
       exact (Relation.TransGen.single mv).trans path
-  exact aux _ (Acc.transGen (safeAll m (project x))) x y a b rfl
+  exact aux _ (Acc.transGen (Operand.safe m x)) y a b
     (.refl _) (.refl _) (.refl _) (.refl _) l p q r bad
 
 /-- The least relation closed under the history operations and
@@ -188,9 +187,9 @@ theorem original {a b z l r : Tm} {forward : Bool}
 
 /-- A uniform bound needs only hold in the directed interval between
     the two finite sets of possible deletions. -/
-theorem bounded (w : ClosedUnder R) (l : Match Eq x y)
+theorem counted (w : ClosedUnder R) (l : Match Eq x y)
     (p : Trip P x a) (q : Trip Q y b) (r : Match R b a)
-    (cap : ∀ h, Between R P Q h → h.length < m) (c : Aim) :
+    (cap : ∀ h, Between R P Q h → Operand.fuel h < m) (c : Aim) :
     c.agrees x.raw y.raw a.raw b.raw := by
   apply Classical.byContradiction
   intro bad
@@ -201,6 +200,12 @@ theorem bounded (w : ClosedUnder R) (l : Match Eq x y)
     | refl => exact .refl
     | head l _ i => exact .head (e.edges.2 _ _ l) i
   exact Nat.not_lt_of_ge k (cap h ⟨⟨_,g,lift t⟩,⟨_,d,lift u⟩⟩)
+
+theorem bounded (w : ClosedUnder R) (l : Match Eq x y)
+    (p : Trip P x a) (q : Trip Q y b) (r : Match R b a)
+    (cap : ∀ h, Between R P Q h → h.length < m) (c : Aim) :
+    c.agrees x.raw y.raw a.raw b.raw :=
+  counted w l p q r (fun h i => Nat.lt_of_le_of_lt (Operand.size h) (cap h i)) c
 
 def cost (f : Nat → Nat) (h : Word) := (h.map f).sum
 
@@ -216,23 +221,26 @@ theorem weightClosed (f g) : ClosedUnder (Weights f g) := by
   simp [Weights,cost,tick] at *
   exact h
 
-private theorem price {f g : Nat → Nat} (pos : ∀ i, 1 ≤ f i + g i) (h : Word) :
-    h.length ≤ cost f h + cost g h := by
+private theorem price {f g : Nat → Nat} (pos : 1 ≤ f 2 + g 2) (h : Word) :
+    Operand.fuel h ≤ cost f h + cost g h := by
   induction h with
-  | nil => simp
-  | cons i h ih => have := pos i; simp [cost] at *; omega
+  | nil => simp [Operand.fuel]
+  | cons i h ih =>
+    by_cases e : i = 2
+    · subst i; simp [Operand.fuel,cost] at *; omega
+    simp [Operand.fuel,cost,e] at *; omega
 
 private theorem pathCost {f g p q} (h : Path (Weights f g) p q) : Weights f g p q := by
   induction h with
   | refl => exact ⟨Nat.le_refl _,Nat.le_refl _⟩
   | head h _ k => exact ⟨Nat.le_trans h.1 k.1,Nat.le_trans k.2 h.2⟩
 
-/-- A finite certificate. Each symbol must have positive weight in
-    at least one of the two directions. -/
-theorem weighted {f g : Nat → Nat} (pos : ∀ i, 1 ≤ f i + g i)
+/-- A finite certificate. Only the left operand bracket
+    needs a positive weight in at least one direction. -/
+theorem charged {f g : Nat → Nat} (pos : 1 ≤ f 2 + g 2)
     (l : Match Eq x y) (p : Trip P x a) (q : Trip Q y b)
     (r : Match (Weights f g) b a) (c : Aim) : c.agrees x.raw y.raw a.raw b.raw := by
-  refine bounded (m := (Q.map (cost f)).sum + (P.map (cost g)).sum + 1)
+  refine counted (m := (Q.map (cost f)).sum + (P.map (cost g)).sum + 1)
     (weightClosed f g) l p q r ?_ c
   rintro h ⟨⟨u,d,t⟩,⟨v,e,w⟩⟩
   have aux (f : Nat → Nat) {a A} (h : a ∈ A) : cost f a ≤ (List.map (cost f) A).sum := by
@@ -246,5 +254,10 @@ theorem weighted {f g : Nat → Nat} (pos : ∀ i, 1 ≤ f i + g i)
       omega
   exact Nat.lt_succ_of_le (Nat.le_trans (price pos h) (Nat.add_le_add
     (Nat.le_trans (pathCost w).1 (aux f e)) (Nat.le_trans (pathCost t).2 (aux g d))))
+
+theorem weighted {f g : Nat → Nat} (pos : ∀ i, 1 ≤ f i + g i)
+    (l : Match Eq x y) (p : Trip P x a) (q : Trip Q y b)
+    (r : Match (Weights f g) b a) (c : Aim) : c.agrees x.raw y.raw a.raw b.raw :=
+  charged (pos 2) l p q r c
 
 end RangeH.Marks.Clock.TwoEvent.History
