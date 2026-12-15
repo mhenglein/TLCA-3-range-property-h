@@ -129,15 +129,24 @@ theorem Batch.down (p : Batch g t u) (c : g.Down) (e : Twin x (erase k t)) :
           exact ⟨_,.beta p r o,Twin.trans (t.plug w) (erasePlug _ _ _).flip⟩
     exact dead (.fire h a v) e s
 
+inductive Travel (g : Rule) : Nat → Tree → Tree → Prop where
+  | nil (t : Tree) : Travel g 0 t t
+  | next {n : Nat} {t u v : Tree} : Batch g t u → Travel g n u v → Travel g (n+1) t v
+
+theorem Travel.trace (e : Travel g n t u) : Trace t u := by
+  induction e with
+  | nil => exact .nil _
+  | next p _ i => exact .next p.step i
+
 theorem Layers.down (p : Layers g n x y) (d : g.Down) (e : raw t = x)
     (l : Twin a (erase k t)) :
-    ∃ u z, Trace t u ∧ raw u = y ∧ Layers g n a z ∧ Twin z (erase k u) := by
+    ∃ u z, Travel g n t u ∧ raw u = y ∧ Layers g n a z ∧ Twin z (erase k u) := by
   induction p generalizing t a with
   | nil => exact ⟨_,_,.nil _,e,.nil _,l⟩
   | next h _ i =>
     obtain ⟨_,s,r⟩ := lift h e
     obtain ⟨_,w,b⟩ := s.down d l
     obtain ⟨_,_,o,m,v,q⟩ := i r b
-    exact ⟨_,_,.next s.step o,m,.next w v,q⟩
+    exact ⟨_,_,.next s o,m,.next w v,q⟩
 
 end RangeH.Marks.Clock.TwoEvent.Track

@@ -1,3 +1,5 @@
+import extension.TwoEventShallow
+import extension.TwoEventWidth
 import extension.TwoEventStream
 import extension.TwoEventPhase
 import extension.TwoEventColumns
@@ -972,6 +974,139 @@ example {f l r : Tm} {ps qs} (c : Closed f)
     exact e
   obtain ⟨v,⟨⟨a,b,c,d⟩,k⟩,t,u,w⟩ := h i
   obtain ⟨l,r,n,_⟩ := Point.interval v
-  exact ⟨l,r,t,u,w,n,v.selected,a,b,c,k,d⟩
+  obtain ⟨_,_,_,e,f,g,h,m,s,j⟩ := d
+  exact ⟨l,r,t,u,w,n,v.selected,a,b,c,k,_,_,_,e,f,g,h,m.trace,s,j⟩
 
 end
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.diagram
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Diagram.dropAt
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Diagram.settle
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Steady.binder
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Steady.application
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Diagram.stabilizes
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Cut.missing
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Cut.live
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.away
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.increase
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.leftDepth
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.rightDepth
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.provenance
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Batch.raw
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Nested.site
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.locate
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.passage
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Occurs.mono
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.recurrent
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.permitted
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.needed
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.finite
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Bound.prune
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Bound.possible
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Flat.dev
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Flat.path
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.continued
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.single
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Shallow.down
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Shallow.flat
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Shallow.restrictions
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Shallow.supply
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Shallow.feed
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Shallow.copies
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Shallow.unused
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Shallow.crossing
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Shallow.needs
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Shallow.exposed
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Shallow.refineBoth
+
+section
+open TwoEvent.Track TwoEvent.Words TwoEvent.Track.Shallow
+
+
+example {g h n m} (s : Nat → Row)
+    (w : ∀ i, Ready g h n m (s i) ∧ Follows g h n m (s i) (s (i+1))) :
+    (∀ d, ∃ a, ∀ i, a ≤ i → d ≤ (s i).path.count true) ∧
+    (∀ b, ∃ i, b ≤ i ∧ (s i).path.count true < (s (i+1)).path.count true ∧
+      ∃ t u, raw t = (s i).mid ∧ raw u = (s (i+1)).mid ∧
+        At t (s i).path [[]] ∧ (∀ j w, At t j w → [] ∈ w → j = (s i).path) ∧
+        (Live (raw u) (s (i+1)).path ∧ ∃ w, At u (s (i+1)).path w ∧ [] ∈ w) ∧
+        ∃ a b i j, i+1+j = n ∧ Travel g i t a ∧ Nested g [] a b ∧ Travel g j b u) :=
+  ⟨away w,recurrent w⟩
+
+example (n : Nat) (a : Tm) (C : Context) {y t u}
+    (l : Shape false (C.atTerm (ap (lam (spine n)) a)) y) (q : Red y u)
+    (p : Red (C.atTerm (inst (spine n) a)) t) (r : Shape false u t)
+    (k : shallow.Path (C.atTerm (inst (spine n) a)) t) :
+    Sync (C.atTerm (ap (lam (spine n)) a)) y ∧ Sync u t := by
+  have step := (show shallow.Dev (ap (lam (spine n)) a) (inst (spine n) a) from
+    .beta (copies n a) (.refl _ _) (.refl _ _)).path
+  exact restrictions l ((C.path step).red.trans p) q r (.inl ((C.path step).trans k))
+
+example (forward : Bool) (a b z l r : Tm) (_ : Closed a) (_ : Closed b) (_ : Closed z)
+    (_ : Sol (ap D a)) (_ : Sol (ap D b)) (_ : Sol (ap D z))
+    (h : if forward then Turns 2 (ap D a) (ap D b) else Turns 2 (ap D b) (ap D a))
+    (p : Red a l) (q : Red b r) (i : Shape false l z) (j : Shape false z r)
+    (bad : ¬ H (ap D a) (ap D z)) :
+    ∃ a' b' d l' z' r', Red a a' ∧ Red b b' ∧
+      (if forward then a' = lam d ∧ inst d ident = ap D b'
+        else b' = lam d ∧ inst d ident = ap D a') ∧
+      Red a' l' ∧ Red z z' ∧ Red b' r' ∧ Shape false l' z' ∧ Shape false z' r' ∧
+      (¬ H (ap D a') (ap D z')) ∧
+      (TwoEvent.Growth.Needs a' l' ∧ TwoEvent.Growth.Needs b' r') ∧
+      (∀ ps, Serial a' ps l' → ∃ c ∈ ps, ∃ σ d t p q,
+        Red (sub (up σ) c.body) d ∧ Red (sub σ c.arg) t ∧ Sol (ap (lam d) t) ∧
+        Live d p ∧ Occurs d p 0 ∧ 2 ≤ p.count true ∧ Live t q ∧ 1 ≤ q.count true) ∧
+      (∀ ps, Serial b' ps r' → ∃ c ∈ ps, ∃ σ d t p q,
+        Red (sub (up σ) c.body) d ∧ Red (sub σ c.arg) t ∧ Sol (ap (lam d) t) ∧
+        Live d p ∧ Occurs d p 0 ∧ 2 ≤ p.count true ∧ Live t q ∧ 1 ≤ q.count true) :=
+  Shallow.refineBoth (forward := forward) h p q i j bad
+
+namespace CheckShallow
+open Iteration RangeH.Marks.Thunk
+
+private theorem erase (t a : Tm) : shallow.Path (wrap a t) t := by
+  have p := (show shallow.Dev (wrap a t) (inst (wk t) a) from
+    .beta (unused a t) (.refl _ _) (.refl _ _)).path
+  rwa [inst_wk] at p
+
+private theorem padStep (c t) : shallow.Path (pad c t) t := by
+  cases c with
+  | none => exact .nil _
+  | some b =>
+    cases b with
+    | true =>
+      have p := Context.path (Context.abs .hole) (erase (wk t) (v 0))
+      exact (p.app (.nil ident)).trans (erase t ident)
+    | false => exact ((erase (delay t) ident).app (.nil _)).trans (erase t ident)
+
+private theorem iterI (c n) : shallow.Path (iter c n) ident := by
+  induction n with
+  | zero => exact .nil _
+  | succ n h =>
+    have k : shallow.Path (wk (iter c n)) ident := by
+      unfold wk; rw [(iterClosed ..).weak _]; exact h
+    have j : shallow.Path (ap ident (v 0)) (v 0) :=
+      .next (.beta (copies 0 _) (.refl _ _) (.refl _ _)) (.nil _)
+    exact Context.path (Context.abs .hole) ((padStep c _).trans ((k.app (.nil _)).trans j))
+
+-- The application can return its argument even when that argument is
+-- indispensable. This works at every row and in any enclosing context.
+example (C : Context) (c n) (a z t : Tm)
+    (p : Red (C.atTerm (ap (iter c n) a)) t)
+    (i : Shape false (C.atTerm a) z) (j : Shape false z t) :
+    H (C.atTerm a) z := by
+  have k : shallow.Path (ap (iter c n) a) a :=
+    ((iterI ..).app (.nil _)).trans
+      (.next (.beta (copies 0 _) (.refl _ _) (.refl _ _)) (.nil _))
+  have d := C.path k
+  exact ((restrictions (.refl _ _) p d.red (approxTrans i j) (.inr d)).2.interval i j).eqH
+
+end CheckShallow
+end
+
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Travel.trace
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.rawAdd
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.rawRename
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.rawReplace
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.keepPlug
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.anyLive
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.extra

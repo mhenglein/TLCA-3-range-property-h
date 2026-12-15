@@ -86,7 +86,7 @@ theorem stream (c : Closed f) (p : Layers g n (ap f ident) l)
   obtain ⟨r,e',g'⟩ := forever k s
   refine ⟨_,?_,?_,g'⟩
   · rw [e']
-    exact ⟨rfl,pd.path.red.eqH.symm.trans u,_,_,_,f',eq,h',o,tr,atb,letter⟩
+    exact ⟨rfl,pd.path.red.eqH.symm.trans u,_,_,_,f',eq,h',o,tr.trace,atb,letter⟩
   rw [e']
 
 /-- A single chain for the actual pair of contraction lists. The first

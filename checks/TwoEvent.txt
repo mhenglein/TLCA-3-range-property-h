@@ -296,3 +296,49 @@ RangeH.Marks.Clock.TwoEvent.Track.Layers.supply Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.Track.forever Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.Track.stream Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.Track.original Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.diagram Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Diagram.dropAt
+RangeH.Marks.Clock.TwoEvent.Track.Diagram.settle Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Steady.binder propext
+RangeH.Marks.Clock.TwoEvent.Track.Steady.application propext
+RangeH.Marks.Clock.TwoEvent.Track.Diagram.stabilizes Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Cut.missing Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Cut.live Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.away Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.increase Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.leftDepth propext
+RangeH.Marks.Clock.TwoEvent.Track.rightDepth propext
+RangeH.Marks.Clock.TwoEvent.Track.provenance Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Batch.raw Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Nested.site Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.locate Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.passage Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Occurs.mono
+RangeH.Marks.Clock.TwoEvent.Track.recurrent Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.permitted Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.needed Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.finite Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Bound.prune Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Bound.possible
+RangeH.Marks.Clock.TwoEvent.Track.Flat.dev Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Flat.path Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.continued Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.single Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Shallow.down Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Shallow.flat Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Shallow.restrictions Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Shallow.supply Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Shallow.feed Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Shallow.copies Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Shallow.unused Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Shallow.crossing Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Shallow.needs Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Shallow.exposed Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Shallow.refineBoth Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Travel.trace
+RangeH.Marks.Clock.TwoEvent.Words.rawAdd propext
+RangeH.Marks.Clock.TwoEvent.Words.rawRename propext
+RangeH.Marks.Clock.TwoEvent.Words.rawReplace Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.keepPlug propext
+RangeH.Marks.Clock.TwoEvent.Words.anyLive Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.extra Classical.choice Quot.sound propext

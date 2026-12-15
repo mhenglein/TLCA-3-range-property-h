@@ -874,6 +874,73 @@ Classical choice iterates the construction. The
 [check](checks/TwoEvent.lean) expands the infinite sequence and
 the address conditions.
 
+## The mark must pass through nested arguments
+
+Count only right edges of applications on the way to a leaf.
+A leaf is live when every subterm along its path is solvable.
+[Stabilization](extension/TwoEventDepth.lean) holds under just
+
+    Xᵢ ⊑₀ Yᵢ,       Xᵢ →* Xᵢ₊₁,       Xᵢ →* Yᵢ₊₁.
+
+Given any k, eventually every live leaf in Yᵢ at depth less than
+k is live in Xᵢ at the same position. If X₀ is unsolvable, Yᵢ is
+unsolvable from i = 1 on. Otherwise the number of events to
+expose the first lambda or reach a neutral head cannot increase
+along the X sequence. Pass to the tail where it is constant.
+It agrees across each structural comparison. By projection,
+none of the indicated reductions can now fire the root. Thus
+the hypotheses descend to the body of a lambda, or separately
+to the operator and argument of an application.
+
+Descent to an argument costs one unit of k. To justify descent
+through operators and binders, use a second bound, the length of
+a finite head evaluation for **some** substitution and stack.
+This bound persists under reduction. Passing to the operator
+consumes a push and passing under a lambda consumes either a pop
+or a step under the binder. The existential substitution is what
+allows this last case even if the stack is nonempty. These two
+inductions give a single tail for all the positions in question.
+
+In the sequence above, the selected position is live in Yᵢ
+and absent from Xᵢ, so [its depth tends to infinity](extension/TwoEventEscape.lean).
+[Infinitely often](extension/TwoEventInsertion.lean) in the actual
+n layers out of Zᵢ there is a solvable contraction (λx.b) a,
+measured after its two subdevelopments, with the selected letter
+live in a and x live at depth at least two in b. Indeed an old
+body letter keeps its depth, even when prepended to a new word.
+An inserted argument letter at depth j moves from depth 1+j
+to depth d+j, where d is the depth of the binder occurrence.
+Following the increased depth back to the unique original mark
+proves the assertion. The event records an actual layer and
+subcontraction. It need not identify the particular copy of the
+letter that survives all the way to the new selected position.
+
+There is also a [one-sided test](extension/TwoEventWidth.lean)
+independent of the chosen letter. Suppose each allowed solvable
+contraction on one arm has either all live binder occurrences at
+depth at most one or all live argument leaves at depth zero.
+These conditions bound the maximum live depth after substitution
+by the old maximum. The bound propagates through contexts and
+parallel layers. In a failed span, copy the upper arm downwards
+and cross it with the lower arm. The next upper term is the old
+common target. Iterating gives exactly the diagram above, still
+with a live difference in every row. A bound on either arm keeps
+all upper terms within the initial depth bound. This contradicts
+stabilization.
+
+For [the two-event test](extension/TwoEventShallow.lean), require
+the local condition after every outside substitution and internal
+reduction. It then survives pruning, since a live occurrence
+survives in the larger term. Both steps D (λx.b) → (λx.b) I →
+b[I/x] satisfy the condition. Thus in either orientation the
+same refined argument paths that need growth in the leaf count
+also need a site on **each** path allowing a live occurrence at
+depth at least two together with a live argument leaf at positive
+depth. The two requirements can refer to different sites.
+Every contraction with body x x … x, associated to the left with
+any number of copies, passes this depth test. The padded identity
+rows pass it in arbitrary contexts for every index.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -905,8 +972,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. The replay matched 2,045 sets and 263 inputs.
+and with `--fresh`. The replay matched 2,091 sets and 268 inputs.
 The combined SHA-256 was
-`663ff0154cf588f7b45ff56add06d6dbe67da7d6d630a9902dfbf4d7dfbec98c`.
-The 251 modules were also compiled separately. The supplement is isolated
+`93b597a2b9f2c01467ac926e58c9187dfa711d05674c43a2f7b616cc582d766f`.
+The 256 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.
