@@ -38,6 +38,8 @@ There is also a [test on both paths](paper/FinitePatterns.pdf#page=39) that allo
 
 **What happens at two events?** Fix the same operator `D = λx.x I` at both calls. Suppose `D A` reaches `D B` in two root events. Reduce the arguments separately and choose a structural intermediate `Z`. Must `D Z` agree with `D A` in ℋ? [Theorem 6.70](paper/FinitePatterns.pdf#page=60) shows this is the full open question, even with closed arguments and solvable calls. [Repeating the test](extension/DoubleRows.lean) at every second event for any prescribed length gives the same question.
 
+**What would a counterexample require?** The [two-event supplement](TwoEvent.md) studies the equivalent test with one free input. For a strict comparison, [every common reduct](extension/TwoEventJoin.lean#L86) requires both paths to copy a term containing a lambda. Every path from the lower endpoint also crosses the same threshold, chosen before the common reduct. The proof leaves open whether the copying and crossing must interact. No strict counterexample is known.
+
 [The proof notes](Proof.md#mutual-comparison) explain which growing examples the argument and forwarding tests exclude. A [closed example without a tie](paper/FinitePatterns.pdf#page=59) passes the return tests inside every reduct.
 
 These results have had internal AI review. Priority is unconfirmed.
@@ -66,10 +68,11 @@ Use [Lean 4.33.1](lean-toolchain) and Python 3.9 or later. No external Lean pack
 
 ```sh
 python3 scripts/verify_orders.py
+python3 checks/TwoEvent.py
 python3 scripts/build_papers.py
 ```
 
-The [proof checker](scripts/verify_orders.py) combines all proofs, checks the expanded [order](checks/Five.lean) and [comparison](checks/Comparison.lean) statements and 1747 exact axiom sets, then runs ordinary and fresh kernel replay. It writes the standalone source to `.work/Orders.lean`. See the [receipt](output/orders.json).
+The [proof checker](scripts/verify_orders.py) combines the original order proofs, checks the expanded [order](checks/Five.lean) and [comparison](checks/Comparison.lean) statements and 1747 exact axiom sets, then runs ordinary and fresh kernel replay. It writes the standalone source to `.work/Orders.lean`. See the [receipt](output/orders.json). The separate [supplement checker](checks/TwoEvent.py) uses this verified source as its starting point. With the supplement, 2,259 exact axiom sets and both kernel replays passed. See the [expanded statements](checks/TwoEvent.lean) and [replay record](TwoEvent.md#replay).
 
 To build just the papers, run `python3 scripts/build_papers.py` at the root of the checkout or extracted package. The [paper builder](scripts/build_papers.py) uses Tectonic 0.17.0. Add `--only-cached` for a populated offline cache.
 
