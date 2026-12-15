@@ -1420,6 +1420,54 @@ the copied term is I. On the open list it is u, which contains
 no lambda. The open theorem gives F I =ℋ F Ω. Here the outer
 erasure also makes equality easy to check directly.
 
+## What a threshold crossing alone cannot decide
+
+The following is a conditional argument on paper. It uses the
+[one-redex lemma](paper/FinitePatterns.tex#L1547). Assume there is
+a closed nonflat interval L ⊑₀ M ⊑₀ T with L,T in class α and M
+in a different class β. Both classes are solvable. One cannot
+exclude this situation merely by asserting that a gain between
+these classes must always copy a term containing a lambda.
+
+Make a template R(h,k) by following all three terms. Where M
+is dead put k applied to the upper subtree. Where L alone is
+dead put h applied to the recursively marked middle-to-upper
+template. At all other constructors recurse. Choose the parameters
+fresh and avoid capture. Thus R(I,I), R(I,Ω), R(Ω,Ω) have classes
+α, β, α respectively. In particular the switched-off subterms
+are unsolvable under every binder. Write S = R(I,I).
+
+In the paper's code A_S = λw.S* each designated switch I has
+the form w (λx.x). Replace just these displays by w h or w k
+respectively and abstract h and k outside the resulting code to
+obtain U. Then U I I reduces to A_S. Use J = λx.x I as in the
+one-redex lemma and take
+
+    (λf g.(λa.(a J)(a I)) (f g g)) U I.
+
+By reducing the two outer binders and U I I first this reduces
+to P_S. Every solvable pruning follows this reduction to a
+solvable pruning of P_S, so has class α. Now instead contract
+just the redex under f and g. This copies the lambda-free
+operand f g g. In the result leave the testing copy intact and
+consider the computational copy alone. Erasing both occurrences
+of g, just the second, or neither gives nested prunings. The
+intact test A_S J still returns I by the proof of the one-redex
+lemma. The computation supplies I for w, giving
+R(Ω,Ω), R(I,Ω), R(I,I) up to ℋ. This single contraction gains
+the first pair of changes while copying no lambda. The argument
+assumes a strict interval as input. It leaves open the possibility
+of a simultaneous witness at the specific threshold of everyJoin.
+
+**Next decisive test.** Use the first threshold gain on the diagonal
+of the persistent branch. Track the two differently pruned copies
+through the rest of that diagonal and the next vertical reduction.
+Can they stay separate from every lambda origin at which a cycle
+choice is made on those same projections? The example above does
+not provide a returning diagram. The missing argument must use
+compatibility across reductions, beyond the presence of a local
+gain or a loop in a graph.
+
 ## Replay
 
 Use Lean 4.33.1, commit `819816b2e0a3bf405af45ae5c7af2491d8f5bee6`.
