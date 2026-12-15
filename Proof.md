@@ -232,7 +232,37 @@ One projection can [skip an initial sequence](extension/RunWindow.lean). The oth
 
 [Example 6.62](paper/FinitePatterns.pdf#page=55) wraps each input in I before passing it on. The [same closed term](extension/PaddedTest.lean) fails the earlier bound for every radius and satisfies the new bound with just two calls. It reduces to the earlier unpadded seed, where the centred bound holds. These are conditions on representatives.
 
-**Open.** Can an unequal pair survive the [single deletion](extension/OneRedex.lean) and its reverse comparison? The new local obstacle is a return whose argument still contains redexes. In the body proof, replacing the final z by D inserts copies of D throughout the body. The permitted extra root events do not contract all these copies under binders. Can this descent be justified even for D = I z without assuming the operators have normal forms?
+### What happens under a binder?
+
+[Theorem 6.67](paper/FinitePatterns.pdf#page=56) handles the delayed return, including D = I z. If the later operator R omits z syntactically, every selected operator must itself take an event to expose its lambda. The required calls from the earliest index onward in comparison order can be taken at strictly positive depth. In particular a direct lambda is impossible on the tested side.
+
+Keep each original term next to its [substituted copy](extension/Veil.lean). The two substitutions may differ. Each entry must reduce back to its own variable. Extend the substitutions under binders and use the [open body](extension/VeiledBody.lean) before putting the actual argument back. This avoids having to remove every inserted copy of D by a bounded number of root events.
+
+This sharpens the local conclusion. It leaves the [existence test at a fixed length](extension/PureBounds.lean) unchanged when one may descend further inside the term. Even testing every reduct is insufficient. [Example 6.69](paper/FinitePatterns.pdf#page=59) is a closed term without a tie, yet every finite β-reduct admits selections of unbounded length somewhere inside it. Its displayed rows pass the return tests but have normalizable components, so they fail the next test.
+
+### Two applications on a single run
+
+[Theorem 6.64](paper/FinitePatterns.pdf#page=55) gives an equivalence. Choose two solvable applications P and Q just before different events of one deterministic run. Keep the applications intact and reduce their operators and arguments separately to obtain B and A. If B ⊑₀ Z ⊑₀ A and Z has a next event, must P =ℋ Z?
+
+P and Q already agree by β-conversion. The issue is the value of **Z**. A negative answer gives a tie immediately. Conversely [one unequal intermediate source](extension/VeiledChart.lean) supplies such a Z at every successive pair of selected calls. The intermediate positions occur in the same time order and no later than either matching position. In arbitrarily long selections this forces [long blocks of solvable operators or arguments without normal forms](extension/LongColumn.lean).
+
+[Theorem 6.70](paper/FinitePatterns.pdf#page=60) separates one event from two. Assume both operators are β-normal and differ from I in ℋ. If the calls are consecutive in time, the earlier argument must be the later operator. Separate reductions therefore leave the earlier call unchanged. It has one more event left than the later call. Reducing the latter cannot raise its count, while the structural comparison would force equal counts. This [rules out the diagram](extension/AdjacentGap.lean).
+
+At distance two, fix the same operator D = λx.x I throughout. The [fixed operator test](extension/FixedOperator.lean) is equivalent to antisymmetry, even for closed arguments and either time direction taken alone. [One pair of closed terms](extension/DoubleRows.lean) would suffice to repeat the test at every positive length with both orders simultaneously. Applying the resulting calls to I decodes the inputs. [With normalizable operators](extension/RepackedRepeat.lean) even consecutive positions suffice. These constructions wrap the original input. The proof that a tie forces selections **inside** every representative is a separate result.
+
+**Why exclude the identity?** Here is a short informal check. From a failure take closed X and M with X →* L, X →* R, L ⊑₀ M ⊑₀ R and X ≠ℋ M, as in Theorem 6.4. Both are solvable. The consecutive calls I (I X) and I X admit the middle I M. Reduce their arguments to L and R respectively. Thus allowing two identity operators restores the full question at distance one. These calls fail the nonidentity condition and replacing X by a fresh variable makes them return it.
+
+There is also a shorter informal version of the two-event test if one drops the hole test. Write K(T) = λu.T with u fresh. Put A = K(D (K(X))) and B = K(X). Then D A reaches A I and then D B. Even A →* B holds. Reduce the arguments to K(L) and K(R) to insert D (K(M)). The initial and intermediate calls reduce to X and M respectively. The initial call requires its argument since D Ω is unsolvable. Replacing the entire body of A by a fresh hole variable makes D A return that variable, so this construction cannot by itself supply the stronger selections.
+
+**Hole test for the repeated two-event rows (informal).** In [Theorem 6.72](paper/FinitePatterns.pdf#page=61), expand a selected call with payload T as
+
+```text
+D (λr₁. D (λr₂. … D (λrₖ c. c (rₖ (… (r₁ T)))) … ))
+```
+
+Here k ≥ 1. Outside T every displayed subterm is solvable. Structural enlargement therefore preserves this shape, even if the replacement for T uses surrounding binders. The body of each rⱼ uses rⱼ, so the whole body cannot be replaced by a fresh hole. Replacing a D or its entire argument leaves the hole variable applied to an argument. Within D = λx.x I the only eligible proper occurrence is I, and changing that input still exposes the final lambda. Any deeper change under this final lambda preserves it. Confluence excludes reduction to the bare variable in all cases. This observation about holes is separate from the Lean checks of the two-event intervals and decoding.
+
+**Open.** Take closed A, B, Z such that D A, D B and D Z are solvable and D A reaches D B in exactly two root events. Suppose A →* L and B →* R with L ⊑₀ Z ⊑₀ R. Must D A =ℋ D Z? This and the [single deletion](extension/OneRedex.lean) remain equivalent to the full question.
 
 ### Following the original redexes
 

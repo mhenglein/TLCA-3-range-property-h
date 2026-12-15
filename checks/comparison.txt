@@ -1598,3 +1598,19 @@ RangeH.Marks.Clock.firstInput
 RangeH.Marks.Clock.normalSeparate
 RangeH.Marks.Clock.adjacentNormal Classical.choice Quot.sound propext
 RangeH.Marks.Clock.Crosses.gap Classical.choice Quot.sound propext
+RangeH.Marks.Clock.adjacentImpossible Classical.choice Quot.sound propext
+RangeH.Marks.Clock.RepackedRows.localCriterion Classical.choice Quot.sound propext
+RangeH.Marks.Clock.DoubleRows.armSub Quot.sound propext
+RangeH.Marks.Clock.DoubleRows.step Quot.sound propext
+RangeH.Marks.Clock.DoubleRows.shrink Quot.sound propext
+RangeH.Marks.Clock.DoubleRows.decode Quot.sound propext
+RangeH.Marks.Clock.DoubleRows.live Quot.sound propext
+RangeH.Marks.Clock.DoubleRows.armClosed propext
+RangeH.Marks.Clock.DoubleRows.dropArm Quot.sound propext
+RangeH.Marks.Clock.DoubleRows.nextCall Quot.sound propext
+RangeH.Marks.Clock.DoubleRows.visit Quot.sound propext
+RangeH.Marks.Clock.DoubleRows.requiredCall Classical.choice Quot.sound propext
+RangeH.Marks.Clock.DoubleRows.repeated Quot.sound propext
+RangeH.Marks.Clock.DoubleRows.Both.tied Classical.choice Quot.sound propext
+RangeH.Marks.Clock.DoubleRows.atInput Classical.choice Quot.sound propext
+RangeH.Marks.Clock.DoubleRows.allLengths Classical.choice Quot.sound propext
