@@ -769,6 +769,265 @@ counts for every other symbol are weakly concave too, by taking its
 price arbitrarily large. The list can depend on the row and pruning.
 No bound on its multiplicities or the column lengths has been proved.
 
+## Which histories must become indistinguishable
+
+There is a separate obstruction on the **original** two lists of
+possible deletions. Call an equivalence on words predictive for R
+if any two R-steps starting in the same class end in the same class.
+There need not be a step from every word. Let E be the least such
+equivalence in the forward direction, and F the least in the reverse
+direction. Form these by closing reflexivity under symmetry,
+transitivity and the indicated rule for a pair of steps.
+
+If the interval is strict, there is a single operator history u
+on an actual excursion as above such that histories v on actual
+excursions with **arbitrarily many operand openings** satisfy both
+E(u,v) and F(u,v). Here R may be taken to be the original forced
+relation. The excursions can differ. Neither equivalence requires
+compatibility with any operations on words.
+
+For the [proof](extension/TwoEventClasses.lean), fix one possible
+start and one possible end. Choose a walk between them if any exists.
+The classes along this walk predict the classes on all other walks
+up to its length. If a walk continues beyond the last class and
+returns to it, choose one such nonempty return. Its finite list
+of classes predicts all continuations ending there, by cycling.
+Otherwise there is no continuation to consider. Hence finitely
+many classes cover all walks between the two finite lists. Repeat
+in reverse. Within some fixed intersection the operand counts on
+actual excursions must be unbounded. Use one of the words of this
+intersection as u. This argument concerns only the words actually
+needed in the projection proof.
+
+One [finite sufficient test](extension/TwoEventPhase.lean) assigns a
+vector of signed integer prices to each letter. Choose a function on
+the coordinates. On live matched words require the later total at
+each coordinate to equal the earlier total at its image. Require the
+same for both pairs of added brackets. Vector equality then predicts
+the next vector. If even one coordinate is nonnegative on all letters
+and positive at 2, equality follows from the obstruction above.
+
+On I (I I) two coordinates suffice. Interchange them. The first
+charges one for 2 and zero elsewhere. The second charges one for
+2, 4 and 10, minus two for 6 and zero elsewhere, using the names
+in the [checked example](checks/TwoEvent.lean). This handles the
+very match that defeated nonnegative monotone prices. It remains
+open whether actual strict intervals can meet the two-sided
+indistinguishability condition.
+
+## Following an erased variable through both reductions
+
+In the designated transposed test, the earlier lifting hypothesis
+can be removed if we track a **variable occurrence** in place of an
+intact identity. This includes the case in which the supplied identity
+fires. Fix any two lists of contractions witnessing
+
+    F I →* l ⊑₀ r ←* F u
+
+with F closed and u the free variable. Suppose F I and F Ω differ
+in ℋ. Write n and m for the respective list lengths. Then there
+is a single infinite sequence of triples
+
+    Xᵢ ⊑₀ Zᵢ ⊑₀ Yᵢ,     Xᵢ =ℋ Yᵢ =ℋ F Ω,     Zᵢ =ℋ F I.
+
+Z₀ is l and Y₀ is r with λx.Ω supplied for u. There are exactly
+n parallel layers from each member to the corresponding member
+of the next row. Their live contractions come from the first list
+by outside substitution, internal reduction and structural pruning.
+In addition Xᵢ goes to Yᵢ₊₁ in m layers using instances of the
+**open** second list by outside substitution and internal reduction
+alone. Empty parallel layers are allowed.
+
+At one address in Zᵢ and Yᵢ we have the very same variable index.
+Replace it by Ω in both to get Bᵢ and Oᵢ. We have Xᵢ ⊑₀ Bᵢ ⊑₀ Oᵢ.
+Neither erasure agrees with its source at any common development
+stage. The first selected leaf in l carries the letter of the variable
+of the original input I. At each transition the newly selected leaf
+in Zᵢ₊₁ carries the letter of the previously selected leaf in Zᵢ,
+when that leaf alone was marked. This uses the rule for prepending
+words at substitution. It is not asserted that Bᵢ or Oᵢ is in a
+different ℋ-class from its source.
+
+To prove this, [copy parallel layers](extension/TwoEventTrack.lean)
+while retaining the erasure equations up to two-sided matches.
+Start with X ⊑₀ Z ⊑₀ Y, X and Z distinct in ℋ, and reductions
+Y → L ⊑₀ R ← X with the two permissions and layer counts.
+Let X be below the erasure of a marked leaf of Z and suppose this
+erasure prevents agreement at common stages. Copy the path out of
+Y down to Z → E, then through the erasure and down to X → D.
+Erasing the marked letter in E still prevents agreement. If every
+single leaf carrying it could be erased harmlessly, then erasing
+them together would be harmless by demand monotonicity in the
+sibling. [Pick one](extension/TwoEventLeaf.lean). Along E ⊑₀ L ⊑₀ R
+its variable survives at the same address with the same index and
+remains indispensable by the common pruning lemma.
+
+The [next row](extension/TwoEventRelay.lean) is D ⊑₀ E ⊑₀ R.
+The paths from X to D and R commute to a common target with
+the same layer counts on opposite sides. This supplies the next
+pair of reductions with literal equality at their ends. For the
+[first step](extension/TwoEventStream.lean) use X = F (λx.Ω),
+Z = Y = F I, the given reduction to l and the supplied open
+reduction. Mark the variable of the identity. The erased term is
+exactly X. Closedness of l gives the required comparison after supply.
+Classical choice iterates the construction. The
+[check](checks/TwoEvent.lean) expands the infinite sequence and
+the address conditions.
+
+## The mark must pass through nested arguments
+
+Count only right edges of applications on the way to a leaf.
+A leaf is live when every subterm along its path is solvable.
+[Stabilization](extension/TwoEventDepth.lean) holds under just
+
+    Xᵢ ⊑₀ Yᵢ,       Xᵢ →* Xᵢ₊₁,       Xᵢ →* Yᵢ₊₁.
+
+Given any k, eventually every live leaf in Yᵢ at depth less than
+k is live in Xᵢ at the same position. If X₀ is unsolvable, Yᵢ is
+unsolvable from i = 1 on. Otherwise the number of events to
+expose the first lambda or reach a neutral head cannot increase
+along the X sequence. Pass to the tail where it is constant.
+It agrees across each structural comparison. By projection,
+none of the indicated reductions can now fire the root. Thus
+the hypotheses descend to the body of a lambda, or separately
+to the operator and argument of an application.
+
+Descent to an argument costs one unit of k. To justify descent
+through operators and binders, use a second bound, the length of
+a finite head evaluation for **some** substitution and stack.
+This bound persists under reduction. Passing to the operator
+consumes a push and passing under a lambda consumes either a pop
+or a step under the binder. The existential substitution is what
+allows this last case even if the stack is nonempty. These two
+inductions give a single tail for all the positions in question.
+
+In the sequence above, the selected position is live in Yᵢ
+and absent from Xᵢ, so [its depth tends to infinity](extension/TwoEventEscape.lean).
+[Infinitely often](extension/TwoEventInsertion.lean) in the actual
+n layers out of Zᵢ there is a solvable contraction (λx.b) a,
+measured after its two subdevelopments, with the selected letter
+live in a and x live at depth at least two in b. Indeed an old
+body letter keeps its depth, even when prepended to a new word.
+An inserted argument letter at depth j moves from depth 1+j
+to depth d+j, where d is the depth of the binder occurrence.
+Following the increased depth back to the unique original mark
+proves the assertion. The event records an actual layer and
+subcontraction. It need not identify the particular copy of the
+letter that survives all the way to the new selected position.
+
+There is also a [one-sided test](extension/TwoEventWidth.lean)
+independent of the chosen letter. Suppose each allowed solvable
+contraction on one arm has either all live binder occurrences at
+depth at most one or all live argument leaves at depth zero.
+These conditions bound the maximum live depth after substitution
+by the old maximum. The bound propagates through contexts and
+parallel layers. In a failed span, copy the upper arm downwards
+and cross it with the lower arm. The next upper term is the old
+common target. Iterating gives exactly the diagram above, still
+with a live difference in every row. A bound on either arm keeps
+all upper terms within the initial depth bound. This contradicts
+stabilization.
+
+For [the two-event test](extension/TwoEventShallow.lean), require
+the local condition after every outside substitution and internal
+reduction. It then survives pruning, since a live occurrence
+survives in the larger term. Both steps D (λx.b) → (λx.b) I →
+b[I/x] satisfy the condition. Thus in either orientation the
+same refined argument paths that need growth in the leaf count
+also need a site on **each** path allowing a live occurrence at
+depth at least two together with a live argument leaf at positive
+depth. The two requirements can refer to different sites.
+Every contraction with body x x … x, associated to the left with
+any number of copies, passes this depth test. The padded identity
+rows pass it in arbitrary contexts for every index.
+
+## A finite test with signed counts
+
+Label constructors by distinct names, retaining 0 through 3 for
+brackets as in the history construction. Start with a return
+
+    X ⊑₀ Y,      X →* A,      Y →* B,      B ⊑₀ A.
+
+Names agree on the live part of X. At **each** position live in B
+add up the prices of the letters of its history, and likewise
+at the same position in A. Write P f and Q f for the resulting
+columns for B and A respectively. Prices are arbitrary integers
+on a fixed list of d names, zero everywhere else including on
+brackets. A repeated letter contributes repeatedly.
+
+For the open certificate F I →* l ⊑₀ r ←* F u take
+
+    X = F (λx.Ω),   Y = F I,   A = r[λx.Ω/u],   B = l.
+
+Give the variable leaf of the input I a private name, 4. Let e
+charge one for 4 and zero elsewhere. The following is sufficient
+for F I =ℋ F Ω. Find d+1 columns of prices f₀,…,f_d with
+
+    f₀ = e,       Q f₀ = 0,       P fᵢ = Q fᵢ₊₁  for 0 ≤ i < d.
+
+All equations are on the **two given reductions**. It also suffices
+to terminate a chain with zero at any earlier point. There is no
+bound on how far the eventual equalizing reductions may go. A
+solution over the rationals works by clearing denominators, since
+nonzero scalar multiples detect the same vanishing.
+
+Call f null at a labelled term if some reduct has zero total at
+every live constructor. This property persists along reductions.
+Indeed zero on live constructors persists since substitution and
+firing add prices and never introduce live syntax out of a dead
+subterm. The labelled square joins the vanishing reduct with
+any other reduct. Nullity passes down any structural comparison
+matching prices at the live positions of the smaller term, by
+copying the witnessing reduction. In particular, if P f = Q g
+and g is null at Y then f is null at Y. Go down from Y to X,
+forward to A, down to B with the changed prices, and back up the
+reduction to Y. This is the [transfer lemma](extension/TwoEventSigned.lean).
+
+To prove the [dimension bound](extension/TwoEventFlag.lean) put
+K₀ = {0}, Kᵢ₊₁ = {f | Q f = P g for some g in Kᵢ}.
+These are increasing subgroups closed under integer multiples.
+We have fᵢ in Kᵢ₊₁. If any nonzero multiple of fᵢ is already
+in Kᵢ, subtract the witnessing chain of length i from the scaled
+initial segment. The last difference is zero. Apply transfer
+backwards i times. Thus a nonzero multiple of f₀ is null, so f₀
+is null. Otherwise the d+1 columns are independent. Indeed one can
+eliminate a coordinate nonzero on f₀ from all later columns
+by multiplying each by the pivot and subtracting a multiple
+of f₀. Each later column still avoids its earlier subgroup
+even after any nonzero scaling. Drop the first column and that
+coordinate and repeat. This cannot continue beyond d coordinates.
+
+To recover [erasure](extension/TwoEventErase.lean), replace a whole
+subterm by Ω whenever its root history contains 4. One labelled
+parallel step and the corresponding choices on the erasure
+produce erasures again, up to matching dead subterms. In a β step
+an erased operator makes the application dead, and the name in
+its history marks the result root. Otherwise erasure commutes with
+the substitution. Thus nullity of e implies agreement after common
+development with the initial erasure. In the [input case](extension/TwoEventShift.lean)
+this erasure is F (λx.Ω). The same reasoning applies to a whole
+structural interval when the named erasure is below its middle.
+
+The [two checked forks](checks/TwoEvent.lean) illustrate the
+constraint on copying. In the first take
+
+    F u = (λa.(λb.I) u) I.
+
+After supplying the input, fire the outer redex for B and the
+inner one for A. Price the input leaf, then the leaf of the final
+I, then nothing. This works. In the second take
+
+    F u = (λg.(λa.(λb.g) u) g) I.
+
+Contract the redex supplying g on both sides before making the
+same two choices. Both results still have raw term (λb.I) I.
+But the two I bodies on the Q side now have exactly the same
+history, where the P side requires prices zero and one. No first
+shift exists. This example refutes universal solvability on a
+prescribed pair of reductions. Both inputs give equal outputs.
+The issue is whether some further choice of reductions can always
+remove the conflicts introduced by sharing.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -800,8 +1059,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. The replay matched 2,012 sets and 257 inputs.
+and with `--fresh`. The replay matched 2,122 sets and 272 inputs.
 The combined SHA-256 was
-`ac299fae8869b18132a87853ff6d705f3c363230dea588951e8ae7a8bb519941`.
-The 245 modules were also compiled separately. The supplement is isolated
+`8ef05f2341896e2305eea13d92348f84ca97144af1c07c237566a932fd92db06`.
+The 260 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.

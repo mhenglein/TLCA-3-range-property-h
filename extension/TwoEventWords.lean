@@ -53,7 +53,7 @@ def add (w : Word) : Tree → Tree
   | abs b => abs (add w b)
   | app f x => app (add w f) x
 
-private theorem rawAdd (w t) : raw (add w t) = raw t := by
+theorem rawAdd (w t) : raw (add w t) = raw t := by
   induction t <;> simp_all [add,raw]
 
 private theorem absent (n : k ∉ w) (t) : erase k (add w t) = erase k t := by
@@ -81,7 +81,7 @@ def replace (s : Nat → Tree) : Tree → Tree
 
 def plug (b x) := replace (fun i => Nat.casesOn i x (fun j => leaf j [])) b
 
-private theorem rawRename (t r) : raw (rename r t) = ren r (raw t) := by
+theorem rawRename (t r) : raw (rename r t) = ren r (raw t) := by
   induction t generalizing r <;> simp_all [rename,raw,ren]
 
 private theorem eraseRename (t r k) : erase k (rename r t) = ren r (erase k t) := by
@@ -90,7 +90,7 @@ private theorem eraseRename (t r k) : erase k (rename r t) = ren r (erase k t) :
   | abs _ i => rw [erase,rename,erase,ren,i]
   | app _ _ i j => rw [erase,rename,erase,ren,i,j]
 
-private theorem rawReplace (t s) : raw (replace s t) = sub (fun i => raw (s i)) (raw t) := by
+theorem rawReplace (t s) : raw (replace s t) = sub (fun i => raw (s i)) (raw t) := by
   have aux (s : Nat → Tree) : (fun i => raw (lift s i)) = up (fun i => raw (s i)) := by
     funext i
     cases i with
@@ -163,7 +163,7 @@ private theorem keepReplace (p : Full t) {s} (h : ∀ i, Full (s i) ∨ ∃ j, s
       exact .inr ⟨u+1,by rw [lift,e,rename]⟩
   | app _ _ i j => exact ⟨i p.1 h,j p.2 h⟩
 
-private theorem keepPlug (p : Full b) (q : Full x) : Full (plug b x) := by
+theorem keepPlug (p : Full b) (q : Full x) : Full (plug b x) := by
   apply keepReplace p
   intro i
   cases i with
@@ -315,7 +315,7 @@ theorem Live.mono (h : Live z p) (q : Approx z l) : Live l p := by
     | erase d => exact (d s).elim
     | app _ q => exact .right a (i q h.sol)
 
-private theorem anyLive (h : Sol z) : ∃ p, Live z p := by
+theorem anyLive (h : Sol z) : ∃ p, Live z p := by
   induction z with
   | v => exact ⟨_,.here _⟩
   | lam _ i =>
@@ -326,7 +326,7 @@ private theorem anyLive (h : Sol z) : ∃ p, Live z p := by
     obtain ⟨_,e⟩ := i h.left
     exact ⟨_,.left h e⟩
 
-private theorem extra (h : Approx a z) (n : ¬ Twin a z) : ∃ p, Live z p ∧ ¬ Live a p := by
+theorem extra (h : Approx a z) (n : ¬ Twin a z) : ∃ p, Live z p ∧ ¬ Live a p := by
   have s : Sol z := Classical.byContradiction fun d =>
     n (.erase (fun k => d (h.sol k)) (fun _ => d))
   induction h with

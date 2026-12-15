@@ -263,3 +263,113 @@ RangeH.Marks.Clock.TwoEvent.History.Grid.triple Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.History.Grid.adjacent Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.History.Grid.consecutive Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.History.Grid.columns Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Classes.finite Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Classes.palette Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Classes.fixed Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Classes.canonical
+RangeH.Marks.Clock.TwoEvent.History.Classes.least
+RangeH.Marks.Clock.TwoEvent.History.Classes.collision Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Classes.separate Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Classes.shiftClosed Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Classes.prediction
+RangeH.Marks.Clock.TwoEvent.History.Classes.fuelBound Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Classes.phases Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Layers.path
+RangeH.Marks.Clock.TwoEvent.Track.count
+RangeH.Marks.Clock.TwoEvent.Track.Layers.cross Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Layers.up Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Batch.step
+RangeH.Marks.Clock.TwoEvent.Track.Batch.down Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Layers.down Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Cut.prunes Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Cut.mark propext
+RangeH.Marks.Clock.TwoEvent.Track.select Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Cut.transfer Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Layers.copy Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.via Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.advance Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Point.interval propext
+RangeH.Marks.Clock.TwoEvent.Track.Point.next Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.within
+RangeH.Marks.Clock.TwoEvent.Track.assigned Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Layers.supply Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.forever Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.stream Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.original Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.diagram Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Diagram.dropAt
+RangeH.Marks.Clock.TwoEvent.Track.Diagram.settle Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Steady.binder propext
+RangeH.Marks.Clock.TwoEvent.Track.Steady.application propext
+RangeH.Marks.Clock.TwoEvent.Track.Diagram.stabilizes Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Cut.missing Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Cut.live Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.away Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.increase Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.leftDepth propext
+RangeH.Marks.Clock.TwoEvent.Track.rightDepth propext
+RangeH.Marks.Clock.TwoEvent.Track.provenance Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Batch.raw Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Nested.site Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.locate Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.passage Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Occurs.mono
+RangeH.Marks.Clock.TwoEvent.Track.recurrent Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.permitted Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.needed Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.finite Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Bound.prune Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Bound.possible
+RangeH.Marks.Clock.TwoEvent.Track.Flat.dev Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Flat.path Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.continued Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.single Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Shallow.down Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Shallow.flat Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Shallow.restrictions Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Shallow.supply Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Shallow.feed Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Shallow.copies Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Shallow.unused Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Shallow.crossing Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Shallow.needs Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Shallow.exposed Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Shallow.refineBoth Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Track.Travel.trace
+RangeH.Marks.Clock.TwoEvent.Words.rawAdd propext
+RangeH.Marks.Clock.TwoEvent.Words.rawRename propext
+RangeH.Marks.Clock.TwoEvent.Words.rawReplace Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.keepPlug propext
+RangeH.Marks.Clock.TwoEvent.Words.anyLive Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.extra Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.zero Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.closed Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Dormant.forward Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Dies.forward Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Dies.back Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Dies.down Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.atSame
+RangeH.Marks.Clock.TwoEvent.History.Signed.transfer Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.diffuse Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.scale Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.combine Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.multiply Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Dies.unscale Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.dormantZero
+RangeH.Marks.Clock.TwoEvent.History.Signed.zeroStage Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Stage.more Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Stage.diff Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.width Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Lift.on Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Lift.finite Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.strip.below Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.strip.sync Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Dies.erase Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Lift.interval Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.ends Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.paired Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.source Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.clean Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.given Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.Lift.input Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Signed.obstruction Classical.choice Quot.sound propext

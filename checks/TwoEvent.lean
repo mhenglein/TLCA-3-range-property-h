@@ -1,3 +1,8 @@
+import extension.TwoEventShift
+import extension.TwoEventShallow
+import extension.TwoEventWidth
+import extension.TwoEventStream
+import extension.TwoEventPhase
 import extension.TwoEventColumns
 import extension.TwoEventWindows
 import extension.TwoEventReplay
@@ -854,3 +859,403 @@ example {x y t : TwoEvent.History.L} {P Q : List Word} {z}
   exact ⟨s,fun _ t => (v _ t).1,a,b⟩
 
 end
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Classes.finite
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Classes.palette
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Classes.fixed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Classes.canonical
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Classes.least
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Classes.collision
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Classes.separate
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Classes.shiftClosed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Classes.prediction
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Classes.fuelBound
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Classes.phases
+
+namespace RangeH.Marks.Clock.TwoEvent.History.Examples
+open Classes
+
+-- On I (I I) the nonnegative price and a signed price interchange.
+private def price : Bool → Nat → Int
+  | false, i => if i = 2 then 1 else 0
+  | true, i => if i = 2 ∨ i = 4 ∨ i = 10 then 1 else if i = 6 then -2 else 0
+
+example : Classes.Common price Bool.not ∧ Match (Shift price Bool.not) lo hi ∧
+    ∀ u, Shape false lo.raw u → Shape false u hi.raw → H lo.raw u := by
+  have g : Classes.Common price Bool.not := by intro i; cases i <;> decide
+  have r : Match (Shift price Bool.not) lo hi := by
+    unfold lo hi I
+    refine .app ?_ (.abs ?_ (.var _ ?_)) (.abs ?_ (.var _ ?_)) <;>
+      intro i <;> cases i <;> decide
+  have p : Trip [[5]] s lo := .step (.beta (by decide) (.var _ _)
+      (.app (.abs (.var _ _)) (.abs (.var _ _)))) (.refl _)
+  have q : Trip [[9]] s hi := .step (.app (.abs (.var _ _))
+      (.beta (by decide) (.var _ _) (.abs (.var _ _)))) (.refl _)
+  have l : Match Eq s s := .app rfl (.abs rfl (.var _ rfl))
+    (.app rfl (.abs rfl (.var _ rfl)) (.abs rfl (.var _ rfl)))
+  exact ⟨g,r,phases g false (fun j => by simp [price]; split <;> decide)
+    (by decide) l q p r .interval⟩
+
+end RangeH.Marks.Clock.TwoEvent.History.Examples
+
+section
+open TwoEvent.History TwoEvent.History.Classes
+
+-- The same two-sided ambiguity must recur at actual events.
+example {x y t : TwoEvent.History.L} {P Q : List Word} {z}
+    (p : Trip P t x) (q : Trip Q t y) (i : Shape false x.raw z)
+    (j : Shape false z y.raw) (bad : ¬ H x.raw z) :
+    ∃ u, ∀ m, ∃ d e a b rs ps qs h, Match Eq d e ∧ Trip Q d a ∧ Trip P e b ∧
+      Match (Forced x y) b a ∧ Tape d rs ∧ Tape e rs ∧ Tape b ps ∧ Tape a qs ∧
+      Delete P rs ps ∧ Delete Q rs qs ∧ h ∈ rs ∧ Between (Edge ps qs) Q P h ∧
+      (∀ E, Predicts (Forced x y) E → E u h) ∧
+      (∀ F, Predicts (fun p q => Forced x y q p) F → F u h) ∧ m ≤ h.count 2 := by
+  have a : Match Eq t t := by
+    clear p q
+    induction t with
+    | v => exact .var _ rfl
+    | lam _ _ e => exact .abs rfl e
+    | ap _ _ _ l r => exact .app rfl l r
+  have b : ¬ Aim.interval.agrees t.raw t.raw y.raw x.raw := fun w => bad (w z i j)
+  obtain ⟨u,_,f⟩ := collision (forcedClosed x y) a q p (forcedMatch (approxTrans i j)) b
+  refine ⟨u,fun m => ?_⟩
+  obtain ⟨_,⟨_,_,_,_,_,_,_,_,e,l,r,h,_,_,_,_,_,s,t,g,d,_,a,b,v,k⟩,c,w,n⟩ := f m
+  exact ⟨_,_,_,_,_,_,_,_,e,l,r,h,s,t,g,d,a,b,v,k,fun _ => least c,fun _ => least w,n⟩
+
+end
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Layers.path
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.count
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Layers.cross
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Layers.up
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Batch.step
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Batch.down
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Layers.down
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Cut.prunes
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Cut.mark
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.select
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Cut.transfer
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Layers.copy
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.via
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.advance
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Point.interval
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Point.next
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.within
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.assigned
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Layers.supply
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.forever
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.stream
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.original
+
+section
+open TwoEvent.Track TwoEvent.Words TwoEvent.Sites
+
+example {f l r : Tm} {ps qs} (c : Closed f)
+    (p : Serial (ap f ident) ps l) (q : Serial (ap f (v 0)) qs r) (a : Shape false l r)
+    (bad : ¬ H (ap f ident) (ap f bot)) :
+    ∃ s : Nat → TwoEvent.Track.Row, (s 0).mid = l ∧ (s 0).top = inst r (lam bot) ∧
+      (∃ t u w, raw t = ap f ident ∧ raw u = l ∧ At t [true,false] [[]] ∧
+        (∀ j w, At t j w → [] ∈ w → j = [true,false]) ∧
+        Trace t u ∧ At u (s 0).path w ∧ [] ∈ w) ∧
+      ∀ i, let v := s i
+           let w := s (i+1)
+           Shape false v.base v.mid ∧ Shape false v.mid v.top ∧
+           H v.base (ap f bot) ∧ H v.mid (ap f ident) ∧ H v.top (ap f bot) ∧
+           (¬ H v.base v.mid) ∧
+           (∃ b o, TwoEvent.Track.Cut v.path v.index v.mid b ∧ Shape false v.base b ∧
+             (¬ Sync b v.mid) ∧ TwoEvent.Track.Cut v.path v.index v.top o ∧
+             Shape false b o ∧ (¬ Sync o v.top)) ∧
+           Layers (fromList true ps) ps.length v.base w.base ∧
+           Layers (fromList true ps) ps.length v.mid w.mid ∧
+           Layers (fromList true ps) ps.length v.top w.top ∧
+           Layers (generated qs) qs.length v.base w.top ∧
+           ∃ t u h, raw t = v.mid ∧ raw u = w.mid ∧ At t v.path [[]] ∧
+             (∀ j k, At t j k → [] ∈ k → j = v.path) ∧ Trace t u ∧ At u w.path h ∧ [] ∈ h := by
+  obtain ⟨s,⟨top,_,e⟩,z,h⟩ := TwoEvent.Track.original c p q a bad
+  refine ⟨s,z,top,?_,fun i => ?_⟩
+  · rw [← z]
+    exact e
+  obtain ⟨v,⟨⟨a,b,c,d⟩,k⟩,t,u,w⟩ := h i
+  obtain ⟨l,r,n,_⟩ := Point.interval v
+  obtain ⟨_,_,_,e,f,g,h,m,s,j⟩ := d
+  exact ⟨l,r,t,u,w,n,v.selected,a,b,c,k,_,_,_,e,f,g,h,m.trace,s,j⟩
+
+end
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.diagram
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Diagram.dropAt
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Diagram.settle
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Steady.binder
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Steady.application
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Diagram.stabilizes
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Cut.missing
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Cut.live
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.away
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.increase
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.leftDepth
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.rightDepth
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.provenance
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Batch.raw
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Nested.site
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.locate
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.passage
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Occurs.mono
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.recurrent
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.permitted
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.needed
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.finite
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Bound.prune
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Bound.possible
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Flat.dev
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Flat.path
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.continued
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.single
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Shallow.down
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Shallow.flat
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Shallow.restrictions
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Shallow.supply
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Shallow.feed
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Shallow.copies
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Shallow.unused
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Shallow.crossing
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Shallow.needs
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Shallow.exposed
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Shallow.refineBoth
+
+section
+open TwoEvent.Track TwoEvent.Words TwoEvent.Track.Shallow
+
+
+example {g h n m} (s : Nat → Row)
+    (w : ∀ i, Ready g h n m (s i) ∧ Follows g h n m (s i) (s (i+1))) :
+    (∀ d, ∃ a, ∀ i, a ≤ i → d ≤ (s i).path.count true) ∧
+    (∀ b, ∃ i, b ≤ i ∧ (s i).path.count true < (s (i+1)).path.count true ∧
+      ∃ t u, raw t = (s i).mid ∧ raw u = (s (i+1)).mid ∧
+        At t (s i).path [[]] ∧ (∀ j w, At t j w → [] ∈ w → j = (s i).path) ∧
+        (Live (raw u) (s (i+1)).path ∧ ∃ w, At u (s (i+1)).path w ∧ [] ∈ w) ∧
+        ∃ a b i j, i+1+j = n ∧ Travel g i t a ∧ Nested g [] a b ∧ Travel g j b u) :=
+  ⟨away w,recurrent w⟩
+
+example (n : Nat) (a : Tm) (C : Context) {y t u}
+    (l : Shape false (C.atTerm (ap (lam (spine n)) a)) y) (q : Red y u)
+    (p : Red (C.atTerm (inst (spine n) a)) t) (r : Shape false u t)
+    (k : shallow.Path (C.atTerm (inst (spine n) a)) t) :
+    Sync (C.atTerm (ap (lam (spine n)) a)) y ∧ Sync u t := by
+  have step := (show shallow.Dev (ap (lam (spine n)) a) (inst (spine n) a) from
+    .beta (copies n a) (.refl _ _) (.refl _ _)).path
+  exact restrictions l ((C.path step).red.trans p) q r (.inl ((C.path step).trans k))
+
+example (forward : Bool) (a b z l r : Tm) (_ : Closed a) (_ : Closed b) (_ : Closed z)
+    (_ : Sol (ap D a)) (_ : Sol (ap D b)) (_ : Sol (ap D z))
+    (h : if forward then Turns 2 (ap D a) (ap D b) else Turns 2 (ap D b) (ap D a))
+    (p : Red a l) (q : Red b r) (i : Shape false l z) (j : Shape false z r)
+    (bad : ¬ H (ap D a) (ap D z)) :
+    ∃ a' b' d l' z' r', Red a a' ∧ Red b b' ∧
+      (if forward then a' = lam d ∧ inst d ident = ap D b'
+        else b' = lam d ∧ inst d ident = ap D a') ∧
+      Red a' l' ∧ Red z z' ∧ Red b' r' ∧ Shape false l' z' ∧ Shape false z' r' ∧
+      (¬ H (ap D a') (ap D z')) ∧
+      (TwoEvent.Growth.Needs a' l' ∧ TwoEvent.Growth.Needs b' r') ∧
+      (∀ ps, Serial a' ps l' → ∃ c ∈ ps, ∃ σ d t p q,
+        Red (sub (up σ) c.body) d ∧ Red (sub σ c.arg) t ∧ Sol (ap (lam d) t) ∧
+        Live d p ∧ Occurs d p 0 ∧ 2 ≤ p.count true ∧ Live t q ∧ 1 ≤ q.count true) ∧
+      (∀ ps, Serial b' ps r' → ∃ c ∈ ps, ∃ σ d t p q,
+        Red (sub (up σ) c.body) d ∧ Red (sub σ c.arg) t ∧ Sol (ap (lam d) t) ∧
+        Live d p ∧ Occurs d p 0 ∧ 2 ≤ p.count true ∧ Live t q ∧ 1 ≤ q.count true) :=
+  Shallow.refineBoth (forward := forward) h p q i j bad
+
+namespace CheckShallow
+open Iteration RangeH.Marks.Thunk
+
+private theorem erase (t a : Tm) : shallow.Path (wrap a t) t := by
+  have p := (show shallow.Dev (wrap a t) (inst (wk t) a) from
+    .beta (unused a t) (.refl _ _) (.refl _ _)).path
+  rwa [inst_wk] at p
+
+private theorem padStep (c t) : shallow.Path (pad c t) t := by
+  cases c with
+  | none => exact .nil _
+  | some b =>
+    cases b with
+    | true =>
+      have p := Context.path (Context.abs .hole) (erase (wk t) (v 0))
+      exact (p.app (.nil ident)).trans (erase t ident)
+    | false => exact ((erase (delay t) ident).app (.nil _)).trans (erase t ident)
+
+private theorem iterI (c n) : shallow.Path (iter c n) ident := by
+  induction n with
+  | zero => exact .nil _
+  | succ n h =>
+    have k : shallow.Path (wk (iter c n)) ident := by
+      unfold wk; rw [(iterClosed ..).weak _]; exact h
+    have j : shallow.Path (ap ident (v 0)) (v 0) :=
+      .next (.beta (copies 0 _) (.refl _ _) (.refl _ _)) (.nil _)
+    exact Context.path (Context.abs .hole) ((padStep c _).trans ((k.app (.nil _)).trans j))
+
+-- The application can return its argument even when that argument is
+-- indispensable. This works at every row and in any enclosing context.
+example (C : Context) (c n) (a z t : Tm)
+    (p : Red (C.atTerm (ap (iter c n) a)) t)
+    (i : Shape false (C.atTerm a) z) (j : Shape false z t) :
+    H (C.atTerm a) z := by
+  have k : shallow.Path (ap (iter c n) a) a :=
+    ((iterI ..).app (.nil _)).trans
+      (.next (.beta (copies 0 _) (.refl _ _) (.refl _ _)) (.nil _))
+  have d := C.path k
+  exact ((restrictions (.refl _ _) p d.red (approxTrans i j) (.inr d)).2.interval i j).eqH
+
+end CheckShallow
+end
+
+#print axioms RangeH.Marks.Clock.TwoEvent.Track.Travel.trace
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.rawAdd
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.rawRename
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.rawReplace
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.keepPlug
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.anyLive
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.extra
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.zero
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.closed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.Dormant.forward
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.Dies.forward
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.Dies.back
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.Dies.down
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.atSame
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.transfer
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.diffuse
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.scale
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.combine
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.multiply
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.Dies.unscale
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.dormantZero
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.zeroStage
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.Stage.more
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.Stage.diff
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.width
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.Lift.on
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.Lift.finite
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.strip.below
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.strip.sync
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.Dies.erase
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.Lift.interval
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.ends
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.paired
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.source
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.clean
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.given
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.Lift.input
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Signed.obstruction
+
+section
+open TwoEvent.History TwoEvent.History.Signed
+
+example {f l r : Tm} (c : Closed f) (p : Red (ap f ident) l)
+    (q : Red (ap f (v 0)) r) (i : Shape false l r) (d : ¬ H (ap f ident) (ap f bot)) :
+    ∃ a b, a.raw = inst r (lam bot) ∧ b.raw = l ∧
+      Match Eq (Signed.low (name 1 f)) (Signed.high (name 1 f)) ∧
+      (∃ P Q, Trip P (Signed.low (name 1 f)) a ∧ Trip Q (Signed.high (name 1 f)) b) ∧
+      Shape false b.raw a.raw ∧
+      ∀ A : List Nat, ∀ v : Nat → Rate, v 0 = unitRate 4 →
+        (∀ j, j ≤ A.length → ∀ d, d ∉ A → v j d = 0) →
+        ¬ (Match (AtRate Signed.nil (v 0)) b a ∧
+          ∀ j, j < A.length → Match (AtRate (v j) (v (j+1))) b a) := by
+  obtain ⟨a,b,w,t,k,h⟩ := Signed.obstruction c p q i d
+  exact ⟨a,b,w,t,k.direct,k.ways,k.reverse,h⟩
+
+end
+
+namespace RangeH.Marks.Clock.TwoEvent.History.Signed.Checks
+open Frontier
+
+private def I (n : Nat) := L.lam unit (.v (base [n]) 0)
+private def token := L.lam unit (name 1 bot)
+private def out := tick false unit
+private def ins := tick true unit
+
+-- F u = (λa.(λb.I) u) I, with separate names on the two I bodies.
+private def plain := L.lam unit
+  (.ap unit (.lam unit (.ap unit (.lam unit (I 5)) (.v unit 1))) (I 6))
+private def left := fire out unit (.ap unit (.lam unit (I 5)) (rise ins (I 4))) (I 6)
+private def right := L.ap out (.lam unit (fire unit unit (I 5) (rise ins token))) (I 6)
+
+private theorem r0 : Return (low plain) (high plain) right left := by
+  refine ⟨paired _,⟨[[]],[[]],?_,?_⟩,.refl _ _⟩
+  · refine .step (.beta (by decide) (.refl _ _) (.refl _ _)) ?_
+    exact .step (.app (.abs (.beta (by decide) (.refl _ _) (.refl _ _))) (.refl _ _))
+      (.refl _)
+  refine .step (.beta (by decide) (.refl _ _) (.refl _ _)) ?_
+  exact .step (.beta (by decide) (.refl _ _) (.refl _ _)) (.refl _)
+
+private def price : Nat → Rate
+  | 0 => unitRate 4
+  | 1 => unitRate 6
+  | _ => Signed.nil
+
+example : H (.ap plain.raw ident) (.ap plain.raw bot) := by
+  have m : Lift left right price 2 := by
+    have h (f g : Rate) (j : f 5 = g 5) (k : f 4 = g 6) : Match (AtRate f g) left right := by
+      refine .app ?_ (.abs ?_ (.abs ?_ (.var _ ?_))) (.abs ?_ (.var _ ?_))
+      all_goals simp [AtRate,amount,base,unit,out,ins,tick,cat] <;> assumption
+    refine ⟨h _ _ rfl rfl,fun i e => ?_⟩
+    have d : i = 0 ∨ i = 1 := by omega
+    rcases d with rfl|rfl <;> exact h _ _ rfl rfl
+  refine m.input r0 (by rfl) [4,6] (by decide) ?_ rfl
+  intro i e j k
+  have d : i = 0 ∨ i = 1 ∨ i = 2 := by omega
+  simp at k
+  rcases d with rfl|rfl|rfl <;> simp [price,unitRate,Signed.nil,k]
+
+-- F u = (λg.(λa.(λb.g) u) g) I. The name on the bound
+-- variable of the final I is now the same on both copies.
+private def shared := L.lam unit
+  (.ap unit (.lam unit (.ap unit (.lam unit
+    (.ap unit (.lam unit (.v (base [7]) 2)) (.v (base [8]) 2))) (.v (base [9]) 0))) (I 5))
+private def first := rise (base [7]) (rise ins (I 5))
+private def last := rise (base [9]) (rise ins (I 5))
+private def one := fire (cat out out) unit
+  (.ap unit (.lam unit first) (rise (base [8]) (rise ins (I 4)))) last
+private def two := L.ap (cat out out) (.lam unit
+  (fire unit unit first (rise (base [8]) (rise ins token)))) last
+
+private theorem r1 : Return (low shared) (high shared) two one := by
+  refine ⟨paired _,⟨[[]],[[]],?_,?_⟩,.refl _ _⟩
+  · refine .step (.beta (by decide) (.refl _ _) (.refl _ _)) ?_
+    refine .step (.beta (by decide) (.refl _ _) (.refl _ _)) ?_
+    exact .step (.app (.abs (.beta (by decide) (.refl _ _) (.refl _ _))) (.refl _ _))
+      (.refl _)
+  refine .step (.beta (by decide) (.refl _ _) (.refl _ _)) ?_
+  refine .step (.beta (by decide) (.refl _ _) (.refl _ _)) ?_
+  exact .step (.beta (by decide) (.refl _ _) (.refl _ _)) (.refl _)
+
+example : Return (low shared) (high shared) two one ∧ one.raw = two.raw ∧
+    (∀ g, ¬ Match (AtRate (unitRate 4) g) one two) ∧
+    H (.ap shared.raw ident) (.ap shared.raw bot) := by
+  obtain ⟨_,_,p,q⟩ := r1.ways
+  refine ⟨r1,rfl,?_,q.raw.eqH.trans ((show H one.raw two.raw from .refl _).trans ?_)⟩
+  · intro g h
+    have l : Sol one.raw := sol_ident.back (show Red (.ap (.lam ident) ident) ident from
+      (show Red (.ap (.lam ident) ident) (inst ident ident) from .beta _ _))
+    unfold one two fire plug fill rise first last I at h
+    cases h with
+    | erase d => exact d l
+    | app _ s t =>
+      cases s with
+      | erase d => exact d l.left
+      | abs _ s =>
+        cases s with
+        | erase d => exact d sol_ident
+        | abs _ s =>
+          cases s with
+          | erase d => exact d (.var _ _)
+          | var _ v =>
+            cases t with
+            | erase d => exact d sol_ident
+            | abs _ t =>
+              cases t with
+              | erase d => exact d (.var _ _)
+              | var _ w =>
+                simp [AtRate,amount,unitRate,base,cat,unit] at v w
+                omega
+  apply p.raw.eqH.symm.trans
+  change H (.ap shared.raw (.lam (name 1 bot).raw)) _
+  rw [name.raw]
+  exact .app (.refl _) absBot
+
+end RangeH.Marks.Clock.TwoEvent.History.Signed.Checks
