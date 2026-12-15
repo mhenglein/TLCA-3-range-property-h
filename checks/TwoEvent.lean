@@ -1,3 +1,4 @@
+import extension.TwoEventRoute
 import extension.TwoEventCycles
 import extension.TwoEventBody
 import extension.TwoEventDemand
@@ -349,3 +350,71 @@ end
 #print axioms RangeH.Marks.Clock.TwoEvent.Cycles.argument
 #print axioms RangeH.Marks.Clock.TwoEvent.Cycles.diagonalInterval
 #print axioms RangeH.Marks.Clock.TwoEvent.Cycles.obstruction
+
+section
+open TwoEvent.History
+
+example (forward : Bool) (a b z l r : Tm) (_ : Closed a) (_ : Closed b) (_ : Closed z)
+    (_ : Sol (ap D a)) (_ : Sol (ap D b)) (_ : Sol (ap D z))
+    (h : if forward then Turns 2 (ap D a) (ap D b) else Turns 2 (ap D b) (ap D a))
+    (p : Red a l) (q : Red b r) (i : Shape false l z) (j : Shape false z r)
+    (bad : ¬ H (ap D a) (ap D z)) :
+    let s := if forward then ap D a else ap D b
+    ∃ P Q u v, Trip P (name 0 s) u ∧ Trip Q (name 0 s) v ∧
+      u.raw = ap D r ∧ v.raw = ap D l ∧ Match (Forced v u) v u ∧
+      ∀ m, ∃ x y d t, Inside s x.raw ∧ Inside s y.raw ∧
+        Inside (ap D r) d.raw ∧ Inside (ap D l) t.raw ∧
+        Match Eq x y ∧ Trip P x d ∧ Trip Q y t ∧ Match (Forced v u) t d ∧
+        (¬ ∀ w, Shape false t.raw w → Shape false w d.raw → H t.raw w) ∧ Sol x.raw ∧
+        ∃ rs ps qs h, Tape x rs ∧ Tape y rs ∧ Tape t ps ∧ Tape d qs ∧
+          Pairs (Forced v u) ps qs ∧ Delete Q rs ps ∧ Delete P rs qs ∧
+          h ∈ rs ∧ (∃ p ∈ P, Path (Edge ps qs) p h) ∧
+          (∃ q ∈ Q, Path (Edge ps qs) h q) ∧ m ≤ h.length := by
+  obtain ⟨P,Q,u,v,f,g,e,l,k,j⟩ := original (forward := forward) h p q i j bad
+  refine ⟨_,_,_,_,f,g,e,l,k,fun m => ?_⟩
+  obtain ⟨_,_,_,_,i₁,i₂,i₃,i₄,x,y,w,r,n,s,_,_,_,_,a,b,c,d,e,f,g,t,⟨j,l⟩,k⟩ := j m
+  exact ⟨_,_,_,_,i₁,i₂,i₃,i₄,x,y,w,r,n,s,_,_,_,_,a,b,c,d,e,f,g,t,j,l,k⟩
+
+example {x a b : TwoEvent.History.L} {P Q : List Word} (f g : Nat → Nat)
+    (pos : ∀ i, 1 ≤ f i + g i) (p : Trip P x a) (q : Trip Q x b)
+    (k : Match (fun s t => (s.map f).sum ≤ (t.map f).sum ∧ (t.map g).sum ≤ (s.map g).sum) b a)
+    (l : Match Eq x x) (z : Tm) (u : Shape false b.raw z) (v : Shape false z a.raw) :
+    H b.raw z :=
+  weighted pos l p q k .interval z u v
+end
+
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Pop.shadow
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Pop.turn
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Pop.unique
+#print axioms RangeH.Marks.Clock.TwoEvent.History.labelTurn
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Trip.raw
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Trip.mono
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Trip.label
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Trip.abs
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Trip.projectEvent
+#print axioms RangeH.Marks.Clock.TwoEvent.History.noTurn
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Trip.finish
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Trip.var
+#print axioms RangeH.Marks.Clock.TwoEvent.History.closedEq
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Match.raw
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Match.pop
+#print axioms RangeH.Marks.Clock.TwoEvent.History.tapeExists
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Tape.sublist
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Tape.matching
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Pairs.same
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Pairs.edges
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Path.tail
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Start.turns
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Start.path
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Start.matched
+#print axioms RangeH.Marks.Clock.TwoEvent.History.cuts
+#print axioms RangeH.Marks.Clock.TwoEvent.History.excursion
+#print axioms RangeH.Marks.Clock.TwoEvent.History.forcedClosed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.forcedMatch
+#print axioms RangeH.Marks.Clock.TwoEvent.History.name.raw
+#print axioms RangeH.Marks.Clock.TwoEvent.History.name.matching
+#print axioms RangeH.Marks.Clock.TwoEvent.History.interval
+#print axioms RangeH.Marks.Clock.TwoEvent.History.original
+#print axioms RangeH.Marks.Clock.TwoEvent.History.bounded
+#print axioms RangeH.Marks.Clock.TwoEvent.History.weightClosed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.weighted

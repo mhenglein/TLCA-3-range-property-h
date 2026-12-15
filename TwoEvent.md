@@ -395,6 +395,65 @@ on the lower path. The original hypothesis gives the upper reduction
 in the opposite direction. Reversing an arbitrary β step in a walk
 would invalidate the result already at I x → x.
 
+## Histories on one pair of runs
+
+A failed original test forces the following obstruction in either time
+direction. Start at the earlier of D A and D B. There are two ordinary
+reductions, to D R and D L respectively. Give every constructor of the
+source a singleton word with its own address. In the contraction
+
+    app^p (λ^r x. b) a
+
+prefix the inserted argument at each occurrence by the word 2 r 3,
+retaining the variable's old word before this prefix. Prefix the root
+of the result by p 0 r 1. These are ordered lists, with 0 through 3
+reserved for brackets. Log the *operator's* word r for each firing.
+Let P, Q contain the fired words for the two reductions respectively.
+At D L and D R relate the words at matching live constructors from
+left to right. Close under concatenation, the empty pair and matching
+brackets of either kind. Equivalently use the intersection of all
+such relations permitting this final structural match.
+
+For every m there must be a smaller fork inside these four corners,
+still failing flatness, with complete root runs on all four terms.
+The two initial runs have one and the same list of operator words rs.
+The runs ps on the lower result and qs on the upper result are obtained
+from rs by deletions allowed by Q and P respectively. They have equal
+length and every pair at corresponding positions satisfies the closed
+relation. Draw the directed edges ps[i] → qs[i]. Some word in rs of
+length at least m lies on a walk from P to Q using only these edges.
+This last restriction matters. An arbitrary chain of substitutions
+in a finite dictionary need not occur on *any* actual pair of runs.
+
+Here is the proof in [History](extension/TwoEventHistory.lean),
+[Projection](extension/TwoEventProjection.lean) and
+[Route](extension/TwoEventRoute.lean). Substitution commutes with the
+two word prefixes. A projected root firing therefore either disappears
+at an allowed word, or survives with the same operator word and the
+outer application intact along the reduction. Mark the words unable
+to reach Q. All survive into ps. The marks are preserved along edges,
+so by counting, they also all survive into qs with exactly the same
+mask. Repeat in reverse for the words unreachable from P. Cut before
+the first mark of either kind, or at the end. The two initial cuts
+agree, as do the two final cuts. Both reductions now split into children
+if the source is an application. If no long word is on the required
+walk, every event crossed before these cuts is short. Failure passes
+to a child, since structural intermediates follow matched turns.
+Iteration would violate bounded-rank termination. Indeed the rank
+obtained by taking maxima at concatenations and adding one at either
+bracket is bounded by word length.
+
+This gives a finite sufficient certificate for equality. Assign each
+symbol two nonnegative integer weights, with positive sum. On the
+final live matches require the first word total to increase weakly
+and the second to decrease weakly. These inequalities persist under
+the history operations. At any point on such a walk the first total
+is bounded by its final value on Q and the second by its starting
+value on P. Their sum bounds length. This test also forces agreement
+at a common development stage on each structural side, even with two
+different structurally ordered sources. No existence of these weights
+for every fork is assumed or proved.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -417,8 +476,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. Including the cycle result the replay matched 1,849 sets and 242 inputs.
+and with `--fresh`. Including the history result the replay matched 1,884 sets and 245 inputs.
 The combined SHA-256 was
-`d728ace8a6d17530e37116e811c10643a081d80867d73267e0efc6e443a2af14`.
-The 230 modules were also compiled separately. The supplement is isolated
+`f69ac69f7ff4e8676f4af6c87dc6a4663422ed0dcb45618b4130aff88a15d278`.
+The 233 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.

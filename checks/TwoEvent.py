@@ -25,6 +25,8 @@ def check():
              "extension/TwoEventMinimum.lean", "extension/TwoEventSpines.lean",
              "extension/TwoEventSwitch.lean", "extension/TwoEventTransfer.lean",
              "extension/TwoEventWords.lean", "extension/TwoEventCycles.lean",
+             "extension/TwoEventHistory.lean", "extension/TwoEventProjection.lean",
+             "extension/TwoEventRoute.lean",
              "checks/TwoEvent.lean"]
     audit = "checks/TwoEvent.txt"
     hashes = dict(prior["sha256"])
