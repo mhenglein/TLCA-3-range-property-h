@@ -21,3 +21,17 @@ RangeH.Marks.Clock.TwoEvent.Admits.run Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.Admits.erase Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.diagonalDemand Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.observe Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Switch.event Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Switch.first Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Switch.second
+RangeH.Marks.Clock.TwoEvent.Switch.read
+RangeH.Marks.Clock.TwoEvent.Switch.start Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Switch.openLower Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Switch.comparison Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Switch.realise Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Switch.criterion Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Marked.lower Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Marked.pick Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.normalTransfer Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.transfer Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.transferTest Classical.choice Quot.sound propext

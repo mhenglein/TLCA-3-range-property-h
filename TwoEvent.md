@@ -97,6 +97,70 @@ second event with q = u. Solvability tests alone do not establish
 ℋ-equality. The [register](extension/Register.lean) illustrates how
 a finite certificate can see information hidden from head observations.
 
+## One designated middle in the transposed case
+
+The [switch construction](extension/TwoEventSwitch.lean) takes
+W(u,v) = u (v (F v)) for arbitrary closed F. Put
+
+    A = λu.D (λv.u (v (F v)))          B = λv.I (v (F v)).
+
+Then D A ↝ A I ↝ D B. There are reductions
+
+    A →* λu.u (F I)             B →* λu.u (F u)         D A →* F I.
+
+In particular A ≼ B iff F I ≼ F u iff F I ≼ F Ω. For the first
+equivalence strip the binder and then the neutral head u. For the
+second, substitute Ω in an open directed certificate, or use Ω ≼ u.
+
+Assume F I is solvable and take **any** such certificate
+
+    F I →* l ⊑₀ r ←* F u.
+
+Since l is closed and r has at most the free variable u, one has
+l ⊑₀ r[Ω/u] ⊑₀ r. Prefixing each with λu.u gives L, Z, R respectively.
+All original hypotheses hold, and D Z reduces to r[Ω/u], a reduct of
+F Ω. Thus D A =ℋ D Z iff F I =ℋ F Ω. In the excluded unsolvable
+case both outputs of F are already unsolvable. By the
+[fixed input criterion](extension/FixedInputs.lean), this one designated
+middle for each open certificate suffices for the entire question.
+
+## When both reductions can precede substitution
+
+[Transfer](extension/TwoEventTransfer.lean) handles the additional
+hypothesis F u →* p with l = p[I/u]. The upper reduction is still
+F u →* r. Assume F I and F Ω differ in ℋ. There must be one-hole
+contexts C and E, which can bind variables in their holes, with
+
+    l = C[I]                   r[Ω/u] = E[I]
+    p[Ω/u] ⊑₀ C[Ω] ⊑₀ E[Ω]     E[I] ≼ E[Ω].
+
+Neither C[Ω] and C[I] nor E[Ω] and E[I] agree at any common
+stage of complete development up to two-sided erasure. In particular,
+when r[Ω/u] has no literal I, equality is forced for such certificates.
+
+To see this, mark the residuals of u in p. Erasing all marks
+after supplying I must prevent agreement at every common stage.
+Otherwise p[Ω/u] and l would be ℋ-equal. One mark already suffices
+with all others retained. At an application use monotonicity of
+[demand](extension/CallDemand.lean) in the sibling. If the two
+separate erasures each cost nothing, erase one and then the other.
+Carry the enclosing context through this induction.
+
+The chosen I survives in r[Ω/u] because l ⊑₀ r[Ω/u]. More generally
+any normal subterm at an indispensable address survives literally in
+every enlargement. The contexts agree off the hole up to structural
+enlargement, so C[Ω] is a common pruning of E[Ω] and C[I]. If E[Ω]
+and E[I] agreed at some common stage, the
+[common pruning lemma](extension/Support.lean) would give the same
+agreement for C[Ω] and C[I]. Finally E[I] =ℋ p[Ω/u] gives the
+reverse comparison to E[Ω]. There is no inference from failure at
+all common stages to ℋ-inequality.
+
+Two issues remain here. A reduction of F I might use I in operator
+position before reaching l, in which case it need not lift to F u.
+Even with a lift, the new comparison on E[I] need not come with
+another lift or with a smaller term.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -119,8 +183,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. At `4f3d57d` this matched 1,770 sets and 236 inputs.
+and with `--fresh`. With the switch and transfer modules the replay matched 1,784 sets and 238 inputs.
 The combined SHA-256 was
-`26a2e0d98beec03ebf9876881323e55acbc961f11e5fd57d312464a8e4731486`.
-The modules were also compiled separately. The supplement is isolated
+`c940a5615b6266d8ac02d03bec5685efbf76296a2c4240a5008169d3c33a39b3`.
+The 226 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.

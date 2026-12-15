@@ -1,5 +1,7 @@
 import extension.TwoEventBody
 import extension.TwoEventDemand
+import extension.TwoEventSwitch
+import extension.TwoEventTransfer
 import extension.GrowingDemand
 import extension.RecurrentLimit
 import extension.PaddedTest
@@ -98,3 +100,40 @@ example :
 #print axioms RangeH.Marks.Clock.TwoEvent.Admits.erase
 #print axioms RangeH.Marks.Clock.TwoEvent.diagonalDemand
 #print axioms RangeH.Marks.Clock.TwoEvent.observe
+
+open RangeH.Marks.Clock.TwoEvent.Switch in
+example : AntisymmetricH ↔ ∀ f l r, Closed f → Sol (ap f ident) →
+    Red (ap f ident) l → Red (ap f (v 0)) r → Shape false l r →
+    H (ap D (lam (ap D (lam (ap (v 1) (ap (v 0) (ap f (v 0))))))))
+      (ap D (lam (ap (v 0) (inst r bot)))) :=
+  TwoEvent.Switch.criterion
+
+#print axioms RangeH.Marks.Clock.TwoEvent.Switch.event
+#print axioms RangeH.Marks.Clock.TwoEvent.Switch.first
+#print axioms RangeH.Marks.Clock.TwoEvent.Switch.second
+#print axioms RangeH.Marks.Clock.TwoEvent.Switch.read
+#print axioms RangeH.Marks.Clock.TwoEvent.Switch.start
+#print axioms RangeH.Marks.Clock.TwoEvent.Switch.openLower
+#print axioms RangeH.Marks.Clock.TwoEvent.Switch.comparison
+#print axioms RangeH.Marks.Clock.TwoEvent.Switch.realise
+#print axioms RangeH.Marks.Clock.TwoEvent.Switch.criterion
+
+-- A strict forward call with an open certificate on the left would
+-- force a literal, indispensable identity after erasing the right input.
+example (f l r : Tm) (c : Closed f) (s : Sol (ap f ident))
+    (p : Red (ap f (v 0)) l) (q : Red (ap f (v 0)) r)
+    (h : Approx (inst l ident) r)
+    (bad : ¬ H (ap D (TwoEvent.Switch.A f)) (ap D (lam (ap (v 0) (inst r bot))))) :
+    ∃ C, Slot C ∧ inst r bot = C ident ∧ Below (C ident) (C bot) ∧
+      ∀ n, ¬ Shape true (passes n (C bot)) (passes n (C ident)) := by
+  have v := p.mapSub (s := push ident Tm.v) (r := push ident Tm.v) (fun _ => .refl _)
+  rw [sub,c.fixed] at v
+  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,e⟩ := TwoEvent.Switch.realise c s v q h
+  obtain ⟨_,_,_,a,_,b,_,_,d,_,w⟩ := TwoEvent.transfer c p q h (fun g => bad (e.mpr g))
+  exact ⟨_,a,b,d,fun n t => w ⟨n,t⟩⟩
+
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.lower
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.pick
+#print axioms RangeH.Marks.Clock.TwoEvent.normalTransfer
+#print axioms RangeH.Marks.Clock.TwoEvent.transfer
+#print axioms RangeH.Marks.Clock.TwoEvent.transferTest
