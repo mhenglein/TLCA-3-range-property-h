@@ -1,3 +1,4 @@
+import extension.TwoEventJoin
 import extension.TwoEventOpen
 import extension.TwoEventSupply
 import extension.TwoEventDirect
@@ -1794,4 +1795,38 @@ example (c : Option Bool) (n : Nat) :
   | erase u => exact u x
   | app _ x => exact dead ((Twin.flip x).sol live)
 end CheckOpenArm
+end
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.paired
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.everyJoin
+
+section
+open TwoEvent.History.Index.Origin TwoEvent.Absorb
+
+example (a b l r : Tm) (e : Shape false a b) (p : Red a l) (q : Red b r)
+    (i : Shape false r l) (ps : List Contraction)
+    (v : Serial a ps l ∨ Serial b ps r)
+    (d : ∀ c ∈ ps, uses 0 c.body ≤ 1 ∨ arity c.arg = 0) :
+    Sync a b ∧ Sync r l :=
+  TwoEvent.History.Index.Origin.paired e p q i (v.elim (fun s => .inl ⟨_,s,d⟩) (fun s => .inr ⟨_,s,d⟩))
+
+example (f l r : Tm) (c : Closed f) (p : Red (ap f ident) l)
+    (q : Red (ap f (v 0)) r) (i : Shape false l r) (d : ¬ H (ap f ident) (ap f bot)) :
+    let a := ap f bot
+    let b := ap f ident
+    ∃ n, Has a b TwoEvent.Absorb.supply n l ∧ (¬ Has a b TwoEvent.Absorb.supply (n+1) l) ∧
+      (∀ vs, Serial (ap f (v 0)) vs r → Ordered a b (n+1) vs) ∧
+      ∀ j ps qs, Serial l ps j → Serial (inst r ident) qs j →
+        (∃ x ∈ ps, 2 ≤ uses 0 x.body ∧ 0 < arity x.arg) ∧
+        (∃ x ∈ qs, 2 ≤ uses 0 x.body ∧ 0 < arity x.arg) ∧
+        ∃ y ∈ ps, (¬ Has a b Tm.v (n+1) y.start) ∧ Has a b Tm.v (n+1) y.finish ∧
+          2 ≤ uses 0 y.body ∧ Split (localAt y.ctx Tm.v) y.arg ∧
+          Split (localAt y.ctx Tm.v) (inst y.body y.arg) ∧ Split Tm.v y.finish := by
+  intro a b
+  obtain ⟨n,m,k,h,w⟩ := everyJoin c p q i d
+  refine ⟨_,m,k,h,?_⟩
+  intro j ps qs x y
+  obtain ⟨u,v,t,g,s⟩ := w j ps qs x y
+  obtain ⟨o,e,l,r,_⟩ := s.conflict
+  exact ⟨u,v,t,g,s.1,s.2,o,e,l,r⟩
+
 end

@@ -4,6 +4,17 @@ Research handoff based on main `1234cf9`. The equality question is open.
 This note concerns the order on the original ℋ-classes. Andrew Polonsky
 solved TLCA Problem 3 about sizes of ranges.
 
+## Handoff on 15 December 2026
+
+No general proof or realizable strict example was obtained. For the
+shortest route to the remaining implication, read the exact test,
+the designated middle, the common threshold, the open arm and the
+test at every join. The open formulation is equivalent by the
+[fixed-input criterion](extension/FixedInputs.lean) and
+[Switch.comparison](extension/TwoEventSwitch.lean). It keeps both
+of the original classes intact. The [checks](checks/TwoEvent.lean)
+spell out the hypotheses independently of the abbreviations.
+
 ## The exact test
 
 See [Theorem 6.70](paper/FinitePatterns.tex#L4362),
@@ -1197,8 +1208,13 @@ In a failure pick an arbitrarily expensive operator word h as in
 the excursion argument. There must be a choice on a cycle in each
 of the following directions from **one and the same** h.
 
-* Follow edges forward towards a number fired on the lower path.
-* Follow edges backwards towards a number fired on the upper path.
+* Follow edges forward towards a number allowed for deletion on the lower path.
+* Follow edges backwards towards a number allowed for deletion on the upper path.
+
+The allowed lists may overestimate the firings. Use the exact lists
+extracted from the chosen reductions to interpret the stops as actual
+firings. The two cycles can lie in different strongly connected
+components.
 
 A [choice](extension/TwoEventExits.lean) at i means there is an edge
 to j from which one can return to i, and either i is a prescribed
@@ -1283,6 +1299,76 @@ original lists**. Each must duplicate an operand that already
 contains a lambda. The duplicating contraction need not itself
 be the one where the colour count increases.
 
+## Test at every join
+
+Consider F I →* l ⊑₀ r ←* F u as above. If F I and F Ω differ in
+ℋ, choose the common threshold n+1 on the open list as above.
+For **every** join
+
+    l →* j ←* r[I/u]
+
+both lists must duplicate terms containing lambdas. Every list
+from l to j must also gain that very same threshold somewhere,
+now measuring prunings with no substitution. Joins exist by
+confluence at F I. See [Origin.everyJoin](extension/TwoEventJoin.lean).
+
+For the copying requirement use l ⊑₀ r[Ω/u] ⊑₀ r[I/u]. In a
+diagram with structurally ordered sources and results in the reverse
+order it suffices for either path to pass the lambda test. Number
+that source uniquely. Give the other source the same names at
+matched positions and arbitrary valid names elsewhere. This proves
+agreement at common stages at both ends by the one-arm origin test.
+At our join this would give agreement of the entire source interval,
+contradicting the class difference.
+
+For the threshold, the count at l with no substitution is bounded
+by its count at I. Indeed translate every variable one place up
+before supplying I. This preserves the interpretations and fixes
+the closed top l. At r the count at Ω reaches n+1, hence so does
+the count at I. Instantiate the entire chain at I and follow it
+along the other path to j. The first crossing from l therefore has
+a split operand, split contractum and split whole result, in the
+sense of the earlier threshold argument.
+
+### Consequence along one branch
+
+Here is a deduction on paper from the checked lemmas, without a
+separate Lean theorem for the infinite branch. Take the sequence
+Xᵢ ⊑₀ Zᵢ ⊑₀ Yᵢ of [Track.switches](extension/TwoEventBands.lean).
+Each column reduces downwards. Xᵢ reduces also to Yⱼ for i < j
+and Xᵢ differs from Zᵢ in ℋ. The same properties hold inside
+one nested sequence of child positions, after passing to a tail
+at each descent.
+
+Indeed Xᵢ must be solvable. Otherwise Yᵢ₊₁ is unsolvable by the
+diagonal and then Xᵢ₊₁ and Zᵢ₊₁ are both unsolvable. Take a tail
+on which complete root lengths in X are constant. They also agree
+across each row by live structural comparison. Every vertical and
+diagonal reduction now splits at an application, since the lengths
+tie. A lambda always splits. A variable is impossible. At the first
+row of the tail choose a child on which X and Z differ in ℋ. They
+continue to differ on that child because each reduces downwards
+there. Thus the child diagram has exactly the same properties and
+one may repeat. Infinitely many descents enter arguments, since
+passing to later rows cannot increase the available head evaluation
+bound and passing to a body or operator strictly decreases it, as in
+[Depth](extension/TwoEventDepth.lean).
+
+At each such prefix, in every pair of sufficiently late rows i < j,
+use the local fork from Xᵢ to Xⱼ and Yⱼ with strict middle Zⱼ.
+By [Origin.interval](extension/TwoEventSupply.lean) every serialization
+of either subterm reduction must again duplicate an operand containing
+a lambda. Also Yⱼ is a common reduct of Xᵢ and Yᵢ, so
+[Origin.paired](extension/TwoEventJoin.lean) requires the same
+duplication on the list Yᵢ →* Yⱼ. Otherwise the source interval
+would agree at a common stage. Finally the diagonal Xᵢ →* Yⱼ
+must gain a pair of changes. Maximize the count of alternating
+prunings in Xᵢ for the local classes of Xᵢ and Zᵢ, transport to Xⱼ,
+and append Zⱼ and Yⱼ. Thus the copying and threshold requirements
+coexist on every diagonal here. All these statements concern the
+same branch. The initial row from which they hold may grow with
+the prefix.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -1346,8 +1432,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. The replay matched 2,257 sets and 296 inputs.
+and with `--fresh`. The replay matched 2,259 sets and 297 inputs.
 The combined SHA-256 was
-`643e2f0f0ac39d4403c6ee4c9d45a11a6029cd39c77a62e7959d1f5c4ebb79da`.
-The 284 modules were also compiled separately. The supplement is isolated
+`60849849e23ec1647d67ce712a8f0ba65eb07a23e12c9a012085809ed080953c`.
+The 285 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.

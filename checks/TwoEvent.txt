@@ -508,3 +508,5 @@ RangeH.Marks.Clock.TwoEvent.History.Index.Origin.openArm Classical.choice Quot.s
 RangeH.Marks.Clock.TwoEvent.History.Index.Origin.inputs Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.History.Index.Origin.twoLists Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.History.Index.Origin.independentRight Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Index.Origin.paired Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.History.Index.Origin.everyJoin Classical.choice Quot.sound propext
