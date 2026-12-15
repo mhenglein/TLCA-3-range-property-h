@@ -124,3 +124,13 @@ A second independent reading led to explicit structural rules in both papers and
 - Tectonic 0.17.0 built both papers sequentially in clean directories. All 7 pages of the companion and 67 pages of the revised [order paper](paper/FinitePatterns.pdf) were rendered and inspected. The build checks found no outstanding warnings. The order paper now pins its comparison links to the proof revision. We checked each linked path at its local commit. Publication of the proof commit is needed before those new public URLs can resolve. A separate build from the extracted [source package](paper/LaTeX.zip) reproduced both PDFs and the archive byte for byte. The companion PDF is unchanged. The order PDF has SHA-256 `5b464d33ad7213f58c5c22a0eec87332d7fdcae1f9ccd58e4d0839fb765fdf2b` and the archive has SHA-256 `6832955361c1eba897429b865a06978b9e1fb6700e4d2042e5125070141d2650`.
 
 The review was internal. It provides no claim of peer review or priority.
+
+## Two-event supplement, 15 December 2026
+
+[Section 7](paper/FinitePatterns.pdf#page=62) of the order paper assembles the [designated middle](https://github.com/mhenglein/TLCA-3-range-property-h/blob/33977d775530ebe2fc81a2bfe0d222767fb44300/extension/TwoEventSwitch.lean), the [common threshold](https://github.com/mhenglein/TLCA-3-range-property-h/blob/33977d775530ebe2fc81a2bfe0d222767fb44300/extension/TwoEventOrder.lean#L98), and the copying conditions on the original arms and at every join. Mutual comparison remains open. This does not change the verification of Polonsky’s result.
+
+A separate Codex reader checked the new section against the statements. The revision makes explicit why agreement of the two **sources** at a join forces the intermediate into the same class. It identifies the two lists and the every-join theorem separately, defines copying anywhere in the operand, and fixes the readings before choosing the threshold. The two gains on the open arm can coincide. No argument identifies a gain with the required copying step.
+
+With Lean 4.33.1 and one thread, the two [reproduction commands](README.md#reproduce) checked 1,747 axiom sets on the standalone order proof and 2,259 on the combined proof, with 297 inputs. Ordinary and fresh kernel replays passed in each case. The combined SHA-256 matches the [record](TwoEvent.md#replay). This is an internal check without external peer review.
+
+Tectonic 0.17.0 rebuilt both papers, then rebuilt both PDFs and the archive byte for byte from the extracted package. The earlier order statements and the companion are unchanged. The reading copies were rendered and the internal GitHub references checked against the pinned revisions.

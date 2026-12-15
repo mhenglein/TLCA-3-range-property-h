@@ -12,6 +12,8 @@
 \newcommand{\proofrevision}{632a791a86b0fba0df6102e229a1ab5a269139ff}
 \newcommand{\prooflink}[2]{%
   \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/\proofrevision/#1}{#2}}
+\newcommand{\eventlink}[2]{%
+  \href{https://github.com/mhenglein/TLCA-3-range-property-h/blob/33977d775530ebe2fc81a2bfe0d222767fb44300/#1}{#2}}
 \newcommand{\HH}{\mathcal H}
 \newcommand{\eqh}{=_{\mathcal H}}
 \newcommand{\neqh}{\ne_{\mathcal H}}
@@ -29,7 +31,7 @@
 
 \title{Which finite orders occur as ranges in $\HH$?}
 \author{TLCA 3 verification project}
-\date{14 December 2026}
+\date{15 December 2026}
 
 \begin{document}
 \maketitle
@@ -4557,6 +4559,190 @@ call never reaches a head variable. His separated terms are thus
 unsolvable and equal in $\HH$. Priority for the order results and
 formalization is unconfirmed.
 
+\section{One fixed middle and a test at every join}\label{sec:everyjoin}
+
+The middle in \cref{thm:adjacent} can be prescribed. This lets us
+follow the same two classes from the comparison to \emph{every}
+common reduct. The resulting conditions concern finite reduction
+sequences, even though there is no prescribed bound on their length.
+
+\subsection{Leaving one input open}
+
+Fix a closed $F$ with $F I$ solvable. For a fresh $u$ consider
+\begin{equation}\label{eq:openarm}
+   F I\red \ell\sqsubseteq_0 r \ \prescript{*}{}{\leftarrow}_{\beta}\ F u .
+\end{equation}
+Write $r_V=r[V/u]$. Such a diagram exists exactly when
+$F I\preceq F\Omega$. Indeed, $F\Omega\preceq F u$ gives one
+direction by \cref{lem:directed}. For the converse substitute
+$\Omega$ in the diagram. The term $\ell$ is closed, so
+\begin{equation}\label{eq:twointervals}
+  \ell\sqsubseteq_0 r_\Omega\sqsubseteq_0 r,
+  \qquad \ell\sqsubseteq_0 r_\Omega\sqsubseteq_0 r_I .
+\end{equation}
+The second steps use $\Omega\sqsubseteq_0 u$ and
+$\Omega\sqsubseteq_0 I$ respectively.
+
+\begin{theorem}\label{thm:chosenmiddle}
+With $D=\lambda x.xI$ as in \cref{thm:adjacent}, put
+\[
+\begin{aligned}
+ A&=\lambda u.D(\lambda v.u(v(Fv))),&
+ B&=\lambda v.I(v(Fv)),&
+ Z&=\lambda u.u(r_\Omega).
+\end{aligned}
+\]
+These terms give a closed two-event instance with solvable calls.
+Antisymmetry holds if and only if $D A\eqh D Z$ in all such instances.
+\end{theorem}
+\begin{proof}
+The two outer contractions give $D A\to_\beta A I\to_\beta D B$.
+Reducing under binders gives
+\[
+  A\red\lambda u.u(F I)\red\lambda u.u\ell,\qquad
+  B\red\lambda u.u(F u)\red\lambda u.u r .
+\]
+The first interval in \eqref{eq:twointervals} places $Z$ between
+these results. Both $D A$ and $D B$ reduce to $F I$, while
+$D Z\red r_\Omega$ and $F\Omega\red r_\Omega$.
+Solvability of $\ell$ passes up to $r_\Omega$. Thus the proposed
+equality is exactly $F I\eqh F\Omega$. If $F I$ is unsolvable,
+so is $F\Omega$ since $F\Omega\preceq F I$. The claim follows
+from \cref{thm:interval}.
+\end{proof}
+
+\subsection{Counting changes before choosing a common reduct}
+
+Suppose, for the rest of the section, that \eqref{eq:openarm} holds
+and that $\alpha=[F\Omega]_{\HH}$ and $\gamma=[F I]_{\HH}$ are distinct.
+Read an open term either at $u=I$, at $u=\Omega$, or unchanged.
+In the last case write $\mathrm{id}$. For a reading $\rho$, let
+$H_\rho(k,T)$ mean that there are prunings
+\[
+   P_0\sqsubseteq_0 P_1\sqsubseteq_0\cdots
+   \sqsubseteq_0 P_{2k}\sqsubseteq_0 T
+\]
+whose classes after reading alternate $\alpha,\gamma,\alpha,\ldots,\alpha$.
+For $k=0$ this asks for a single pruning in $\alpha$.
+The last pruning can be strictly below $T$. A step \emph{gains}
+$k$ if the predicate first becomes true across that step.
+
+\begin{lemma}\label{lem:gain}
+If $H_\rho(k,T)$ then $2k\le s(T)$. Attainability persists under
+reduction of $T$ and enlargement in $\sqsubseteq_0$. Moreover
+\[
+  H_\Omega(k,T)\ \Longrightarrow\ H_I(k,T),\qquad
+  H_I(k,T)\ \Longrightarrow\ H_\Omega(k,T)\quad\text{for closed $T$}.
+\]
+\end{lemma}
+\begin{proof}
+Two adjacent prunings cannot agree up to two-sided erasure since
+substitution preserves equality in $\HH$. Each step between them
+therefore strictly increases the live size $s$ of \cref{sec:necessary}.
+For reduction, copy the reduction down the chain from the top, as
+in \cref{thm:necessary}. The new prunings have the same interpreted
+classes, since substitution respects reduction. Enlargement uses
+transitivity. For the first implication put $\Omega$ for $u$ throughout
+the chain. The new top lies below $T[\Omega/u]\sqsubseteq_0 T$
+and the indicated classes survive reading at $I$. For the second
+put $I$ for $u$ throughout. Closedness fixes the ambient term $T$.
+\end{proof}
+
+\begin{theorem}\label{thm:onegain}
+For the fixed diagram and readings there is a single $n$
+with the following properties.
+\begin{enumerate}
+\item In every sequence of individual contractions $F u\red r$,
+      the gain of $n+1$ at $I$ occurs no later than the gain at
+      $\Omega$. Both occur.
+\item For every common reduct $j$ of $\ell$ and $r_I$, every
+      sequence $\ell\red j$ gains $n+1$ under the unchanged reading.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Take the greatest $n$ such that $H_I(n,\ell)$. For existence start
+with $F\Omega\sqsubseteq_0 F u$, put $I$ for $u$ and follow
+$F I\red\ell$. This gives count zero. Finiteness follows from
+\cref{lem:gain}. The same substitution and reduction carry every
+count read at $I$ on $F u$ to $\ell$. Thus $n+1$ is initially
+absent on $F u$ under both readings.
+
+At $\ell$ take a chain attaining $n$ at $\Omega$, using closedness.
+Append $\ell$ itself and then $r$. Their classes at $\Omega$ are
+$\gamma$ and $\alpha$, so $H_\Omega(n+1,r)$. By \cref{lem:gain}
+the count is attained at $I$ as well. At each intermediate term,
+attainment at $\Omega$ implies attainment at $I$. This proves the
+order of the two gains, allowing the same contraction to witness both.
+
+Common reducts exist by confluence at $F I$. Instantiate the chain
+at $r$ with $I$ and transport it along $r_I\red j$. This gives
+$H_{\mathrm{id}}(n+1,j)$. Such a chain at $\ell$ would also give
+$H_I(n+1,\ell)$, contrary to maximality. To see this even for
+prunings with free variables, shift their free indices up by one
+before supplying $I$ in the new slot. This leaves their readings
+unchanged and fixes the closed bound $\ell$. Thus every sequence
+from $\ell$ to $j$ contains the asserted gain.
+\end{proof}
+
+\subsection{A separate requirement on copying}
+
+Say that a contraction $(\lambda x.M)N\to_\beta M[N/x]$ \emph{copies
+a lambda} if $x$ occurs free at least twice in $M$ and $N$ already
+contains a lambda anywhere in its syntax. We count contractions in their actual
+contexts, including those under binders.
+
+\begin{theorem}\label{thm:copyjoin}
+Every sequence on either arm of \eqref{eq:openarm} copies a lambda.
+For every $j$ as in \cref{thm:onegain}, the same holds separately
+for every sequence $\ell\red j$ and every sequence $r_I\red j$.
+\end{theorem}
+\begin{proof}
+We use two results of the checked origin argument, whose proof
+sources are given in \cref{sec:formal}.
+\begin{enumerate}
+\item If $X\sqsubseteq_0 Y$, $X\red L$, $Y\red R$ and
+      $R\sqsubseteq_0 L$, a sequence on either arm that copies
+      no lambda implies $X\asymp Y$ and $R\asymp L$.
+\item If $T[b/u]\red L\sqsubseteq_0 R[a/u]$ with $a$ unsolvable,
+      and $T\red R$ copies no lambda before substitution, then
+      $T[a/u]\eqh T[b/u]$.
+\end{enumerate}
+Here is the reason for the copying restriction. Give the binders
+on the restricted arm distinct numbers and match these at the
+corresponding live positions of the other source. Contraction
+removes the number of the fired binder. On the restricted arm
+the remaining numbers stay distinct, since a duplicated operand
+contains no binder. Match the surviving numbers at live lambda
+positions in the final comparison. In the direction starting on
+the restricted side these links cannot branch, and no fired number
+survives. This rules out both ways a cycle could admit the exit
+required by the origin argument on that side. In the second result
+an inserted copy of $a$ may contain many binders, but none can
+contribute a live match. The inserted subtree remains unsolvable
+under lifting, so its lower partner is unsolvable too.
+
+Apply the first result with both sources $F I$ and ordered
+endpoints $\ell\sqsubseteq_0 r_I$, using the sequence from $F u$
+instantiated at $I$. If the sequence to $\ell$ copied no lambda,
+then $\ell\asymp r_I$. By \cref{sec:support} the entire second
+interval in \eqref{eq:twointervals} would agree in $\HH$,
+contradicting $\alpha\ne\gamma$. For the open arm apply the
+second result with $T=F u$, $a=\Omega$ and $b=I$.
+Finally apply the first result with sources $\ell,r_I$ and both
+endpoints $j$. Here the crucial conclusion is agreement of the
+\emph{sources}, $\ell\asymp r_I$. Indeed, at their common stage
+of complete development the two sources agree up to two-sided
+erasure. The intermediate $r_\Omega$ remains between them at
+that stage, so agrees with both up to the same erasure. This
+would give $F I\eqh\ell\eqh r_\Omega\eqh F\Omega$, a contradiction.
+\end{proof}
+
+For example, $(\lambda x.xx)I\to_\beta I I\to_\beta I$ copies a
+lambda even if used identically on both arms. Copying alone therefore
+does not certify distinct classes. Nor do \cref{thm:onegain,thm:copyjoin}
+identify the gain with the copying step. Whether a strict instance
+exists remains open.
+
 \appendix
 \section{Formal verification}\label{sec:formal}
 
@@ -5002,6 +5188,23 @@ The iteration in \cref{ex:binary} and the discussion of Selinger are
 informal. The \prooflink{checks/Comparison.lean}{expanded statement checks}
 use the original equality and comparison relations.
 
+\paragraph{The designated middle and every join.}
+For \cref{sec:everyjoin} the links use revision \file{33977d7}. See the
+\eventlink{extension/TwoEventSwitch.lean}{construction and criterion},
+the \eventlink{extension/TwoEventColours.lean}{chain bound} and
+the \eventlink{extension/TwoEventOrder.lean}{common threshold}.
+The \eventlink{extension/TwoEventIndependent.lean}{one-arm origin test}
+uses the \eventlink{extension/TwoEventConflict.lean}{cycle obstruction}.
+The two inputs to the copying proof are
+\eventlink{extension/TwoEventJoin.lean}{\file{paired}} and
+\eventlink{extension/TwoEventOpen.lean}{\file{openArm}}.
+In \cref{thm:onegain,thm:copyjoin} we group the
+checked conclusions by property. The original arms are covered by
+\eventlink{extension/TwoEventOpen.lean\#L156}{\file{twoLists}}.
+The common threshold and both copying obligations at each join are in
+\eventlink{extension/TwoEventJoin.lean\#L86}{\file{everyJoin}}. The \eventlink{checks/TwoEvent.lean}{expanded statements}
+record all hypotheses.
+
 \subsection{Reproduction}
 
 Use Lean~4.33.1 with no external packages. From the repository root run
@@ -5016,10 +5219,19 @@ covers the first 131 checks. The
 \prooflink{output/orders.json}{\file{output/orders.json}} at the
 same revision gives all source hashes and axiom sets.
 
+For the supplement in \cref{sec:everyjoin}, run
+\eventlink{checks/TwoEvent.py}{\file{python3 checks/TwoEvent.py}}
+after the order check at the supplement revision. With
+\file{LEAN\_NUM\_THREADS=1} the combined check verifies 297 inputs,
+matches \eventlink{checks/TwoEvent.txt}{2259 exact axiom sets}
+and repeats both kernel replays. The criterion, common threshold
+and both copying conclusions use the same three principles above.
+
 Codex developed the proofs and checks. Separate AI reviewers examined
 the mathematics and the Lean argument. There has been no external peer
 review.
 
+{\small
 \bibliographystyle{plain}
-\bibliography{references}
+\bibliography{references}}
 \end{document}

@@ -38,7 +38,7 @@ There is also a [test on both paths](paper/FinitePatterns.pdf#page=39) that allo
 
 **What happens at two events?** Fix the same operator `D = λx.x I` at both calls. Suppose `D A` reaches `D B` in two root events. Reduce the arguments separately and choose a structural intermediate `Z`. Must `D Z` agree with `D A` in ℋ? [Theorem 6.70](paper/FinitePatterns.pdf#page=60) shows this is the full open question, even with closed arguments and solvable calls. [Repeating the test](extension/DoubleRows.lean) at every second event for any prescribed length gives the same question.
 
-**What would a counterexample require?** The [two-event supplement](TwoEvent.md) studies the equivalent test with one free input. For a strict comparison, [every common reduct](extension/TwoEventJoin.lean#L86) requires both paths to copy a term containing a lambda. Every path from the lower endpoint also crosses the same threshold, chosen before the common reduct. The proof leaves open whether the copying and crossing must interact. No strict counterexample is known.
+**What would a counterexample require?** [Section 7 of the comparison paper](paper/FinitePatterns.pdf#page=62) and the [full two-event notes](TwoEvent.md) study the equivalent test with one free input. For a strict comparison, [every common reduct](extension/TwoEventJoin.lean#L86) requires both paths to copy a term containing a lambda. Every path from the lower endpoint also crosses the same threshold, chosen before the common reduct. The proof leaves open whether the copying and crossing must interact. No strict counterexample is known.
 
 [The proof notes](Proof.md#mutual-comparison) explain which growing examples the argument and forwarding tests exclude. A [closed example without a tie](paper/FinitePatterns.pdf#page=59) passes the return tests inside every reduct.
 
@@ -59,6 +59,8 @@ These results have had internal AI review. Priority is unconfirmed.
 | --- | --- | --- |
 | [Verifying Polonsky’s counterexample (PDF)](paper/TLCA3.pdf) | [LaTeX](paper/TLCA3.tex) | [Standalone verification](output/TLCA3.lean) |
 | [Which finite orders occur as ranges in ℋ? (PDF)](paper/FinitePatterns.pdf) | [LaTeX](paper/FinitePatterns.tex) | [Finite orders](extension/FiniteOrders.lean), [minimum and spectrum](extension/Five.lean) |
+
+**15 December 2026.** The [two-event supplement](paper/FinitePatterns.pdf#page=62) gives a single threshold for every common reduct. See the [checked statement](https://github.com/mhenglein/TLCA-3-range-property-h/blob/33977d775530ebe2fc81a2bfe0d222767fb44300/extension/TwoEventJoin.lean#L86) and [replay instructions](#reproduce). The general equality question remains open.
 
 [Download both papers as a standalone LaTeX package](paper/LaTeX.zip). It includes the editable sources, all diagrams, [shared bibliography](paper/references.bib), build instructions and script.
 
