@@ -1181,6 +1181,70 @@ by applying the result to F Ω. Returning x alone would also copy the
 word, but it can end up at an application root outside the next
 operator spine.
 
+## Which lambda was copied
+
+A [finite graph](extension/TwoEventLinks.lean) can be read from one
+labelled fork. Number only the lambdas consecutively from 5. Give all
+other constructors number 4. Take the last letter of the word on
+each lambda. It is the number of its original binder because all
+extra material goes on the left. At every live pair of lambdas in
+the final comparison put an edge from the lower number to the upper
+number. Add isolated loops at 0, 1, 3 and 4 for the empty word, closing
+brackets and nonbinders. These conventions make the test on last
+letters closed under concatenation and both kinds of brackets.
+
+In a failure pick an arbitrarily expensive operator word h as in
+the excursion argument. There must be a choice on a cycle in each
+of the following directions from **one and the same** h.
+
+* Follow edges forward towards a number fired on the lower path.
+* Follow edges backwards towards a number fired on the upper path.
+
+A [choice](extension/TwoEventExits.lean) at i means there is an edge
+to j from which one can return to i, and either i is a prescribed
+stopping number or there is an edge to a different k from which
+one can reach a prescribed stop. The edge to k need not leave the
+strongly connected component. These conditions apply even when the
+graph uses only the pairs on the two actual tapes, mapped to any
+finite set of observations of the histories that covers all possible
+matched pairs. See [Origin.conflict](extension/TwoEventConflict.lean).
+
+Indeed if all vertices on a path to a stop are distinct, its length
+is bounded by the number of vertices. The ratio bound then bounds
+the initial word in terms of the finite lists of possible omissions.
+So take h beyond that bound. Read each path backwards from the stop
+until a vertex repeats. The suffix to the stop before the repetition
+has no duplicate. The two visits to that vertex must therefore choose
+different next vertices, or the later visit is the stop itself.
+
+It suffices on **one** arm that the surviving lambda numbers be
+distinct and that none be fired on that arm. This is
+[Origin.one](extension/TwoEventIndependent.lean). In that direction
+the graph gives a partial function and the stops have no outgoing
+edge. For an easy test on unlabelled terms, at each contraction
+(λx.B) A require either that x occur at most once in B or that A
+contain no lambda. Count occurrences even under binders. At every
+name the [tally](extension/TwoEventTally.lean) of copies still
+present plus those fired so far cannot increase. In substitution
+the contribution from the operand is multiplied by the number of
+occurrences, which only matters when that contribution is positive.
+This proves the condition for the whole list.
+
+Consequently in a strict instance, on **every** list reducing the
+earlier argument to its comparison endpoint, some step duplicates
+a term containing a lambda, in its actual syntax before any outside
+substitution. See [Origin.earlier](extension/TwoEventSupply.lean).
+The other arm is unrestricted. The checks include the contraction
+under a binder duplicating the full binary application tree of
+height n at every leaf of a tree of height n+1 for arbitrary n.
+The operator and argument can both grow without bound in this test.
+
+The two choices alone are insufficient. For example take
+(λx.x x) I → I I → I on both sides. The numbered lambda of I
+is both fired and retained, giving a loop with a stop in both
+directions, while the results are identical. This example only
+tests the graph of the original comparison.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -1235,8 +1299,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. The replay matched 2,220 sets and 288 inputs.
+and with `--fresh`. The replay matched 2,250 sets and 295 inputs.
 The combined SHA-256 was
-`e3c4bb045336144150d50e574090e9193fc5a82286670b3968c848cd1838c270`.
-The 276 modules were also compiled separately. The supplement is isolated
+`00c8897831e55222eb132d4e195ddd7d75025e9fa9ba31233b3195a684f46c85`.
+The 283 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.

@@ -1,3 +1,4 @@
+import extension.TwoEventSupply
 import extension.TwoEventDirect
 import extension.TwoEventBands
 import extension.TwoEventOrder
@@ -1644,4 +1645,80 @@ example : Closed (call 0) ∧ (¬ Tied (call 0)) ∧
   exact ⟨((r n).next (step n)).under.left.right,
     Sol.back (.under (.app (.var _ _))) (steps n).red,steps n,by intro v h; cases h⟩
 end CheckDirect
+end
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.Simple.nodup
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.reverse
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.exit
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.Reach.widen
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.Exit.widen
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.Conflict.widen
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.conflict
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.necessary
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.mark.typed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.mark.raw
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.mark.same
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.Typed.rich
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.tagAppend
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.Typed.plugged
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.Typed.red
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.linkClosed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.linked
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.both
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.sublists
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.one
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.slots_mark
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.start
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.tallyLam
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.tallyApp
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.fireBound
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.serial
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.Thin.independent
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.Thin.right
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.interval
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.earlier
+
+section
+open TwoEvent.History TwoEvent.History.Index.Origin
+
+example (forward : Bool) (a b z l r : Tm) (_ : Closed a) (_ : Closed b) (_ : Closed z)
+    (_ : Sol (ap D a)) (_ : Sol (ap D b)) (_ : Sol (ap D z))
+    (h : if forward then Turns 2 (ap D a) (ap D b) else Turns 2 (ap D b) (ap D a))
+    (p : Red a l) (q : Red b r) (i : Shape false l z) (j : Shape false z r)
+    (bad : ¬ H (ap D a) (ap D z))
+    (ps : List Contraction) (v : if forward then Serial a ps l else Serial b ps r) :
+    ∃ d ∈ ps, 2 ≤ uses 0 d.body ∧ 0 < arity d.arg := by
+  apply Classical.byContradiction
+  intro e
+  have k : Cheap ps := by
+    intro d w
+    unfold TwoEvent.History.Index.Origin.Light
+    have t : ¬ (2 ≤ uses 0 d.body ∧ 0 < arity d.arg) := fun z => e ⟨_,w,z⟩
+    omega
+  apply bad
+  exact earlier (forward := forward) h p q i j (by cases forward <;> exact ⟨ps,v,k⟩)
+
+example (x a b : TwoEvent.History.L) (P Q : List Word) (l : Match Eq x x)
+    (v : Typed x) (p : Trip P x a) (q : Trip Q x b)
+    (z : Tm) (i : Shape false b.raw z) (j : Shape false z a.raw) (bad : ¬ H b.raw z)
+    (n : Nat) :
+    let E := graph (reserved ++ links b a)
+    ∃ h, n ≤ h.count 2 ∧ ∃ s ∈ P, ∃ t ∈ Q,
+      Exit (TwoEvent.History.Index.Origin.flip E) (tag h) (tag s) ∧ Exit E (tag h) (tag t) :=
+  both (c := .interval) l p q (approxTrans i j) v v (fun a => bad (a z i j)) n
+
+private def tree : Nat → Tm
+  | 0 => v 0
+  | n+1 => ap (tree n) (tree n)
+
+example (n : Nat) (t z : Tm)
+    (p : Red (lam (ap (lam (tree (n+1))) (tree n))) t)
+    (i : Shape false (lam (inst (tree (n+1)) (tree n))) z) (j : Shape false z t) :
+    H (lam (ap (lam (tree (n+1))) (tree n))) z := by
+  have h : arity (tree n) = 0 := by clear p i; induction n <;> simp_all [tree,arity]
+  have w : Thin (lam (ap (lam (tree (n+1))) (tree n))) (lam (inst (tree (n+1)) (tree n))) := by
+    refine ⟨_,.cons ⟨.abs .hole,_,_⟩ (.nil _),?_⟩
+    intro c u
+    obtain rfl := List.mem_singleton.mp u
+    exact .inr h
+  exact TwoEvent.History.Index.Origin.interval (Red.beta _ _).lam p i j (.inl w)
 end
