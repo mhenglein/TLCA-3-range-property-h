@@ -35,3 +35,18 @@ RangeH.Marks.Clock.TwoEvent.Marked.pick Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.normalTransfer Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.transfer Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.transferTest Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.massZero Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.massOne Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.Bad.live Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.Bad.reduct Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.Least.noShrink Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.Least.support Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.existsLeast Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.Cover.single Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.Present.live Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.Present.shrink Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.Least.localSize Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.Least.argument Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.Refined.redex Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.Refined.copies Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.critical Classical.choice Quot.sound propext

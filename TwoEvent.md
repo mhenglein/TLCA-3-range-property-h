@@ -161,6 +161,61 @@ position before reaching l, in which case it need not lift to F u.
 Even with a lift, the new comparison on E[I] need not come with
 another lift or with a smaller term.
 
+## A minimum counterexample must duplicate a compound argument
+
+[Minimum](extension/TwoEventMinimum.lean) starts with failure of either
+orientation of the original two-event question. By the fixed-operator
+and interval criteria this gives an interval
+
+    a ⊑₀ m ⊑₀ t,     a =ℋ t,     a ≠ℋ m.
+
+Minimize over **all** such intervals, including open ones. A node is live
+if the subterm there and all its ancestors are solvable. For a natural c
+count one for each live variable occurrence and c for each other live
+node. Call this count w. Minimize w(t), breaking ties by total live size.
+The choices c = 0 and c = 1 can give different witnesses.
+
+* Every proper structural enlargement strictly increases w, since any
+  newly live subtree has a live variable leaf. Replacing each term by
+  its least pruning for simultaneous agreement preserves the interval
+  and all three classes. Hence t is already its own least pruning up to
+  two-sided erasure.
+* Every reduct of t is again the top of a nonflat interval. Follow the
+  reduction backwards through the two structural comparisons, keeping
+  the reductions on the other terms in the forward direction. Neither
+  w nor the tie-breaking size at equal w can fall below the minimum.
+* Enlarge m within the interval to a maximal proper pruning of t.
+  Every intermediate strictly below t and above m still differs from a
+  in ℋ, since otherwise it would give a smaller top. Maximality forces
+  the loss of exactly one argument. More precisely, t = C[f X] and the
+  new middle is C[f Ω] up to two-sided erasure. C may bind variables in
+  the hole. To see this, descend through a lambda. At an application
+  restore just the operator, so one of the two components already
+  matches its opposite. Descend into the other component if it remains
+  solvable. Only an argument can have become unsolvable. At that point
+  X is solvable and every solvable pruning of X must match it up to
+  two-sided erasure. Replacing X alone by any ℋ-equal term preserves
+  the bad interval, so X already minimizes w in its own class.
+
+For **every live redex** (λx.B) Q in t, let mₓ count the live occurrences
+in B of the bound variable. Then Q is solvable and
+
+    (mₓ − 1) (w(Q) − 1) ≥ 1 + 2c.
+
+A substitution cannot revive a dead open term. Thus the contractum
+costs at most w(B) + mₓ max(w(Q) − 1, 0). The redex costs
+w(B) + w(Q) + 2c. A strict decrease would decrease the cost at the
+top since all ancestors are live. If Q were unsolvable the primary
+cost could not increase, while total live size would strictly decrease.
+This excludes that case and subtracting gives the bound.
+
+For c = 0 each live redex uses its binder at least twice and its
+argument has at least two live variable leaves. This excludes I,
+projections and all single-leaf arguments, regardless of their number
+of binders. For c = 1 the right hand side is three. These restrictions
+apply to a minimized interval. They need not hold for the displayed
+two-event calls or every subsequent reduct.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -183,8 +238,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. With the switch and transfer modules the replay matched 1,784 sets and 238 inputs.
+and with `--fresh`. With the minimum argument the replay matched 1,799 sets and 239 inputs.
 The combined SHA-256 was
-`c940a5615b6266d8ac02d03bec5685efbf76296a2c4240a5008169d3c33a39b3`.
-The 226 modules were also compiled separately. The supplement is isolated
+`707729a0c61b3cbbd150b308ec169918d7ffd57d8887e1856900961628d23fe4`.
+The 227 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.

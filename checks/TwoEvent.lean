@@ -1,5 +1,6 @@
 import extension.TwoEventBody
 import extension.TwoEventDemand
+import extension.TwoEventMinimum
 import extension.TwoEventSwitch
 import extension.TwoEventTransfer
 import extension.GrowingDemand
@@ -137,3 +138,47 @@ example (f l r : Tm) (c : Closed f) (s : Sol (ap f ident))
 #print axioms RangeH.Marks.Clock.TwoEvent.normalTransfer
 #print axioms RangeH.Marks.Clock.TwoEvent.transfer
 #print axioms RangeH.Marks.Clock.TwoEvent.transferTest
+
+open RangeH.Marks.Clock.TwoEvent.Minimum
+
+-- This consequence quantifies over arbitrary terms, including open ones.
+-- The minimum for leaves may differ from the one for all live nodes.
+example (forward : Bool) (failure : ¬ FixedOperator.Test forward) :
+    ∃ a C f x, Slot C ∧ Sol x ∧
+      (∀ u, Shape false u x → Sol u → Shape true u x) ∧
+      Shape false a (C (ap f bot)) ∧ Shape false (C (ap f bot)) (C (ap f x)) ∧
+      H a (C (ap f x)) ∧ ¬ H a (C (ap f bot)) ∧
+      (∀ u, Red (C (ap f x)) u → mass 0 (C (ap f x)) ≤ mass 0 u) ∧
+      (∀ y, H x y → mass 0 x ≤ mass 0 y) ∧
+      ∀ G b v, Slot G → C (ap f x) = G (ap (lam b) v) →
+        ¬ Shape true (G bot) (G (ap (lam b) v)) →
+        2 ≤ occurrences 0 b ∧ 2 ≤ mass 0 v := by
+  obtain ⟨a,C,f,x,s,w,h,k,_,e⟩ := critical 0 forward failure
+  refine ⟨_,_,_,_,s,w.1,fun _ d l => w.2 d l,h.first,h.last,h.equal,h.different,
+    fun _ r => k.1.noShrink h r,e,?_⟩
+  intro G b v p d live
+  rw [d] at h k
+  exact k.copies h p live
+
+example (a m : Tm) (C : Tm → Tm) (b x : Tm) (s : Slot C)
+    (v : Refined 1 (C (ap (lam b) x))) (h : Bad a m (C (ap (lam b) x)))
+    (w : ¬ Twin (C bot) (C (ap (lam b) x))) :
+    Sol x ∧ 3 ≤ (occurrences 0 b - 1) * (liveSize x - 1) := by
+  rw [← massOne x]
+  exact v.redex h s w
+
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.massZero
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.massOne
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Bad.live
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Bad.reduct
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Least.noShrink
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Least.support
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.existsLeast
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Cover.single
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Present.live
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Present.shrink
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Least.localSize
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Least.argument
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Refined.redex
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Refined.copies
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.critical
