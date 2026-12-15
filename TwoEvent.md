@@ -596,6 +596,179 @@ application therefore reduces to any supplied payload by permitted
 steps as well. The checks use an arbitrary enclosing context and
 leave the competing reduction unrestricted.
 
+## Recurrence with the original contraction lists
+
+Start with a strict fork
+
+    S →* X ⊑₀ M ⊑₀ Y ←* S,     X ≠ℋ M.
+
+Choose any list of single contractions for each arrow. The two lists
+give independent tests. The first list is used at Y, the second at X.
+To use a contraction (λx.B) A from a list, substitute once for outside
+variables and reduce the body and argument separately. For the first
+list allow structural pruning of the resulting components. For the
+second allow structural enlargement. A solvable instance requires the
+original redex to have been solvable. These permissions persist under
+substitution and internal reductions. Indeed one can follow internal
+steps on the changed pair back through the structural comparison.
+Write h for the resulting restriction, fixing one list throughout.
+
+Call a term a starting point if it is the top (first list) or bottom
+(second list) of a nonflat structural interval whose endpoints reduce
+to a common term, with the path from that point using h. A term
+qualifies if it reaches a starting point by h alone. Every qualifying
+term has a distinct mutually comparable partner. Give it one unit plus
+the weights of its children. Give a nonqualifying term weight zero.
+Thus one counts only the connected qualifying part at the root.
+
+[The recurrence](extension/TwoEventSites.lean) is as follows. From any
+qualifying term there is a path, using h and descent to children, to
+a redex allowed by h. All terms along this path qualify. Firing this
+redex strictly increases weight. The contractum and **at least one
+immediate child of it** qualify. Repeat starting at that child, with
+the same list, the same direction and no extra permission. In
+particular no chosen term or intermediate can be ℋ-equal to any
+of the original growing calls, the repacked calls or their repacked
+stream. The preceding leaf bound and this new weight test need not
+select the same site.
+
+Here is the proof. Commute the two paths of the fork. The common
+reduct supplies the initial interval with the required restricted
+path. From any starting point, the common reduct is a new starting
+point. Copy the restricted path through the middle to the other
+endpoint in the allowed direction. Commute that copy with the other
+path. The new middle remains different in ℋ, since it is an ordinary
+reduct of the old one.
+
+Among starting points reachable from the given term by the permitted
+moves, minimize the weight, breaking ties by length of the complete
+run of root events. If the restricted path does not increase weight,
+the common reduct has the same weight and the same run length. The
+other endpoint also has that length, by structural comparison and
+solvability. Thus at an application both paths split without firing
+the root. At an abstraction both pass under the binder. At least one
+child now has its own nonflat interval with the same restriction,
+contradicting minimality. A variable cannot give a nonflat interval.
+
+So the restricted path increases weight. Locate a step where it
+increases, developing the children of a parallel contraction before
+the root. Qualification propagates backwards along permitted steps.
+Consequently an increase in a child can be followed down while
+keeping every enclosing term qualified. At the chosen root firing
+the initial weight is positive, so the final weight is at least two,
+as required.
+
+[Application to both time directions](extension/TwoEventReplay.lean)
+uses the open slices. Supply I to get the common source and the
+structural interval, retaining just the permissions supplied by each
+**open** list. This adds no automatic permission to fire either fixed
+call. In the backward case the left slice is W(I,u), the right one
+W(u,q). Structural order still determines which list permits pruning.
+
+The next question is whether the two recurrences can be made
+compatible with one another and the original structural middle.
+At present each recurrence can select a new interval independently.
+There is no proof that the qualifying region comes from a split
+argument alone. Substitution may activate a computation even when
+the function and argument separately have no distinct partners.
+
+## A succession of overlapping histories
+
+A strict interval in the original test gives arbitrarily many
+successive rows of the following construction. The structural middle
+in every row is a reduct of the **original** D Z. It stays distinct
+from the lower term in ℋ. There are no choices of weights in the
+construction.
+
+Start with labelled reductions T → X and T → Y, with
+X ⊑ M ⊑ Y after forgetting labels. In the test take T to be the
+earlier term with distinct constructor names, X and Y the results
+D L and D R, and M = D Z. Use the
+[labelled diamond](extension/TwoEventGrid.lean) to reduce X and Y to
+one and the same labelled W. At the live positions of X make a new
+label recording the two old words at X and Y. Use disjoint copies
+of the alphabet, leaving 0 through 3 available for new firings.
+Write π and ρ for reading the left and right copies, respectively.
+Either reading retains all new brackets.
+
+Take the shape of X as the new common source. Copy X → W into it
+to get A and copy Y → W down through the structural match to get B.
+Each parallel step can be copied on solvable subterms, doing nothing
+inside an unsolvable one. This gives B ⊑ M′ ⊑ A with M → M′,
+X → B and A structurally equal to W up to unsolvables.
+At each live pair p in B and q in A the readings ρp and πq agree
+as **words**, since both read W. Additionally πp and ρp, and likewise
+πq and ρq, are related by the old relation whenever that relation
+on the matching words of X and Y is closed under the history
+operations. These three conditions together are again closed.
+Repeat with B and A as the endpoints.
+
+The following obstruction holds in **each** new row. Take any
+pruning U of B retaining its live labels and agreeing with B after
+common development. Price the preceding alphabet by any nonnegative
+integer weights with positive price for 2. Some position live in U,
+with words p and q in U and A, has
+
+    cost(πp) + cost(ρq) < 2 cost(ρp),     ρp = πq.
+
+For the [proof](extension/TwoEventConvex.lean), charge a word the
+two prices of its readings. If every position passed the opposite
+weak inequality, this inequality and the overlap of costs would
+propagate to all pairs on the walks in the history argument.
+The successive first differences on each walk would be nondecreasing.
+Thus each first price would be bounded by the larger first price
+at the two ends. The ends belong to finite lists of fired words.
+Since the first price counts at least every new operand opening,
+the bound forces synchronization, even with the pruning. This
+contradicts strictness. The [iteration](extension/TwoEventWindows.lean)
+and its [specialization to both time directions](checks/TwoEvent.lean)
+keep the quantifiers explicit. At this stage the witnessing position
+may depend on the prices.
+
+## Simultaneous witnesses in all columns
+
+For each final row and each allowed pruning there is a **single
+finite list** of live matching positions, allowing repetitions,
+that works for every price. In row n+1 project each position back
+through the n+1 pairs of readings. There are n+3 successive
+words, with each neighbouring pair in the original closed relation.
+Write H(i) for the sum of the costs of the words in column i of
+the list. For any nonnegative integer prices on the original
+alphabet, positive on 2, we have simultaneously
+
+    H(i) + H(i+2) < 2 H(i+1)    for every 0 ≤ i ≤ n.
+
+Here is the arithmetic behind the [common list](extension/TwoEventBalance.lean).
+Use the finite set of live pairs in the pruning with the stated
+overlap. Each contributes a linear form on prices, twice the middle
+cost minus the other two costs. For every admissible price some form
+is positive. We want a sum of copies of these forms nonnegative on
+all unit vectors and positive at the unit vector of 2.
+
+[Eliminate](extension/TwoEventEliminate.lean) one unit vector d at
+a time. Keep forms nonnegative at d. For f(d) positive and g(d)
+negative include also the combination −g(d)f + f(d)g. The property
+of having some positive form at every admissible price k is preserved.
+If the positive form at k is discarded, choose among discarded forms
+positive at k one maximizing g(k)/(−g(d)). The price
+−g(d)k + g(k)d is admissible. A form positive there must have
+nonnegative value at d, by maximality of the ratio. Combining it
+with g therefore gives a form positive at k, also if its value at d
+is zero. Earlier nonnegativities persist. There are only finitely
+many letters in the initial list. After eliminating all of them,
+take a form positive at the unit vector of 2. Decomposing prices
+into unit vectors proves the assertion.
+
+For the [column conclusion](extension/TwoEventColumns.lean), the
+three words in each successive triple are obtained by a common
+choice of readings on the three immediate projections. This follows
+by induction from the overlap equations. Pull any price back along
+this choice. It still assigns a positive price to 2, so the very
+same list witnesses the strict midpoint inequality. In particular,
+counts for every other symbol are weakly concave too, by taking its
+price arbitrarily large. The list can depend on the row and pruning.
+No bound on its multiplicities or the column lengths has been proved.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -627,8 +800,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. With the growth test the replay matched 1,956 sets and 249 inputs.
+and with `--fresh`. The replay matched 2,012 sets and 257 inputs.
 The combined SHA-256 was
-`f176ffbe4261f09073f34987b6bcf293cf931ba38d171c683c6b2470176c521a`.
-The 237 modules were also compiled separately. The supplement is isolated
+`ac299fae8869b18132a87853ff6d705f3c363230dea588951e8ae7a8bb519941`.
+The 245 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.

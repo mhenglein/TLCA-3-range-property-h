@@ -292,7 +292,7 @@ inductive Trip (n : List Word) : L → L → Prop where
 
 variable {f g : L} {m n : List Word}
 
-private theorem Batch.raw (h : Batch n x y) : Par x.raw y.raw := by
+theorem Batch.raw (h : Batch n x y) : Par x.raw y.raw := by
   induction h with
   | var => exact .var _
   | app _ _ i j => exact .ap i j
@@ -340,7 +340,7 @@ private theorem Batch.subst (h : Batch n a b) {s t} (e : ∀ i, Batch n (s i) (t
   | abs _ i => exact .abs (i (Batch.shift e))
   | beta h _ _ i j => rw [fillFire]; exact .beta h (i (Batch.shift e)) (j e)
 
-private theorem Batch.fired (h : Batch n a b) (k : Batch n x y) (p r) :
+theorem Batch.fired (h : Batch n a b) (k : Batch n x y) (p r) :
     Batch n (fire p r a x) (fire p r b y) := by
   apply Batch.raise
   apply h.subst

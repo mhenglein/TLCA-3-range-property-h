@@ -1,3 +1,6 @@
+import extension.TwoEventColumns
+import extension.TwoEventWindows
+import extension.TwoEventReplay
 import extension.TwoEventWeight
 import extension.TwoEventWaiver
 import extension.TwoEventRoute
@@ -711,3 +714,143 @@ end
 #print axioms RangeH.Marks.Clock.TwoEvent.Growth.exposed
 #print axioms RangeH.Marks.Clock.TwoEvent.Growth.slices
 #print axioms RangeH.Marks.Clock.TwoEvent.Growth.refineBoth
+
+section
+open TwoEvent.Sites
+
+-- The two paths have opposite permissions for changing an instance.
+example {x m y w} {ps qs : List Contraction} (p : Serial w ps x) (q : Serial w qs y)
+    (l : Shape false x m) (r : Shape false m y) (e : ¬ H x m) :
+    (∃ c ∈ ps, ∃ s f a g b u, Red (sub (up s) c.body) f ∧ Red (sub s c.arg) a ∧
+      Shape false g f ∧ Shape false b a ∧ Sol (ap (lam c.body) c.arg) ∧
+      Tied (inst g b) ∧ Child (inst g b) u ∧ Tied u ∧
+      ∃ t v z w, (fromList true ps).Path u t ∧ Shape false v z ∧ Shape false z t ∧
+        ¬ H t z ∧ Red v w ∧ (fromList true ps).Path t w) ∧
+    (∃ c ∈ qs, ∃ s f a g b u, Red (sub (up s) c.body) f ∧ Red (sub s c.arg) a ∧
+      Shape false f g ∧ Shape false a b ∧ Sol (ap (lam c.body) c.arg) ∧
+      Tied (inst g b) ∧ Child (inst g b) u ∧ Tied u ∧
+      ∃ t v z w, (fromList false qs).Path u t ∧ Shape false t z ∧ Shape false z v ∧
+        ¬ H t z ∧ (fromList false qs).Path t w ∧ Red v w) := by
+  obtain ⟨a,b⟩ := both p q l r e
+  constructor
+  · obtain ⟨_,d,_,_,_,⟨h,_,_,⟨_,i,j⟩,f,g⟩,_,_,k,c,t,_,v,_,_,_,z,w,u⟩ := again a
+    exact ⟨_,d,_,_,_,_,_,_,i,j,f,g,h (k.live.back (.beta _ _)),k,c,t,
+      _,_,_,_,v,z.last,z.first,z.strict,u,w⟩
+  obtain ⟨_,d,_,_,_,⟨h,_,_,⟨_,i,j⟩,f,g⟩,_,_,k,c,t,_,v,_,_,_,z,w,u⟩ := again b
+  exact ⟨_,d,_,_,_,_,_,_,i,j,f,g,h (k.live.back (.beta _ _)),k,c,t,
+    _,_,_,_,v,z.first,z.last,z.strict,w,u⟩
+
+example {d h u} (k : Leads d h u) (c n) :
+    (¬ H u (Iteration.call c n)) ∧ (¬ H u (RepackedRows.call n)) ∧
+    (¬ H u RepackedRows.stream) :=
+  ⟨fun e => Iteration.noTie none (k.tied.congr (e.trans (Iteration.callRed c n).eqH)),
+    fun e => RepackedRows.noTie n (k.tied.congr e),
+    fun e => RepackedRows.streamFree (k.tied.congr e)⟩
+
+end
+
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Problem.leads
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Leads.back
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Gap.tied
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Leads.tied
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Gap.slide
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Gap.descend
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.positive
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Child.less
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Route.endpoints
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Route.trans
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Site.leads
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Leads.find
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.Leads.repeatSite
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.copied
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.given
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.fork
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.mirror
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.again
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.both
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.slices
+#print axioms RangeH.Marks.Clock.TwoEvent.Sites.backward
+#print axioms RangeH.Marks.Clock.TwoEvent.History.blendClosed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.noPeak
+#print axioms RangeH.Marks.Clock.TwoEvent.History.blendCap
+#print axioms RangeH.Marks.Clock.TwoEvent.History.convex
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Batch.square
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Trip.square
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Batch.follow
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Trip.follow
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.closed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.plain
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.common
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.total
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.record
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.row
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.Row.matches
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.Row.agree
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.acrossClosed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.extendClosed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.Row.advance
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.test
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.windowClosed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.windows
+
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Batch.raw
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Batch.fired
+
+section
+open TwoEvent.History TwoEvent.History.Grid
+example (forward : Bool) (a b z l r : Tm) (_ : Closed a) (_ : Closed b) (_ : Closed z)
+    (_ : Sol (ap D a)) (_ : Sol (ap D b)) (_ : Sol (ap D z))
+    (h : if forward then Turns 2 (ap D a) (ap D b) else Turns 2 (ap D b) (ap D a))
+    (p : Red a l) (q : Red b r) (i : Shape false l z) (j : Shape false z r)
+    (bad : ¬ H (ap D a) (ap D z)) (n : Nat) :
+    ∃ x y u v m, x.raw = ap D l ∧ y.raw = ap D r ∧ Rows (n+1) x y (ap D z) u v m ∧
+      Red (ap D l) u.raw ∧ Red (ap D z) m ∧ Shape false u.raw m ∧ Shape false m v.raw ∧
+      (¬ H u.raw m) ∧ ∀ t, Match Eq t u → Sync t.raw u.raw → ∀ k : Nat → Nat, 1 ≤ k 2 →
+        ∃ p q, Seen t v p q ∧ Window (Forced x y) n (lower p) (upper p) ∧
+          Window (Forced x y) n (lower q) (upper q) ∧ upper p = lower q ∧
+          cost k (lower p) + cost k (upper q) < 2 * cost k (upper p) := by
+  obtain ⟨_,_,y,x,f,g,e,d,k,_⟩ := original (forward := forward) h p q i j bad
+  have a : Shape false x.raw (ap D z) := by rw [d]; exact .app (.refl _ _) i
+  have b : Shape false (ap D z) y.raw := by rw [e]; exact .app (.refl _ _) j
+  have c : ¬ H x.raw (ap D z) := by rw [d]; exact fun t => bad (p.apR.eqH.trans t)
+  obtain ⟨_,_,_,s,t,o,m,l,w,_,r⟩ := windows (forcedClosed x y) k g f a b c n
+  refine ⟨x,y,_,_,_,d,e,s,d ▸ t,o,m,l,w,fun u g h k j => ?_⟩
+  obtain ⟨_,_,i,⟨d,e,l⟩,v⟩ := r u g h k j
+  exact ⟨_,_,i,d,e,l,v⟩
+
+end
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.Eliminate.combine
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.Eliminate.simultaneous
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.excessLinear
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.balance
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.readCost
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.readTwo
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.overlapAt
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.triple
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.adjacent
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.consecutive
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Grid.columns
+
+section
+open TwoEvent.History TwoEvent.History.Grid
+
+-- One list, independent of both the prices and the interior index.
+example {x y t : TwoEvent.History.L} {P Q : List Word} {z}
+    (p : Trip P t x) (q : Trip Q t y) (i : Shape false x.raw z)
+    (j : Shape false z y.raw) (bad : ¬ H x.raw z) (n : Nat) :
+    ∃ b a m, Rows (n+1) x y z b a m ∧ Red z m ∧ Shape false b.raw m ∧
+      Shape false m a.raw ∧ (¬ H b.raw m) ∧
+      ∀ u, Match Eq u b → Sync u.raw b.raw → ∃ s : List (Word × Word),
+        (∀ r ∈ s, Seen u a r.1 r.2) ∧
+        (∀ r ∈ s, ∀ i ≤ n+1, Forced x y (column n r i) (column n r (i+1))) ∧
+        ∀ k : Nat → Nat, 1 ≤ k 2 → ∀ i ≤ n,
+          (s.map (fun r => cost k (column n r i))).sum +
+          (s.map (fun r => cost k (column n r (i+2)))).sum <
+          2 * (s.map (fun r => cost k (column n r (i+1)))).sum := by
+  obtain ⟨_,_,_,r,_,d,l,k,w,_,e⟩ :=
+    windows (forcedClosed x y) (forcedMatch (approxTrans i j)) p q i j bad n
+  refine ⟨_,_,_,r,d,l,k,w,fun u c h => ?_⟩
+  obtain ⟨s,v,a,b⟩ := columns e c h
+  exact ⟨s,fun _ t => (v _ t).1,a,b⟩
+
+end

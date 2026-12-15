@@ -28,6 +28,9 @@ def check():
              "extension/TwoEventHistory.lean", "extension/TwoEventOperand.lean", "extension/TwoEventProjection.lean",
              "extension/TwoEventRoute.lean", "extension/TwoEventScreen.lean",
              "extension/TwoEventWaiver.lean", "extension/TwoEventWeight.lean",
+             "extension/TwoEventSites.lean", "extension/TwoEventReplay.lean",
+             "extension/TwoEventConvex.lean", "extension/TwoEventGrid.lean", "extension/TwoEventWindows.lean",
+             "extension/TwoEventEliminate.lean", "extension/TwoEventBalance.lean", "extension/TwoEventColumns.lean",
              "checks/TwoEvent.lean"]
     audit = "checks/TwoEvent.txt"
     hashes = dict(prior["sha256"])
