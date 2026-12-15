@@ -1130,6 +1130,57 @@ For the initial second interval use the same restoration argument
 on l ⊑₀ r[λx.Ω/u] with the opposite answer. Only the full endpoints
 are asserted to remain in the three prescribed classes for general P.
 
+## The order of actual occurrences
+
+Keep the two occurrence maps from the [projections](extension/TwoEventIndices.lean).
+For each common final index j write f(j), g(j) for its initial
+positions on the lower and upper paths. Both maps strictly increase.
+One can cut immediately before any common survivor with f(j) = g(j),
+or at the end if the run stays below the bound. Thus by the same safe
+descent as for the earlier walk, at some [smaller fork](extension/TwoEventDetour.lean)
+the first position i with at least m operand openings exists and
+neither i nor any earlier position is such a common survivor.
+Take m larger than the operand counts in P and Q.
+
+Draw the edges f(j) → g(j) between positions. At i both edges exist,
+since i is too expensive to omit. In either direction the component
+moves strictly in time until it reaches an actual omission. This
+[walk](extension/TwoEventWalk.lean) goes from a position omitted on
+the upper path to one omitted on the lower path and never switches
+between positions merely because they carry the same word.
+
+With nonempty initial words, the finite matched results give a
+[bound K ≥ 2](extension/TwoEventRatio.lean) on the ratio of lengths
+in either direction. Concatenation and matching brackets preserve
+it. Fix any d larger than all lengths in P and Q and put m = d K^k.
+The position i has length at least m. On each side of it the first
+crossing of each threshold d K^j, for j < k, has length in
+[d K^j, d K^(j+1)). These [crossings](extension/TwoEventClimb.lean)
+occur in order towards i. This proves [Index.original](extension/TwoEventPeak.lean)
+in both directions. It also proves [Index.necessary](extension/TwoEventMonotone.lean)
+for every representative with a distinct mutually comparable partner,
+with any choice of nonempty initial words. Descending by root turns
+and children must reach a solvable term with arbitrarily many strict
+increases followed by arbitrarily many strict decreases as a subsequence
+of one complete run. The term reached may depend on k.
+
+## A syntactic class with no decrease
+
+Require every lambda body either to be another lambda or to have
+the form x M₁ … Mₙ, where x is its own parameter and n ≥ 1.
+This [condition](extension/TwoEventDirect.lean) is stable under
+substitution of terms in the class, so it survives every visit.
+An operator's firing word is at least as long as the sum of the words
+on its left spine before exposure. Each step used for exposure stores
+at least that much at the new root. When another turn follows the
+firing, the body was an application and substitution has put the
+firing word on its operator spine. Hence consecutive lengths cannot
+fall. This excludes any distinct mutually comparable partner. In
+particular the fixed input implication holds for all F in the class
+by applying the result to F Ω. Returning x alone would also copy the
+word, but it can end up at an application root outside the next
+operator spine.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -1165,6 +1216,13 @@ exist at depths at least n. This holds for all n. Projection
 excludes comparison of the last term back to the first. Thus the
 two signs and arbitrary depth alone do not resolve the return path.
 
+The checks also include a closed growing example in the new class.
+Put A₀ = λu k.k u, Aₙ₊₁ = λx.x Aₙ and
+G = λs a k.k (a a) (s s (λx.x a)). From G G A₀ one can visit
+Aₙ Aₙ for every n. Its complete run takes 2n+1 turns to λk.k A₀.
+The no-decrease test excludes a distinct partner for G G A₀ even
+though the lengths of these runs are unbounded.
+
 ## Replay
 
 Use Lean 4.33.1, commit `819816b2e0a3bf405af45ae5c7af2491d8f5bee6`.
@@ -1177,8 +1235,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. The replay matched 2,181 sets and 280 inputs.
+and with `--fresh`. The replay matched 2,220 sets and 288 inputs.
 The combined SHA-256 was
-`39ec33a00aabd5407acb4b62c709566976f421f3192475b0f03ab005a2a8ed90`.
-The 268 modules were also compiled separately. The supplement is isolated
+`e3c4bb045336144150d50e574090e9193fc5a82286670b3968c848cd1838c270`.
+The 276 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.

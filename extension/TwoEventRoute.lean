@@ -9,10 +9,24 @@ open Frontier
 variable {R : Word → Word → Prop} {P Q : List Word} {x y a b : L}
   {m : Nat} {c : Aim}
 
-private theorem children {u v d t : Tm} (l : Match Eq x y) (s : Sol x.raw)
+/-- Starting at a labelled term, only descend to a child or
+    perform one exposed root event below the given bound. -/
+inductive Visit (m : Nat) (x : L) : L → Prop where
+  | here : Visit m x x
+  | pop {t u p} : Visit m x t → Pop t p u → Operand.fuel p < m → Visit m x u
+  | left {p f a} : Visit m x (.ap p f a) → Visit m x f
+  | right {p f a} : Visit m x (.ap p f a) → Visit m x a
+  | under {p b} : Visit m x (.lam p b) → Visit m x b
+
+theorem Start.visit {n} (r : Start m n x y) {t} (h : Visit m t x) : Visit m t y := by
+  induction r with
+  | nil => exact h
+  | next k l _ i => exact i (.pop h k l)
+
+private theorem children {z : L} {u v d t : Tm} (atX : Visit m z x) (l : Match Eq x y) (s : Sol x.raw)
     (i : Inside u x.raw) (j : Inside v y.raw) (k : Inside d a.raw) (o : Inside t b.raw)
     (a' : Divide P x a) (b' : Divide Q y b) (r : Match R b a)
-    (h : ∀ f g a b, Operand.Move m f x → Inside u f.raw → Inside v g.raw →
+    (h : ∀ f g a b, Operand.Move m f x → Visit m z f → Inside u f.raw → Inside v g.raw →
       Inside d a.raw → Inside t b.raw → Match Eq f g → Trip P f a → Trip Q g b →
       Match R b a → c.agrees f.raw g.raw a.raw b.raw) : c.agrees x.raw y.raw a.raw b.raw := by
   have sb := (l.raw.sol s).fwd b'.1.raw
@@ -34,15 +48,15 @@ private theorem children {u v d t : Tm} (l : Match Eq x y) (s : Sol x.raw)
     cases r with
     | erase l => exact (l sb).elim
     | abs _ e =>
-      exact Aim.abs sb (h _ _ _ _ (.under ..) i.under j.under k.under o.under z g t e) z.raw e.raw
+      exact Aim.abs sb (h _ _ _ _ (.under ..) (.under atX) i.under j.under k.under o.under z g t e) z.raw e.raw
   | app _ z w =>
     obtain ⟨_,_,rfl,f,d⟩ := a'.2 rfl
     obtain ⟨_,_,rfl,g,t⟩ := b'.2 rfl
     cases r with
     | erase e => exact (e sb).elim
     | app _ e b =>
-      exact Aim.app sb (h _ _ _ _ (.left ..) i.left j.left k.left o.left z f g e) z.raw e.raw
-        (h _ _ _ _ (.right ..) i.right j.right k.right o.right w d t b) w.raw b.raw
+      exact Aim.app sb (h _ _ _ _ (.left ..) (.left atX) i.left j.left k.left o.left z f g e) z.raw e.raw
+        (h _ _ _ _ (.right ..) (.right atX) i.right j.right k.right o.right w d t b) w.raw b.raw
 
 def Excursion (c : Aim) (R : Word → Word → Prop) (P Q : List Word) (m : Nat)
     (u v d t : Tm) :=
@@ -53,38 +67,58 @@ def Excursion (c : Aim) (R : Word → Word → Prop) (P Q : List Word) (m : Nat)
       Pairs R ps qs ∧ Delete Q rs ps ∧ Delete P rs qs ∧
       h ∈ rs ∧ Between (Edge ps qs) P Q h ∧ m ≤ Operand.fuel h
 
-theorem excursion (w : ClosedUnder R) (l : Match Eq x y)
-    (p : Trip P x a) (q : Trip Q y b) (r : Match R b a)
-    (bad : ¬ c.agrees x.raw y.raw a.raw b.raw) (m : Nat) :
-    Excursion c R P Q m x.raw y.raw a.raw b.raw := by
+def Find (c : Aim) (R : Word → Word → Prop) (P Q : List Word)
+    (F : L → L → L → L → Prop) (m : Nat) (src : L) (u v d t : Tm) :=
+  ∃ x y a b, Inside u x.raw ∧ Inside v y.raw ∧ Inside d a.raw ∧ Inside t b.raw ∧
+    Match Eq x y ∧ Trip P x a ∧ Trip Q y b ∧ Match R b a ∧
+    (¬ c.agrees x.raw y.raw a.raw b.raw) ∧ Sol x.raw ∧ Visit m src x ∧ F x y a b
+
+theorem descent (F : L → L → L → L → Prop) (m : Nat)
+    (test : ∀ ⦃x y a b⦄, Match Eq x y → Sol x.raw → Trip P x a → Trip Q y b → Match R b a →
+      F x y a b ∨ ∃ u v t z i j, Start m i x u ∧ Start m i y v ∧ Start m j a t ∧ Start m j b z ∧
+        Divide P u t ∧ Divide Q v z ∧ Match Eq u v ∧ Match R z t)
+    (l : Match Eq x y) (p : Trip P x a) (q : Trip Q y b) (r : Match R b a)
+    (bad : ¬ c.agrees x.raw y.raw a.raw b.raw) :
+    Find c R P Q F m x x.raw y.raw a.raw b.raw := by
   have aux (f : L) (e : Acc (Relation.TransGen (Operand.Move m)) f) :
-      ∀ (g d z : L), Inside x.raw f.raw → Inside y.raw g.raw →
+      ∀ (g d z : L), Visit m x f → Inside x.raw f.raw → Inside y.raw g.raw →
         Inside a.raw d.raw → Inside b.raw z.raw → Match Eq f g → Trip P f d → Trip Q g z →
         Match R z d → (¬ c.agrees f.raw g.raw d.raw z.raw) →
-        Excursion c R P Q m x.raw y.raw a.raw b.raw := by
+        Find c R P Q F m x x.raw y.raw a.raw b.raw := by
     induction e with
     | intro f _ ih =>
-      intro g d z i j k o l p q r bad
+      intro g d z atF i j k o l p q r bad
       have s := Aim.live p.raw q.raw r.raw bad
       have sb := (l.raw.sol s).fwd q.raw
-      rcases cuts w l s p q r m with h | ⟨_,_,_,_,_,_,a',b',d',z',m₁,m₂,n₁,n₂⟩
-      · exact ⟨_,_,_,_,i,j,k,o,l,p,q,r,bad,s,h⟩
+      rcases test l s p q r with h | ⟨_,_,_,_,_,_,a',b',d',z',m₁,m₂,n₁,n₂⟩
+      · exact ⟨_,_,_,_,i,j,k,o,l,p,q,r,bad,s,atF,h⟩
       apply Classical.byContradiction
       intro no
       apply bad
       refine Aim.undo l.raw s a'.turns b'.turns r.raw sb d'.turns z'.turns ?_
-      apply children (m := m) n₁ (s.fwd a'.turns.red) (a'.turns.inside i)
+      apply children (m := m) (a'.visit atF) n₁ (s.fwd a'.turns.red) (a'.turns.inside i)
         (b'.turns.inside j) (d'.turns.inside k) (z'.turns.inside o) m₁ m₂ n₂
-      intro f' g' d' z' mv i' j' k' o' l' p' q' r'
+      intro f' g' d' z' mv visit i' j' k' o' l' p' q' r'
       apply Classical.byContradiction
       intro ne
       apply no
-      refine ih f' ?_ _ _ _ i' j' k' o' l' p' q' r' ne
+      refine ih f' ?_ _ _ _ visit i' j' k' o' l' p' q' r' ne
       rcases a'.path with eq|path
       · rw [eq]; exact .single mv
       exact (Relation.TransGen.single mv).trans path
-  exact aux _ (Acc.transGen (Operand.safe m x)) y a b
+  exact aux _ (Acc.transGen (Operand.safe m x)) y a b .here
     (.refl _) (.refl _) (.refl _) (.refl _) l p q r bad
+
+theorem excursion (w : ClosedUnder R) (l : Match Eq x y)
+    (p : Trip P x a) (q : Trip Q y b) (r : Match R b a)
+    (bad : ¬ c.agrees x.raw y.raw a.raw b.raw) (m : Nat) :
+    Excursion c R P Q m x.raw y.raw a.raw b.raw := by
+  obtain ⟨_,_,_,_,i,j,k,o,l,p,q,r,bad,s,_,h⟩ := descent (fun x y a b =>
+    ∃ rs ps qs h, Tape x rs ∧ Tape y rs ∧ Tape b ps ∧ Tape a qs ∧
+      Pairs R ps qs ∧ Delete Q rs ps ∧ Delete P rs qs ∧
+      h ∈ rs ∧ Between (Edge ps qs) P Q h ∧ m ≤ Operand.fuel h) m
+    (fun _ _ _ _ d s e f g => cuts w d s e f g m) l p q r bad
+  exact ⟨_,_,_,_,i,j,k,o,l,p,q,r,bad,s,h⟩
 
 /-- The least relation closed under the history operations and
     admitting the given match. Different invariants may be combined

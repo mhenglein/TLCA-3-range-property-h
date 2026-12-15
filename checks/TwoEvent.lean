@@ -1,3 +1,4 @@
+import extension.TwoEventDirect
 import extension.TwoEventBands
 import extension.TwoEventOrder
 import extension.TwoEventShift
@@ -1522,4 +1523,125 @@ example (n : Nat) :
   obtain ⟨_,_,p,q,l⟩ := e.project.1.directed
   exact not_sol_bot ((l.sol (sol_ident.fwd p)).back q)
 end CheckRegister
+end
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.trace
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.pairAt
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Walk.snoc
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Walk.rev
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Walk.ordered
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.surround
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Record.map
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.route
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.lengths
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.displaced
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.ordered
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.richName
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Rich.red
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Limit.mono
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.finite
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.ratioClosed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.controlled
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.levels.high
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.climb
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.pairSize
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.mountains
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.bounds
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.peaks
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.fork
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.original
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.stairs
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Mountain.both
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.necessary
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.enlargeVisit
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.monotone
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Direct.rename
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Direct.supply
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Direct.reduce
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.measured
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.directRise
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.staysDirect
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.direct
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Start.visit
+#print axioms RangeH.Marks.Clock.TwoEvent.History.descent
+
+section
+open TwoEvent.History TwoEvent.History.Index
+
+example (a b z l r : Tm) (_ : Closed a) (_ : Closed b) (_ : Closed z)
+    (_ : Sol (ap D a)) (_ : Sol (ap D b)) (_ : Sol (ap D z))
+    (m : Turns 2 (ap D a) (ap D b)) (p : Red a l) (q : Red b r)
+    (i : Shape false l z) (j : Shape false z r) (bad : ¬ H (ap D a) (ap D z)) :
+    ∃ P Q x y K N, Trip P (name 0 (ap D a)) x ∧ Trip Q (name 0 (ap D a)) y ∧
+      x.raw = ap D r ∧ y.raw = ap D l ∧ 2 ≤ K ∧
+      (∀ w ∈ P, w.length < N) ∧ (∀ w ∈ Q, w.length < N) ∧
+      ∀ d, N ≤ d → ∀ k, Find .interval (Ratio K) P Q (Mountain P Q K d k)
+        (levels d K k) (name 0 (ap D a)) (ap D a) (ap D a) (ap D r) (ap D l) :=
+  TwoEvent.History.Index.original (forward := true) m p q i j bad
+
+example (x : TwoEvent.History.L) (v : Rich x) (y : Tm)
+    (l : Below x.raw y) (r : Below y x.raw) (d : ¬ H x.raw y) (k : Nat) :
+    ∃ m t rs, Visit m x t ∧ Sol t.raw ∧ Tape t rs ∧
+      ∃ i j h, j < rs.length ∧ h < rs.length ∧ Stairs rs true k i j ∧ Stairs rs false k h j :=
+  necessary ⟨_,l,r,d⟩ v k
+
+example (f : Tm) (s : Direct f) (h : Below (ap f ident) (ap f bot)) :
+    H (ap f ident) (ap f bot) := by
+  have k : Direct (ap f bot) := ⟨s,by simp [Direct,bot,delta,returns,headZero]⟩
+  apply Classical.byContradiction
+  exact fun d => direct k ⟨_,.app (.refl _) (Directed.below ⟨_,_,.refl _,.refl _,blank _⟩),h,fun e => d e.symm⟩
+
+namespace CheckDirect
+private def stack : Nat → Tm
+  | 0 => lam (lam (ap (v 0) (v 1)))
+  | n+1 => lam (ap (v 0) (stack n))
+
+private def gen :=
+  lam (lam (lam (ap (ap (v 0) (ap (v 1) (v 1)))
+    (ap (ap (v 2) (v 2)) (lam (ap (v 0) (v 2)))))))
+
+private def call (n) := ap (ap gen gen) (stack n)
+private def row (n) := ap (stack n) (stack n)
+private theorem closed (n) : Closed (stack n) := by
+  induction n with
+  | zero => simp [stack,Closed,Bdd]
+  | succ n i => exact ⟨Nat.zero_lt_succ _,Code.embed i 1⟩
+
+private theorem step (n) :
+    Turn (call n) (lam (ap (ap (v 0) (row n)) (call (n+1)))) := by
+  let body := lam (ap (ap (v 0) (ap (v 1) (v 1)))
+    (ap (ap gen gen) (lam (ap (v 0) (v 2)))))
+  have a : Turn (ap gen gen) (lam body) := .beta _ _
+  have b := Turn.beta body (stack n)
+  have e : wk (stack n) = stack n := (closed n).weak Nat.succ
+  change Turn _ (lam (ap (ap (v 0) (ap (wk (stack n)) (wk (stack n))))
+    (ap (ap gen gen) (lam (ap (v 0) (wk (wk (stack n)))))))) at b
+  rw [e,e] at b
+  exact .more a b
+
+private theorem peel (n t) : Turn (ap (stack (n+1)) t) (ap t (stack n)) := by
+  have h := Turn.beta (ap (v 0) (stack n)) t
+  change Turn _ (ap t (sub (push t Tm.v) (stack n))) at h
+  rw [(closed n).fixed] at h
+  exact h
+
+private theorem steps (n) :
+    Turns (2*n+1) (row n) (lam (ap (v 0) (stack 0))) := by
+  induction n with
+  | zero => exact .next (.beta _ _) (.nil _)
+  | succ n i =>
+    rw [show 2*(n+1)+1 = 2*n+1+1+1 by omega]
+    exact .next (peel n _) (.next (peel n _) i)
+
+example : Closed (call 0) ∧ (¬ Tied (call 0)) ∧
+    ∀ n, Inside (call 0) (row n) ∧ Sol (row n) ∧
+      Complete (2*n+1) (row n) (lam (ap (v 0) (stack 0))) := by
+  have t : Direct (call 0) := by simp [call,stack,gen,Direct,returns,headZero]
+  refine ⟨by simp [Closed,call,stack,gen,Bdd],direct t,fun n => ?_⟩
+  have r (k) : Inside (call 0) (call k) := by
+    induction k with
+    | zero => exact .refl _
+    | succ k i => exact (i.next (step k)).under.right
+  exact ⟨((r n).next (step n)).under.left.right,
+    Sol.back (.under (.app (.var _ _))) (steps n).red,steps n,by intro v h; cases h⟩
+end CheckDirect
 end
