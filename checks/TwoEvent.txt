@@ -50,3 +50,53 @@ RangeH.Marks.Clock.TwoEvent.Minimum.Least.argument Classical.choice Quot.sound p
 RangeH.Marks.Clock.TwoEvent.Minimum.Refined.redex Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.Minimum.Refined.copies Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.Minimum.critical Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.compareMass Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.raiseMiddle Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.supplyIdentity Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.Present.cancel Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.Rises.localRise Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.Rises.redex Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.Rises.leaves Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.charges_length Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.charges_red Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.chooseRising Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.representative Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.obstruction Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.fiveLeaves Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.Bad.seven Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.exposedSize Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.named propext
+RangeH.Marks.Clock.TwoEvent.Words.pruning Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.rawPlug Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.erasePlug Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.label Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.Trace.full propext
+RangeH.Marks.Clock.TwoEvent.Words.Trace.plan Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.At.named propext
+RangeH.Marks.Clock.TwoEvent.Words.Live.sol
+RangeH.Marks.Clock.TwoEvent.Words.Live.mono Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.read
+RangeH.Marks.Clock.TwoEvent.Words.Uses.blocks Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.usesIff Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.Strict.minimize Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.strictPair Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.covers Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.fromSource Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.repeats Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.twoLayers Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.smallest Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.Smallest.minimal Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.Trace.eqH Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.Trace.deleted Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.letterTest Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.fork Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Cycles.Instance.refl
+RangeH.Marks.Clock.TwoEvent.Cycles.Instance.supply Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Cycles.Walk.sol Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Cycles.Walk.falls Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Cycles.rigid Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Cycles.interval Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Cycles.self Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Cycles.argument Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Cycles.diagonalInterval Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Cycles.obstruction Classical.choice Quot.sound propext

@@ -216,6 +216,185 @@ of binders. For c = 1 the right hand side is three. These restrictions
 apply to a minimized interval. They need not hold for the displayed
 two-event calls or every subsequent reduct.
 
+## Strict growth and bounds in the original test
+
+[Spines](extension/TwoEventSpines.lean) strengthens the choice of
+minimum. On live syntax, follow bodies and operators to form spines.
+Start a separate spine at each live argument. List the head-evaluation
+costs of the spine roots, first the root of the whole term, then the
+arguments in left-to-right traversal order. There is exactly one entry
+per live variable leaf.
+
+The list decreases strictly in lexicographic order whenever a reduction
+changes live syntax. A contraction reached along body and operator edges
+saves two evaluator transitions, even after supplying outside arguments.
+For a step in another spine the earlier costs cannot increase, and the
+list strictly decreases at the latest on reaching that spine. A step
+inside a dead subtree can leave the whole list unchanged. This argument
+allows the length of the list to grow during reduction.
+
+Minimize weight, then minimize this list. At a given weight its length
+is bounded by the weight, so a minimum exists. This works for **any**
+nonempty family closed under reduction, including any individual ℋ-class
+and the family of tops of nonflat intervals. In the latter case raising
+the middle still works. In this choice of minimum, every reduct changing
+live syntax must have **strictly greater** weight. This improves the
+bound at every live redex to
+
+    (mₓ − 1) (w(Q) − 1) ≥ 2 + 2c.
+
+In particular, counting leaves, mₓ and w(Q) are at least two each and
+their sum is at least five. A term with at most four live leaves cannot
+have a distinct mutually comparable partner. Indeed, minimize within
+its ℋ-class. The bound excludes every live contraction in the minimum.
+Every reduct then matches up to two-sided erasure. The structural
+interval between any two such reducts is flat.
+
+Consequently **every** nonflat interval a ⊑₀ m ⊑₀ t with a =ℋ t
+requires at least 5, 6 and 7 live leaves respectively. The lower end
+has a distinct mutually comparable partner. Each proper enlargement
+adds at least one live leaf. Apply this to the exposed bodies X, U, Y
+in the test after supplying I. Their lower and upper instances agree
+in ℋ and a failure makes the middle different. Supplying I cannot
+increase the number of live leaves. Thus the same bounds hold on
+**X, U, Y themselves**. See the expanded [test](checks/TwoEvent.lean).
+
+The list alone gives no global termination proof. Lexicographic order
+on unbounded finite lists of natural numbers admits infinite descending
+chains. The local bound also allows a rigid argument with a live redex.
+For example, take Δ = λx.x x and Q = λy.y(y h) with h free. Then Δ Q
+has five live leaves and contracts to Q Q with six. It is rigid.
+Erasing either x makes the application unsolvable. Replacing the outer
+y or inner y respectively in Q by Ω gives B with B B unsolvable,
+immediately or via B (Ω h). Replacing h by Ω gives B B → B (B Ω)
+→ (B Ω)((B Ω) Ω), also unsolvable. Every proper pruning loses a
+leaf. This example is a hand check of the local condition only.
+
+## Tracking each leaf through substitution
+
+[Words](extension/TwoEventWords.lean) traces occurrences of **variables**,
+including bound ones. Give each a distinct letter, its address read
+backwards. Use a false edge for a body or operator and a true edge for
+an argument. Initially each leaf carries just its own letter. When
+substituting for an occurrence, prepend its word to the first leaf of
+the argument, reached through bodies and operators. Other leaves of
+that copy keep their words. This applies at every subsequent contraction.
+For example in (λx.x x)(a b) the two copies of b have identical words.
+The two copies of a have different first letters because the two
+occurrences of x were different. This calculation is in the checks.
+
+Every finite β-reduction has a trace, and every final word is nonempty.
+For a letter k write Eₖ(T) for the erasure of each variable whose word
+contains k. All letters can be tested against **the same reduction
+plan**. Applying that plan to Eₖ(T) gives the erasure at the target
+up to two-sided erasure. At a substitution, if the receiving variable
+is marked, its replacement has a marked first leaf. Erasing this leaf
+makes the entire replacement unsolvable. Otherwise substitution and
+erasure commute up to matching unsolvables. Induction through binders,
+parallel contraction and sequences proves the assertion.
+
+For Z ⊑₀ U say that Z reads a letter of the traced U if the letter
+occurs at a leaf whose address is live in Z. This is equivalent to
+Z failing to lie below Eₖ(U) structurally. The equivalence follows by
+descent through the constructors of the live part of Z.
+
+Call X minimal here if X ≼ X' ⊑₀ X forces a two-sided match.
+A strict structural pair with a minimal lower endpoint always exists
+given a failure. Minimize the lower pruning retaining the reverse
+comparison. If this reaches the class of the original upper endpoint,
+take the original lower endpoint as the new upper one.
+
+For any trace X →* U from such a minimal X and **any** Z ⊑₀ U
+with X ≼ Z, the letters read by Z are exactly the live letters of X.
+Indeed a missing live letter would give
+
+    X ≼ Z ⊑₀ Eₖ(U) =ℋ Eₖ(X) ⊑₀ X.
+
+By minimality erasing k would leave X unchanged up to two-sided
+erasure, a contradiction. Conversely a letter initially outside the
+live part stays outside it by the common plan property.
+
+In particular take X ⊑₀ Y with Y ≼ X, X ≠ℋ Y. For **every** reverse
+certificate Y →* V ⊑₀ U ←* X, copy the left reduction to X giving
+X →* L ⊑₀ V. Both enlargements L ⊑₀ V ⊑₀ U gain live leaves.
+Every letter on every new leaf of U is also on a different leaf of U
+retained by L. Activated variables are counted as well as ones left
+unsubstituted.
+
+The [expanded implication](checks/TwoEvent.lean) also starts from
+failure with a **smallest term X having a distinct mutually comparable
+partner**, minimizing over all terms, then using the vector above.
+This X is minimal since any proper pruning still comparing back would
+have a partner too. Any sandwich X →* L ⊑₀ V ⊑₀ U ←* X with middle
+different in ℋ has the same repetition property. For each live source
+letter k let M be the structural intersection of V and Eₖ(U). Then
+
+* either some leaf still live in Eₖ(L) has k in its word in U,
+* or M =ℋ Eₖ(X).
+
+Indeed if no such leaf exists then Eₖ(L) ⊑₀ Eₖ(U), whence
+Eₖ(L) ⊑₀ M ⊑₀ Eₖ(U). The endpoints are ℋ-equal to the proper
+pruning Eₖ(X), which is too small to have a distinct partner.
+
+The obstruction is that erasures can kill the computation that made
+a distinction visible. Also, copying an argument can preserve the
+same letter in several subtrees. A proof needs to rule out these
+repetitions in a strict sandwich or realize them in a strict example.
+Neither the number of leaves nor the number of copies has a uniform
+upper bound in the argument.
+
+## Returning to a template
+
+[Cycles](extension/TwoEventCycles.lean) allows three moves on open terms.
+
+1. Reduce by β.
+2. Enlarge structurally.
+3. Generalize selected subterms to free variables. The same name may
+   replace unrelated terms. A removed subterm may use the binders
+   around it. Each inserted variable must be free in the whole term.
+
+In a finite cycle **every edge of the first two kinds is a two-sided
+structural match**. The third move makes no assertion about ≼.
+
+Solvability propagates in the direction of all three moves. For the
+third, run the successful head evaluation on the template. If a
+replaced occurrence is reached, the new free variable succeeds with
+any stack. Otherwise the same transitions apply. The template's
+root events also run on any instance, including through substitutions
+for local binders. Thus the length of the complete root run cannot
+increase in any of the three moves, starting from a solvable term.
+
+Consider one ordinary edge and a walk back. If the start is unsolvable,
+so is the end. Otherwise all lengths on this cycle agree. A reduction
+from an application therefore splits between operator and operand.
+An enlargement preserves the constructor. Generalization may return
+a variable, but a variable can never leave the variables by any of the
+three moves. Hence a cycle from an application splits into cycles on
+its children, and likewise at a lambda. Apply induction there. At a
+variable an ordinary edge preserves the exact index.
+
+For example suppose F x →* L ⊑₀ F T with x a variable. Even if x occurs
+elsewhere in F we can generalize the last argument alone and return
+to F x. Solvability of F x forces T to be literally x. In particular
+a recursive expansion F x →* F (F (F x)) always starts unsolvable.
+This rules out that whole approach to adapting the
+[Selinger example](Sources.md#L78)
+to ℋ.
+
+On the diagonal W(I,u) generalizes to W(u,u). If the upper reduction
+ends at Y and any walk leads from Y back to W(I,u), then
+
+    W(u,u) →* X ⊑₀ U ⊑₀ Y
+
+consists entirely of two-sided matches. This includes the case where
+the right slice can be used unchanged. More generally, either choice
+of q in a failed test precludes a walk from Y to X, both before and
+after supply. For example no reduct of Y can lie structurally below
+any independent refilling of the free occurrences in an ancestor of X
+on the lower path. The original hypothesis gives the upper reduction
+in the opposite direction. Reversing an arbitrary β step in a walk
+would invalidate the result already at I x → x.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -238,8 +417,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. With the minimum argument the replay matched 1,799 sets and 239 inputs.
+and with `--fresh`. Including the cycle result the replay matched 1,849 sets and 242 inputs.
 The combined SHA-256 was
-`707729a0c61b3cbbd150b308ec169918d7ffd57d8887e1856900961628d23fe4`.
-The 227 modules were also compiled separately. The supplement is isolated
+`d728ace8a6d17530e37116e811c10643a081d80867d73267e0efc6e443a2af14`.
+The 230 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.

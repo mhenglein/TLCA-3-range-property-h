@@ -46,7 +46,7 @@ theorem massZero : mass c t = 0 ↔ ¬ Sol t := by
 theorem massOne (t : Tm) : mass 1 t = liveSize t := by
   induction t <;> simp_all [mass,liveSize]
 
-private theorem compareMass (c) (e : Approx x y) :
+theorem compareMass (c) (e : Approx x y) :
     mass c x < mass c y ∨ (mass c x = mass c y ∧ Twin x y) := by
   have dead {x y} (p : ¬ Sol x) :
       mass c x < mass c y ∨ (mass c x = mass c y ∧ Twin x y) := by
@@ -121,7 +121,7 @@ private theorem minimum (c) (b : Bad a m t) : ∃ x y z, Bad x y z ∧ Least c z
     intro x y z h
     exact Nat.le_of_not_lt fun lt => bad (ih _ (e ▸ lt : mass c z < n) h rfl)
 
-private theorem raiseMiddle (b : Bad a m t) (v : Least c t) :
+theorem raiseMiddle (b : Bad a m t) (v : Least c t) :
     ∃ y, Bad a y t ∧ Cover y t := by
   generalize d : mass c t - mass c m = n
   induction n using Nat.strongRecOn generalizing m with
@@ -343,6 +343,14 @@ private theorem subBound {k n} {s : Env} (t : Tm)
     rw [massZero.mpr a]
     omega
 
+theorem supplyIdentity (b : Tm) : mass 0 (inst b ident) ≤ mass 0 b := by
+  have u := subBound (c := 0) (s := push ident Tm.v) (k := 0) (n := 1) b (by
+    intro i
+    cases i with
+    | zero => simp [push,ident,mass,show Sol (lam (v 0)) from sol_ident]
+    | succ => exact Nat.le_refl _)
+  simpa [inst] using u
+
 /-- Every live redex must pay for deleting the application, binder
     and one variable. Only occurrences outside dead syntax count. -/
 private theorem payment (live : Sol (ap (lam b) x))
@@ -383,6 +391,68 @@ private theorem noGrowth (p : Slot C) (h : Present C x) (e : mass c y ≤ mass c
     have d := i k (k.live p)
     rw [mass,mass,if_pos w]
     split <;> omega
+
+/-- Even a reduct with the same weight must match all live syntax. -/
+def Rises (c : Nat) (t : Tm) := ∀ ⦃u⦄, Red t u → mass c u ≤ mass c t → Twin t u
+
+theorem Present.cancel (p : Slot C) (w : Present C x) (e : Twin (C x) (C y)) : Twin x y := by
+  have l := w.live p
+  induction p with
+  | hole => exact e
+  | abs p i =>
+    have g := absInv l e
+    cases l with | under d => exact i (fun k => w (.abs k)) g d
+  | left p t i => exact i (fun k => w (.app k (.refl _ _))) (pairInv l e).1 l.left
+  | @right G f p i =>
+    have q : Present G x := fun k => w (.app (.refl _ _) k)
+    exact i q (pairInv l e).2 (q.live p)
+
+theorem Rises.localRise (h : Rises c (C x)) (p : Slot C) (w : Present C x) : Rises c x :=
+  fun _ r d => w.cancel p (h (inSlot p r) (noGrowth p w d))
+
+theorem Rises.redex (h : Rises c (ap (lam b) x)) (s : Sol (ap (lam b) x)) :
+    Sol x ∧ 2 + c + c ≤ (occurrences 0 b - 1) * (mass c x - 1) := by
+  have r := Red.beta b x
+  have growth : mass c (ap (lam b) x) < mass c (inst b x) := by
+    apply Nat.lt_of_not_ge
+    intro d
+    obtain ⟨n,y,q⟩ := completeExists (s.fwd r)
+    have a : Complete (n+1) (ap (lam b) x) y := ⟨.next (.beta b x) q.1,q.2⟩
+    have e := (a.transport q (forgetTwin (h r d)) s).1
+    omega
+  rw [mass,if_pos s,mass,if_pos s.left] at growth
+  have u := subBound (c := c) (s := push x Tm.v) (k := 0) (n := mass c x) b (by
+    intro i
+    cases i <;> simp [push,mass])
+  unfold inst at growth
+  have nz : mass c x ≠ 0 := by
+    intro e
+    rw [e,Nat.zero_sub,Nat.mul_zero] at u
+    omega
+  refine ⟨Classical.byContradiction fun z => nz (massZero.mpr z),?_⟩
+  cases e : occurrences 0 b with
+  | zero => rw [e,Nat.zero_mul] at u; omega
+  | succ k =>
+    rw [e,Nat.succ_mul] at u
+    rw [Nat.succ_sub_one]
+    omega
+
+theorem Rises.leaves (h : Rises 0 (ap (lam b) x)) (s : Sol (ap (lam b) x)) :
+    2 ≤ occurrences 0 b ∧ 2 ≤ mass 0 x ∧ 5 ≤ occurrences 0 b + mass 0 x := by
+  have e := (h.redex s).2
+  have m : 2 ≤ occurrences 0 b := by
+    apply Nat.le_of_not_lt
+    intro j
+    rw [show occurrences 0 b - 1 = 0 by omega,Nat.zero_mul] at e
+    omega
+  have q : 2 ≤ mass 0 x := by
+    apply Nat.le_of_not_lt
+    intro j
+    rw [show mass 0 x - 1 = 0 by omega,Nat.mul_zero] at e
+    omega
+  refine ⟨m,q,Nat.le_of_not_lt fun l => ?_⟩
+  rw [show mass 0 x = 2 by omega,show occurrences 0 b = 2 by omega] at e
+  omega
 
 theorem Refined.redex (v : Refined c (C (ap (lam b) x))) (h : Bad a m (C (ap (lam b) x)))
     (p : Slot C) (w : Present C (ap (lam b) x)) :

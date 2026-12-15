@@ -1,8 +1,11 @@
+import extension.TwoEventCycles
 import extension.TwoEventBody
 import extension.TwoEventDemand
 import extension.TwoEventMinimum
+import extension.TwoEventSpines
 import extension.TwoEventSwitch
 import extension.TwoEventTransfer
+import extension.TwoEventWords
 import extension.GrowingDemand
 import extension.RecurrentLimit
 import extension.PaddedTest
@@ -182,3 +185,167 @@ example (a m : Tm) (C : Tm → Tm) (b x : Tm) (s : Slot C)
 #print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Refined.redex
 #print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Refined.copies
 #print axioms RangeH.Marks.Clock.TwoEvent.Minimum.critical
+
+-- The vector descends only when reduction changes live syntax.
+example (t u : Tm) (r : Red t u) (h : ¬ Shape true t u) :
+    (charges t).length = mass 0 t ∧ charges u < charges t :=
+  ⟨charges_length _,(charges_red r).resolve_right (fun k => h k.1)⟩
+
+-- The lexicographic minimum still has the single-argument middle.
+example (forward : Bool) (failure : ¬ FixedOperator.Test forward) :
+    ∃ a C f x, Slot C ∧ Rigid x ∧ Bad a (C (ap f bot)) (C (ap f x)) ∧
+      (∀ y, Red (C (ap f x)) y → (¬ Shape true (C (ap f x)) y) →
+        mass 0 (C (ap f x)) < mass 0 y) ∧
+      ∀ G b v, Slot G → C (ap f x) = G (ap (lam b) v) →
+        ¬ Shape true (G bot) (G (ap (lam b) v)) →
+        2 ≤ occurrences 0 b ∧ 2 ≤ mass 0 v ∧ 5 ≤ occurrences 0 b + mass 0 v := by
+  obtain ⟨a,C,f,x,s,w,h,_,r,_⟩ := obstruction 0 forward failure
+  refine ⟨_,_,_,_,s,w,h,fun _ p d => Nat.lt_of_not_ge (fun e => d (r p e)),?_⟩
+  intro G b v p d live
+  rw [d] at r
+  have k : Present G (ap (lam b) v) := live
+  exact (r.localRise p k).leaves (Present.live (C := id) .hole (fun e => k (p.twin e)))
+
+-- Apply the test directly to the two exposed slices.
+example (a b z l r : Tm) (_ : Closed a) (_ : Closed b) (_ : Closed z)
+    (s : Sol (ap D a)) (_ : Sol (ap D b)) (_ : Sol (ap D z))
+    (m : Turns 2 (ap D a) (ap D b)) (p : Red a l) (d : Red b r)
+    (h : Shape false l z) (j : Shape false z r) (ne : ¬ H (ap D a) (ap D z)) :
+    ∃ x u y, Red a (lam x) ∧ Red z (lam u) ∧ Red b (lam y) ∧
+      Shape false x u ∧ Shape false u y ∧ 5 ≤ mass 0 x ∧ 6 ≤ mass 0 u ∧ 7 ≤ mass 0 y := by
+  obtain ⟨_,_,_,_,_,_,i,k,v,w,t,g,e⟩ := TwoEvent.slices s m p d h j
+  exact ⟨_,_,_,i.trans v.lam,w,k.trans t.lam,g,e,
+    exposedSize (forward := true) m (i.trans v.lam) (k.trans t.lam) w g e ne⟩
+
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.compareMass
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.raiseMiddle
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.supplyIdentity
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Present.cancel
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Rises.localRise
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Rises.redex
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Rises.leaves
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.charges_length
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.charges_red
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.chooseRising
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.representative
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.obstruction
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.fiveLeaves
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Bad.seven
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.exposedSize
+
+section
+open RangeH.Marks.Clock.TwoEvent.Words
+
+-- Propagate failure of the original test to the two traced arms.
+example (forward : Bool) (failure : ¬ FixedOperator.Test forward) :
+    ∃ a x y z,
+      Trace (name [] a) x ∧ Trace (name [] a) y ∧
+      Shape false (raw x) z ∧ Shape false z (raw y) ∧ ¬ H a z ∧
+      (∃ s w, Live z s ∧ ¬ Live (raw x) s ∧ At y s w ∧ w ≠ []) ∧
+      (∃ s w, Live (raw y) s ∧ ¬ Live z s ∧ At y s w ∧ w ≠ []) ∧
+      (∀ s w k, Live (raw y) s → (¬ Live (raw x) s) → At y s w → k ∈ w →
+        ∃ b u, b ≠ s ∧ Live (raw x) b ∧ At y b u ∧ k ∈ u) ∧
+      ∀ k m, Uses a (name [] a) k → Common z (erase k y) m → (¬ H m (erase k (name [] a))) →
+        ∃ s w, Live (erase k x) s ∧ At y s w ∧ k ∈ w := by
+  obtain ⟨a,h,_⟩ := smallest forward failure
+  obtain ⟨_,l,r,d⟩ := h.1
+  obtain ⟨_,z,_,p,b,q,i,j⟩ := sandwich l r
+  obtain ⟨e,f⟩ := named a []
+  obtain ⟨x,u,rfl⟩ := label p e
+  obtain ⟨y,v,rfl⟩ := label q e
+  have n : ¬ H a z := fun k => d (k.trans b.eqH.symm)
+  have g := fork (t := name [] a) (by rw [e]; exact h) u v i j (by rw [e]; exact n) f
+  rw [e] at g
+  exact ⟨_,_,_,_,u,v,i,j,n,g⟩
+
+-- (λx.x x) (a b) duplicates the b letter, but the two occurrences
+-- of a have different histories because their callers differ.
+example :
+    let a := ap (lam (ap (v 0) (v 0))) (ap (v 0) (v 1))
+    ∃ t, Trace (name [] a) t ∧ raw t = ap (ap (v 0) (v 1)) (ap (v 0) (v 1)) ∧
+      At t [false,true] [[true,true]] ∧ At t [true,true] [[true,true]] ∧
+      At t [false,false] [[false,false,false],[false,true]] ∧
+      At t [true,false] [[true,false,false],[false,true]] := by
+  exact ⟨_,.next (.fire (.pair (.atom _ _) (.atom _ _)) (.pair (.atom _ _) (.atom _ _))) (.nil _),
+    rfl,.left (.right (.here _ _)),.right (.right (.here _ _)),
+    .left (.left (.here _ _)),.right (.left (.here _ _))⟩
+
+end
+
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.named
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.pruning
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.rawPlug
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.erasePlug
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.label
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.Trace.full
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.Trace.plan
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.At.named
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.Live.sol
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.Live.mono
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.read
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.Uses.blocks
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.usesIff
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.Strict.minimize
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.strictPair
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.covers
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.fromSource
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.repeats
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.twoLayers
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.smallest
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.Smallest.minimal
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.Trace.eqH
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.Trace.deleted
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.letterTest
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.fork
+
+section
+open RangeH.Marks.Clock.TwoEvent.Cycles
+
+-- Any recursive expansion F x →* F (F (F x)) forces divergence.
+-- Even fitting below the expansion suffices. F may be open.
+example (f l : Tm) (p : Red (ap f (v 0)) l)
+    (q : Shape false l (ap f (ap f (ap f (v 0))))) :
+    ¬ Sol (ap f (v 0)) := by
+  intro h
+  cases argument h p q
+
+-- The shapes between the diagonal body and a refilling of
+-- any earlier term on its reduction are all two-sided.
+example (w t x u y c d : Tm) (_ : Red (inst w (v 0)) t) (q : Red t x)
+    (i : Shape false x u) (j : Shape false u y)
+    (e : Red y c) (k : Shape false c d) (f : Instance 0 t d) :
+    Shape true t x ∧ Shape true x u ∧ Shape true u y :=
+  interval q i j ((Walk.beta e).trans ((Walk.fill k).trans (.general f)))
+
+-- Test failure, including its original hypotheses, excludes a
+-- generalized route back on every one of the exposed intervals.
+example (a b z l r : Tm) (_ : Closed a) (_ : Closed b) (_ : Closed z)
+    (s : Sol (ap D a)) (_ : Sol (ap D b)) (_ : Sol (ap D z))
+    (m : Turns 2 (ap D a) (ap D b)) (p : Red a l) (d : Red b r)
+    (h : Shape false l z) (j : Shape false z r) (bad : ¬ H (ap D a) (ap D z)) :
+    ∃ q w x y u, (q = ident ∨ q = v 0) ∧
+      Red a (lam (inst w q)) ∧ Red b (lam (TwoEvent.right w)) ∧
+      Red (inst w q) x ∧ Red z (lam u) ∧ Red (TwoEvent.right w) y ∧
+      Shape false x u ∧ Shape false u y ∧ ¬ Walk y x ∧
+      ¬ Walk (inst y ident) (inst x ident) ∧
+      (q = v 0 → ¬ Walk y (TwoEvent.right w)) := by
+  obtain ⟨q,w,x,y,u,k,t,bb,v,g,f,i,r⟩ := TwoEvent.slices s m p d h j
+  have e := obstruction (t.trans v.lam) g i r bad
+  refine ⟨_,_,_,_,_,k,t,bb,v,g,f,i,r,e.1,e.2,?_⟩
+  rintro rfl b
+  have l := (diagonalInterval v i r b).2.1
+  exact bad ((t.trans v.lam).apR.eqH.trans
+    ((H.app (.refl _) (.abs l.eqH)).trans g.apR.eqH.symm))
+
+end
+
+#print axioms RangeH.Marks.Clock.TwoEvent.Cycles.Instance.refl
+#print axioms RangeH.Marks.Clock.TwoEvent.Cycles.Instance.supply
+#print axioms RangeH.Marks.Clock.TwoEvent.Cycles.Walk.sol
+#print axioms RangeH.Marks.Clock.TwoEvent.Cycles.Walk.falls
+#print axioms RangeH.Marks.Clock.TwoEvent.Cycles.rigid
+#print axioms RangeH.Marks.Clock.TwoEvent.Cycles.interval
+#print axioms RangeH.Marks.Clock.TwoEvent.Cycles.self
+#print axioms RangeH.Marks.Clock.TwoEvent.Cycles.argument
+#print axioms RangeH.Marks.Clock.TwoEvent.Cycles.diagonalInterval
+#print axioms RangeH.Marks.Clock.TwoEvent.Cycles.obstruction
