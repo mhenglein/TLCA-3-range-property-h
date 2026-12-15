@@ -65,3 +65,28 @@ RangeH.Marks.Clock.TwoEvent.Minimum.obstruction Classical.choice Quot.sound prop
 RangeH.Marks.Clock.TwoEvent.Minimum.fiveLeaves Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.Minimum.Bad.seven Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.Minimum.exposedSize Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.named propext
+RangeH.Marks.Clock.TwoEvent.Words.pruning Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.rawPlug Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.erasePlug Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.label Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.Trace.full propext
+RangeH.Marks.Clock.TwoEvent.Words.Trace.plan Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.At.named propext
+RangeH.Marks.Clock.TwoEvent.Words.Live.sol
+RangeH.Marks.Clock.TwoEvent.Words.Live.mono Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.read
+RangeH.Marks.Clock.TwoEvent.Words.Uses.blocks Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.usesIff Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.Strict.minimize Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.strictPair Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.covers Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.fromSource Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.repeats Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.twoLayers Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.smallest Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.Smallest.minimal Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.Trace.eqH Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.Trace.deleted Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.letterTest Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Words.fork Classical.choice Quot.sound propext

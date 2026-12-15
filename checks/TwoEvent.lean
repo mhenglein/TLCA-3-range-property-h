@@ -4,6 +4,7 @@ import extension.TwoEventMinimum
 import extension.TwoEventSpines
 import extension.TwoEventSwitch
 import extension.TwoEventTransfer
+import extension.TwoEventWords
 import extension.GrowingDemand
 import extension.RecurrentLimit
 import extension.PaddedTest
@@ -230,3 +231,68 @@ example (a b z l r : Tm) (_ : Closed a) (_ : Closed b) (_ : Closed z)
 #print axioms RangeH.Marks.Clock.TwoEvent.Minimum.fiveLeaves
 #print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Bad.seven
 #print axioms RangeH.Marks.Clock.TwoEvent.Minimum.exposedSize
+
+section
+open RangeH.Marks.Clock.TwoEvent.Words
+
+-- Propagate failure of the original test to the two traced arms.
+example (forward : Bool) (failure : ¬ FixedOperator.Test forward) :
+    ∃ a x y z,
+      Trace (name [] a) x ∧ Trace (name [] a) y ∧
+      Shape false (raw x) z ∧ Shape false z (raw y) ∧ ¬ H a z ∧
+      (∃ s w, Live z s ∧ ¬ Live (raw x) s ∧ At y s w ∧ w ≠ []) ∧
+      (∃ s w, Live (raw y) s ∧ ¬ Live z s ∧ At y s w ∧ w ≠ []) ∧
+      (∀ s w k, Live (raw y) s → (¬ Live (raw x) s) → At y s w → k ∈ w →
+        ∃ b u, b ≠ s ∧ Live (raw x) b ∧ At y b u ∧ k ∈ u) ∧
+      ∀ k m, Uses a (name [] a) k → Common z (erase k y) m → (¬ H m (erase k (name [] a))) →
+        ∃ s w, Live (erase k x) s ∧ At y s w ∧ k ∈ w := by
+  obtain ⟨a,h,_⟩ := smallest forward failure
+  obtain ⟨_,l,r,d⟩ := h.1
+  obtain ⟨_,z,_,p,b,q,i,j⟩ := sandwich l r
+  obtain ⟨e,f⟩ := named a []
+  obtain ⟨x,u,rfl⟩ := label p e
+  obtain ⟨y,v,rfl⟩ := label q e
+  have n : ¬ H a z := fun k => d (k.trans b.eqH.symm)
+  have g := fork (t := name [] a) (by rw [e]; exact h) u v i j (by rw [e]; exact n) f
+  rw [e] at g
+  exact ⟨_,_,_,_,u,v,i,j,n,g⟩
+
+-- (λx.x x) (a b) duplicates the b letter, but the two occurrences
+-- of a have different histories because their callers differ.
+example :
+    let a := ap (lam (ap (v 0) (v 0))) (ap (v 0) (v 1))
+    ∃ t, Trace (name [] a) t ∧ raw t = ap (ap (v 0) (v 1)) (ap (v 0) (v 1)) ∧
+      At t [false,true] [[true,true]] ∧ At t [true,true] [[true,true]] ∧
+      At t [false,false] [[false,false,false],[false,true]] ∧
+      At t [true,false] [[true,false,false],[false,true]] := by
+  exact ⟨_,.next (.fire (.pair (.atom _ _) (.atom _ _)) (.pair (.atom _ _) (.atom _ _))) (.nil _),
+    rfl,.left (.right (.here _ _)),.right (.right (.here _ _)),
+    .left (.left (.here _ _)),.right (.left (.here _ _))⟩
+
+end
+
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.named
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.pruning
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.rawPlug
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.erasePlug
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.label
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.Trace.full
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.Trace.plan
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.At.named
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.Live.sol
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.Live.mono
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.read
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.Uses.blocks
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.usesIff
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.Strict.minimize
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.strictPair
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.covers
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.fromSource
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.repeats
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.twoLayers
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.smallest
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.Smallest.minimal
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.Trace.eqH
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.Trace.deleted
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.letterTest
+#print axioms RangeH.Marks.Clock.TwoEvent.Words.fork

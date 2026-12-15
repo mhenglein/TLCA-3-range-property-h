@@ -270,6 +270,79 @@ immediately or via B (Ω h). Replacing h by Ω gives B B → B (B Ω)
 → (B Ω)((B Ω) Ω), also unsolvable. Every proper pruning loses a
 leaf. This example is a hand check of the local condition only.
 
+## Tracking each leaf through substitution
+
+[Words](extension/TwoEventWords.lean) traces occurrences of **variables**,
+including bound ones. Give each a distinct letter, its address read
+backwards. Use a false edge for a body or operator and a true edge for
+an argument. Initially each leaf carries just its own letter. When
+substituting for an occurrence, prepend its word to the first leaf of
+the argument, reached through bodies and operators. Other leaves of
+that copy keep their words. This applies at every subsequent contraction.
+For example in (λx.x x)(a b) the two copies of b have identical words.
+The two copies of a have different first letters because the two
+occurrences of x were different. This calculation is in the checks.
+
+Every finite β-reduction has a trace, and every final word is nonempty.
+For a letter k write Eₖ(T) for the erasure of each variable whose word
+contains k. All letters can be tested against **the same reduction
+plan**. Applying that plan to Eₖ(T) gives the erasure at the target
+up to two-sided erasure. At a substitution, if the receiving variable
+is marked, its replacement has a marked first leaf. Erasing this leaf
+makes the entire replacement unsolvable. Otherwise substitution and
+erasure commute up to matching unsolvables. Induction through binders,
+parallel contraction and sequences proves the assertion.
+
+For Z ⊑₀ U say that Z reads a letter of the traced U if the letter
+occurs at a leaf whose address is live in Z. This is equivalent to
+Z failing to lie below Eₖ(U) structurally. The equivalence follows by
+descent through the constructors of the live part of Z.
+
+Call X minimal here if X ≼ X' ⊑₀ X forces a two-sided match.
+A strict structural pair with a minimal lower endpoint always exists
+given a failure. Minimize the lower pruning retaining the reverse
+comparison. If this reaches the class of the original upper endpoint,
+take the original lower endpoint as the new upper one.
+
+For any trace X →* U from such a minimal X and **any** Z ⊑₀ U
+with X ≼ Z, the letters read by Z are exactly the live letters of X.
+Indeed a missing live letter would give
+
+    X ≼ Z ⊑₀ Eₖ(U) =ℋ Eₖ(X) ⊑₀ X.
+
+By minimality erasing k would leave X unchanged up to two-sided
+erasure, a contradiction. Conversely a letter initially outside the
+live part stays outside it by the common plan property.
+
+In particular take X ⊑₀ Y with Y ≼ X, X ≠ℋ Y. For **every** reverse
+certificate Y →* V ⊑₀ U ←* X, copy the left reduction to X giving
+X →* L ⊑₀ V. Both enlargements L ⊑₀ V ⊑₀ U gain live leaves.
+Every letter on every new leaf of U is also on a different leaf of U
+retained by L. Activated variables are counted as well as ones left
+unsubstituted.
+
+The [expanded implication](checks/TwoEvent.lean) also starts from
+failure with a **smallest term X having a distinct mutually comparable
+partner**, minimizing over all terms, then using the vector above.
+This X is minimal since any proper pruning still comparing back would
+have a partner too. Any sandwich X →* L ⊑₀ V ⊑₀ U ←* X with middle
+different in ℋ has the same repetition property. For each live source
+letter k let M be the structural intersection of V and Eₖ(U). Then
+
+* either some leaf still live in Eₖ(L) has k in its word in U,
+* or M =ℋ Eₖ(X).
+
+Indeed if no such leaf exists then Eₖ(L) ⊑₀ Eₖ(U), whence
+Eₖ(L) ⊑₀ M ⊑₀ Eₖ(U). The endpoints are ℋ-equal to the proper
+pruning Eₖ(X), which is too small to have a distinct partner.
+
+The obstruction is that erasures can kill the computation that made
+a distinction visible. Also, copying an argument can preserve the
+same letter in several subtrees. A proof needs to rule out these
+repetitions in a strict sandwich or realize them in a strict example.
+Neither the number of leaves nor the number of copies has a uniform
+upper bound in the argument.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -292,8 +365,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. With the strict growth result the replay matched 1,814 sets and 240 inputs.
+and with `--fresh`. With the leaf traces the replay matched 1,839 sets and 241 inputs.
 The combined SHA-256 was
-`58bff522e24ff5fe69ce2cee501087c10cb459b0267cd2ffbae00ac95239bb4f`.
-The 228 modules were also compiled separately. The supplement is isolated
+`3bf51c74c7c82f366782e96e3503ffe998a8ab988c0fb7dce7c70709c2fe580c`.
+The 229 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.
