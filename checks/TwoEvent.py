@@ -21,7 +21,7 @@ def check():
             and prior["fresh_replay"] and base.exists()
             and digest(base) == prior["standalone_sha256"],
             "Run python3 scripts/verify_orders.py first")
-    files = ["extension/TwoEventBody.lean", "checks/TwoEvent.lean"]
+    files = ["extension/TwoEventBody.lean", "extension/TwoEventDemand.lean", "checks/TwoEvent.lean"]
     audit = "checks/TwoEvent.txt"
     hashes = dict(prior["sha256"])
     for path in files + [audit, "checks/TwoEvent.py", "output/orders.json"]:

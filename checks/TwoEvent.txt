@@ -6,3 +6,18 @@ RangeH.Marks.Clock.TwoEvent.body Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.refineInterval Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.diagonal Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.slices Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Marked.same
+RangeH.Marks.Clock.TwoEvent.Marked.opened Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Marked.rename Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Marked.subst Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Marked.plug Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Marked.parallel Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Marked.reduce Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Marked.erase Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Marked.pull Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Marked.transfer Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Marked.advance Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Admits.run Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Admits.erase Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.diagonalDemand Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.observe Classical.choice Quot.sound propext

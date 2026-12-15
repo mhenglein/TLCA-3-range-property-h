@@ -1,4 +1,5 @@
 import extension.TwoEventBody
+import extension.TwoEventDemand
 import extension.GrowingDemand
 import extension.RecurrentLimit
 import extension.PaddedTest
@@ -62,3 +63,38 @@ example (x t : Tm) (n : Nat)
 #print axioms RangeH.Marks.Clock.TwoEvent.refineInterval
 #print axioms RangeH.Marks.Clock.TwoEvent.diagonal
 #print axioms RangeH.Marks.Clock.TwoEvent.slices
+
+-- Supply I only in the free variable that corresponds to the first
+-- argument of W. The second argument is unchanged. No closedness
+-- of the observer is needed.
+example (w f : Tm) (h : Below (inst w (v 0)) (sub (up (push ident v)) w)) :
+    Sol (ap f (sub (push ident (push ident v)) w)) ↔
+      Sol (ap f (sub (push ident (push bot v)) w)) := by
+  simpa only [TwoEvent.right,inst_up] using TwoEvent.observe f h
+
+-- The transposed slice W(u,I) is genuinely different. With W(u,v)
+-- equal to u(v I) the two slices both reduce to u I, although
+-- replacing u by Ω destroys convergence at (I,I).
+example :
+    let w := ap (v 1) (ap (v 0) ident)
+    Below (inst w ident) (TwoEvent.right w) ∧ Sol (inst (TwoEvent.right w) ident) ∧
+      ¬ Sol (sub (push ident (push bot v)) w) := by
+  have red : Red (ap ident ident) ident := .beta _ _
+  exact ⟨.eq (red.apR.eqH.trans (H.beta (v 0) (ap (v 0) ident)).symm),
+    sol_ident.back ((Red.beta (v 0) (ap ident ident)).trans red),
+    fun s => not_sol_bot s.left⟩
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.same
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.opened
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.rename
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.subst
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.plug
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.parallel
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.reduce
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.erase
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.pull
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.transfer
+#print axioms RangeH.Marks.Clock.TwoEvent.Marked.advance
+#print axioms RangeH.Marks.Clock.TwoEvent.Admits.run
+#print axioms RangeH.Marks.Clock.TwoEvent.Admits.erase
+#print axioms RangeH.Marks.Clock.TwoEvent.diagonalDemand
+#print axioms RangeH.Marks.Clock.TwoEvent.observe
