@@ -1,0 +1,64 @@
+import extension.TwoEventBody
+import extension.GrowingDemand
+import extension.RecurrentLimit
+import extension.PaddedTest
+import extension.EtaRowsLimit
+import extension.DoubleRows
+
+open RangeH RangeH.Tm RangeH.Frontier RangeH.Marks RangeH.Marks.Clock
+open RangeH.Marks.Clock.FixedOperator
+
+-- Compare the extracted shape to the forward test with expanded hypotheses.
+example (a b z l r : Tm) (_ : Closed a) (_ : Closed b) (_ : Closed z)
+    (s : Sol (ap D a)) (_ : Sol (ap D b)) (_ : Sol (ap D z))
+    (m : Turns 2 (ap D a) (ap D b)) (p : Red a l) (d : Red b r)
+    (h : Shape false l z) (j : Shape false z r) :
+    ∃ q w x y u, (q = ident ∨ q = v 0) ∧
+      Red a (lam (inst w q)) ∧ Red b (lam (sub (up (push ident v)) w)) ∧
+      Red (inst w q) x ∧ Red z (lam u) ∧ Red (sub (up (push ident v)) w) y ∧
+      Shape false x u ∧ Shape false u y :=
+  TwoEvent.slices s m p d h j
+
+-- The λx.x u alternative can actually occur, including solvability and comparison.
+example :
+    let a := lam (ap (lam (ap (v 0) (v 1))) ident)
+    Closed a ∧ Sol (ap D a) ∧ Turns 2 (ap D a) (ap D ident) ∧ Red a ident := by
+  have e : Red (lam (ap (lam (ap (v 0) (v 1))) ident)) ident :=
+    ((TwoEvent.feedStep (v 0) ident).trans (.beta _ _)).lam
+  exact ⟨by simp [Closed,Bdd,ident],sol_ident.back
+    (e.apR.trans ((Red.beta (ap (v 0) ident) ident).trans (.beta _ _))),
+    .next (.beta _ _) (.next (.beta _ _) (.nil _)),e⟩
+
+-- The original two growing generators cannot even reach two such calls.
+example (c : Bool) (a b : Tm) (i : Inside (Iteration.call (some c) 0) (ap D a))
+    (s : Sol (ap D a)) (m : Turns 2 (ap D a) (ap D b)) : False := by
+  have ni (x) : ¬ IdentityCall (ap D x) := by
+    rintro ⟨_,_,e,d⟩
+    cases e
+    exact notId d
+  have impossible := Iteration.sparse c i (.nil _) m (ni _) (ni _) (.here _ _) (.here _ _)
+    (required s) (required (s.fwd m.red))
+  cases impossible
+
+-- Even using these examples as payloads in the fixed two-event rows
+-- cannot produce strict pairs. The claim is uniform in the length.
+example (x t : Tm) (n : Nat)
+    (e : (∃ c i, x = Iteration.row (some c) i) ∨ x = EtaRows.call 0 ∨
+      x = PaddedRows.call 0 ∨ x = RepackedRows.stream) :
+    ¬ DoubleRows.Both (n+1) x t := by
+  intro h
+  have tie := h.tied (Nat.zero_lt_succ _)
+  rcases e with ⟨c,i,rfl⟩|rfl|rfl|rfl
+  · exact (Iteration.rowClass c i).2 tie
+  · exact EtaRows.noTie tie
+  · obtain ⟨_,l,r,d⟩ := tie
+    exact d (PaddedRows.separates.2.2.2 _ l r)
+  · exact RepackedRows.streamFree tie
+#print axioms RangeH.Marks.Clock.TwoEvent.Input.plug
+#print axioms RangeH.Marks.Clock.TwoEvent.feedStep
+#print axioms RangeH.Marks.Clock.TwoEvent.origin
+#print axioms RangeH.Marks.Clock.TwoEvent.unblocked
+#print axioms RangeH.Marks.Clock.TwoEvent.body
+#print axioms RangeH.Marks.Clock.TwoEvent.refineInterval
+#print axioms RangeH.Marks.Clock.TwoEvent.diagonal
+#print axioms RangeH.Marks.Clock.TwoEvent.slices
