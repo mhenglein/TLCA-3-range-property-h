@@ -4,6 +4,17 @@ Research handoff based on main `1234cf9`. The equality question is open.
 This note concerns the order on the original ℋ-classes. Andrew Polonsky
 solved TLCA Problem 3 about sizes of ranges.
 
+## Handoff on 15 December 2026
+
+No general proof or realizable strict example was obtained. For the
+shortest route to the remaining implication, read the exact test,
+the designated middle, the common threshold, the open arm and the
+test at every join. The open formulation is equivalent by the
+[fixed-input criterion](extension/FixedInputs.lean) and
+[Switch.comparison](extension/TwoEventSwitch.lean). It keeps both
+of the original classes intact. The [checks](checks/TwoEvent.lean)
+spell out the hypotheses independently of the abbreviations.
+
 ## The exact test
 
 See [Theorem 6.70](paper/FinitePatterns.tex#L4362),
@@ -1130,6 +1141,234 @@ For the initial second interval use the same restoration argument
 on l ⊑₀ r[λx.Ω/u] with the opposite answer. Only the full endpoints
 are asserted to remain in the three prescribed classes for general P.
 
+## The order of actual occurrences
+
+Keep the two occurrence maps from the [projections](extension/TwoEventIndices.lean).
+For each common final index j write f(j), g(j) for its initial
+positions on the lower and upper paths. Both maps strictly increase.
+One can cut immediately before any common survivor with f(j) = g(j),
+or at the end if the run stays below the bound. Thus by the same safe
+descent as for the earlier walk, at some [smaller fork](extension/TwoEventDetour.lean)
+the first position i with at least m operand openings exists and
+neither i nor any earlier position is such a common survivor.
+Take m larger than the operand counts in P and Q.
+
+Draw the edges f(j) → g(j) between positions. At i both edges exist,
+since i is too expensive to omit. In either direction the component
+moves strictly in time until it reaches an actual omission. This
+[walk](extension/TwoEventWalk.lean) goes from a position omitted on
+the upper path to one omitted on the lower path and never switches
+between positions merely because they carry the same word.
+
+With nonempty initial words, the finite matched results give a
+[bound K ≥ 2](extension/TwoEventRatio.lean) on the ratio of lengths
+in either direction. Concatenation and matching brackets preserve
+it. Fix any d larger than all lengths in P and Q and put m = d K^k.
+The position i has length at least m. On each side of it the first
+crossing of each threshold d K^j, for j < k, has length in
+[d K^j, d K^(j+1)). These [crossings](extension/TwoEventClimb.lean)
+occur in order towards i. This proves [Index.original](extension/TwoEventPeak.lean)
+in both directions. It also proves [Index.necessary](extension/TwoEventMonotone.lean)
+for every representative with a distinct mutually comparable partner,
+with any choice of nonempty initial words. Descending by root turns
+and children must reach a solvable term with arbitrarily many strict
+increases followed by arbitrarily many strict decreases as a subsequence
+of one complete run. The term reached may depend on k.
+
+## A syntactic class with no decrease
+
+Require every lambda body either to be another lambda or to have
+the form x M₁ … Mₙ, where x is its own parameter and n ≥ 1.
+This [condition](extension/TwoEventDirect.lean) is stable under
+substitution of terms in the class, so it survives every visit.
+An operator's firing word is at least as long as the sum of the words
+on its left spine before exposure. Each step used for exposure stores
+at least that much at the new root. When another turn follows the
+firing, the body was an application and substitution has put the
+firing word on its operator spine. Hence consecutive lengths cannot
+fall. This excludes any distinct mutually comparable partner. In
+particular the fixed input implication holds for all F in the class
+by applying the result to F Ω. Returning x alone would also copy the
+word, but it can end up at an application root outside the next
+operator spine.
+
+## Which lambda was copied
+
+A [finite graph](extension/TwoEventLinks.lean) can be read from one
+labelled fork. Number only the lambdas consecutively from 5. Give all
+other constructors number 4. Take the last letter of the word on
+each lambda. It is the number of its original binder because all
+extra material goes on the left. At every live pair of lambdas in
+the final comparison put an edge from the lower number to the upper
+number. Add isolated loops at 0, 1, 3 and 4 for the empty word, closing
+brackets and nonbinders. These conventions make the test on last
+letters closed under concatenation and both kinds of brackets.
+
+In a failure pick an arbitrarily expensive operator word h as in
+the excursion argument. There must be a choice on a cycle in each
+of the following directions from **one and the same** h.
+
+* Follow edges forward towards a number allowed for deletion on the lower path.
+* Follow edges backwards towards a number allowed for deletion on the upper path.
+
+The allowed lists may overestimate the firings. Use the exact lists
+extracted from the chosen reductions to interpret the stops as actual
+firings. The two cycles can lie in different strongly connected
+components.
+
+A [choice](extension/TwoEventExits.lean) at i means there is an edge
+to j from which one can return to i, and either i is a prescribed
+stopping number or there is an edge to a different k from which
+one can reach a prescribed stop. The edge to k need not leave the
+strongly connected component. These conditions apply even when the
+graph uses only the pairs on the two actual tapes, mapped to any
+finite set of observations of the histories that covers all possible
+matched pairs. See [Origin.conflict](extension/TwoEventConflict.lean).
+
+Indeed if all vertices on a path to a stop are distinct, its length
+is bounded by the number of vertices. The ratio bound then bounds
+the initial word in terms of the finite lists of possible omissions.
+So take h beyond that bound. Read each path backwards from the stop
+until a vertex repeats. The suffix to the stop before the repetition
+has no duplicate. The two visits to that vertex must therefore choose
+different next vertices, or the later visit is the stop itself.
+
+It suffices on **one** arm that the surviving lambda numbers be
+distinct and that none be fired on that arm. This is
+[Origin.one](extension/TwoEventIndependent.lean). In that direction
+the graph gives a partial function and the stops have no outgoing
+edge. For an easy test on unlabelled terms, at each contraction
+(λx.B) A require either that x occur at most once in B or that A
+contain no lambda. Count occurrences even under binders. At every
+name the [tally](extension/TwoEventTally.lean) of copies still
+present plus those fired so far cannot increase. In substitution
+the contribution from the operand is multiplied by the number of
+occurrences, which only matters when that contribution is positive.
+This proves the condition for the whole list.
+
+Consequently in a strict instance, on **every** list reducing the
+earlier argument to its comparison endpoint, some step duplicates
+a term containing a lambda, in its actual syntax before any outside
+substitution. See [Origin.earlier](extension/TwoEventSupply.lean).
+The other arm is unrestricted. The checks include the contraction
+under a binder duplicating the full binary application tree of
+height n at every leaf of a tree of height n+1 for arbitrary n.
+The operator and argument can both grow without bound in this test.
+
+The two choices alone are insufficient. For example take
+(λx.x x) I → I I → I on both sides. The numbered lambda of I
+is both fired and retained, giving a loop with a stop in both
+directions, while the results are identical. This example only
+tests the graph of the original comparison.
+
+## The open arm must copy a lambda too
+
+The [open substitution theorem](extension/TwoEventOpen.lean)
+applies to an arbitrary template d, a possibly open unsolvable
+term a and any term b. Suppose
+
+    d[b] →* l ⊑₀ r[a],     d →* r.
+
+If the second reduction has a list on which no step duplicates
+an operand containing a lambda, then d[a] =ℋ d[b]. This is a
+condition on d →* r before substitution. There is no corresponding
+restriction on the first path.
+
+Number the lambdas in d and follow the second list. For the comparison
+start instead with d[a] ⊑₀ d[b]. Copy the second path at a and
+label the other path from d[b] to l. The two sources match on all
+live positions by using the same prefixes in the two substitutions.
+Copies of a may introduce an arbitrary number of repeated names.
+However a remains unsolvable under lifting. In a live pair of lambdas
+at l ⊑₀ r[a] the upper lambda must therefore come from r. In fact
+their list of names on the upper side is a sublist of the original
+list for r. One proves this by induction, allowing an extra prefix
+at the root. At an inserted unsolvable, the corresponding lower
+term is dead. At a retained lambda, a prefix preserves the last
+letter. Consequently the upper names in this graph are still unique
+and disjoint from the terminations on that arm. This precludes
+the backwards choice on a cycle and proves equality of the sources.
+
+Now let F, B be closed and F B →* l ⊑₀ r ←* F u. Closedness of l
+gives l ⊑₀ r[Ω]. Apply the open theorem with d = F u, a = Ω and
+b = B. Alternatively if the list from F B passes the same test,
+use the ordinary fork at F B with middle r[Ω] and upper result r[B].
+Either way F B =ℋ F Ω. For B = I the contrapositive
+[Origin.twoLists](extension/TwoEventOpen.lean) applies to **both
+original lists**. Each must duplicate an operand that already
+contains a lambda. The duplicating contraction need not itself
+be the one where the colour count increases.
+
+## Test at every join
+
+Consider F I →* l ⊑₀ r ←* F u as above. If F I and F Ω differ in
+ℋ, choose the common threshold n+1 on the open list as above.
+For **every** join
+
+    l →* j ←* r[I/u]
+
+both lists must duplicate terms containing lambdas. Every list
+from l to j must also gain that very same threshold somewhere,
+now measuring prunings with no substitution. Joins exist by
+confluence at F I. See [Origin.everyJoin](extension/TwoEventJoin.lean).
+
+For the copying requirement use l ⊑₀ r[Ω/u] ⊑₀ r[I/u]. In a
+diagram with structurally ordered sources and results in the reverse
+order it suffices for either path to pass the lambda test. Number
+that source uniquely. Give the other source the same names at
+matched positions and arbitrary valid names elsewhere. This proves
+agreement at common stages at both ends by the one-arm origin test.
+At our join this would give agreement of the entire source interval,
+contradicting the class difference.
+
+For the threshold, the count at l with no substitution is bounded
+by its count at I. Indeed translate every variable one place up
+before supplying I. This preserves the interpretations and fixes
+the closed top l. At r the count at Ω reaches n+1, hence so does
+the count at I. Instantiate the entire chain at I and follow it
+along the other path to j. The first crossing from l therefore has
+a split operand, split contractum and split whole result, in the
+sense of the earlier threshold argument.
+
+### Consequence along one branch
+
+Here is a deduction on paper from the checked lemmas, without a
+separate Lean theorem for the infinite branch. Take the sequence
+Xᵢ ⊑₀ Zᵢ ⊑₀ Yᵢ of [Track.switches](extension/TwoEventBands.lean).
+Each column reduces downwards. Xᵢ reduces also to Yⱼ for i < j
+and Xᵢ differs from Zᵢ in ℋ. The same properties hold inside
+one nested sequence of child positions, after passing to a tail
+at each descent.
+
+Indeed Xᵢ must be solvable. Otherwise Yᵢ₊₁ is unsolvable by the
+diagonal and then Xᵢ₊₁ and Zᵢ₊₁ are both unsolvable. Take a tail
+on which complete root lengths in X are constant. They also agree
+across each row by live structural comparison. Every vertical and
+diagonal reduction now splits at an application, since the lengths
+tie. A lambda always splits. A variable is impossible. At the first
+row of the tail choose a child on which X and Z differ in ℋ. They
+continue to differ on that child because each reduces downwards
+there. Thus the child diagram has exactly the same properties and
+one may repeat. Infinitely many descents enter arguments, since
+passing to later rows cannot increase the available head evaluation
+bound and passing to a body or operator strictly decreases it, as in
+[Depth](extension/TwoEventDepth.lean).
+
+At each such prefix, in every pair of sufficiently late rows i < j,
+use the local fork from Xᵢ to Xⱼ and Yⱼ with strict middle Zⱼ.
+By [Origin.interval](extension/TwoEventSupply.lean) every serialization
+of either subterm reduction must again duplicate an operand containing
+a lambda. Also Yⱼ is a common reduct of Xᵢ and Yᵢ, so
+[Origin.paired](extension/TwoEventJoin.lean) requires the same
+duplication on the list Yᵢ →* Yⱼ. Otherwise the source interval
+would agree at a common stage. Finally the diagonal Xᵢ →* Yⱼ
+must gain a pair of changes. Maximize the count of alternating
+prunings in Xᵢ for the local classes of Xᵢ and Zᵢ, transport to Xⱼ,
+and append Zⱼ and Yⱼ. Thus the copying and threshold requirements
+coexist on every diagonal here. All these statements concern the
+same branch. The initial row from which they hold may grow with
+the prefix.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -1165,6 +1404,70 @@ exist at depths at least n. This holds for all n. Projection
 excludes comparison of the last term back to the first. Thus the
 two signs and arbitrary depth alone do not resolve the return path.
 
+The checks also include a closed growing example in the new class.
+Put A₀ = λu k.k u, Aₙ₊₁ = λx.x Aₙ and
+G = λs a k.k (a a) (s s (λx.x a)). From G G A₀ one can visit
+Aₙ Aₙ for every n. Its complete run takes 2n+1 turns to λk.k A₀.
+The no-decrease test excludes a distinct partner for G G A₀ even
+though the lengths of these runs are unbounded.
+
+The open test includes the following proper structural comparison
+for all growing choices c and indices n. Put G = λh.h (call c n)
+and F = λu.(λz.G) (u u Ω). On both sides take just the first step.
+The argument I I Ω is unsolvable while u u Ω is solvable. Thus
+the results are strictly ordered structurally. On the first list
+the copied term is I. On the open list it is u, which contains
+no lambda. The open theorem gives F I =ℋ F Ω. Here the outer
+erasure also makes equality easy to check directly.
+
+## What a threshold crossing alone cannot decide
+
+The following is a conditional argument on paper. It uses the
+[one-redex lemma](paper/FinitePatterns.tex#L1547). Assume there is
+a closed nonflat interval L ⊑₀ M ⊑₀ T with L,T in class α and M
+in a different class β. Both classes are solvable. One cannot
+exclude this situation merely by asserting that a gain between
+these classes must always copy a term containing a lambda.
+
+Make a template R(h,k) by following all three terms. Where M
+is dead put k applied to the upper subtree. Where L alone is
+dead put h applied to the recursively marked middle-to-upper
+template. At all other constructors recurse. Choose the parameters
+fresh and avoid capture. Thus R(I,I), R(I,Ω), R(Ω,Ω) have classes
+α, β, α respectively. In particular the switched-off subterms
+are unsolvable under every binder. Write S = R(I,I).
+
+In the paper's code A_S = λw.S* each designated switch I has
+the form w (λx.x). Replace just these displays by w h or w k
+respectively and abstract h and k outside the resulting code to
+obtain U. Then U I I reduces to A_S. Use J = λx.x I as in the
+one-redex lemma and take
+
+    (λf g.(λa.(a J)(a I)) (f g g)) U I.
+
+By reducing the two outer binders and U I I first this reduces
+to P_S. Every solvable pruning follows this reduction to a
+solvable pruning of P_S, so has class α. Now instead contract
+just the redex under f and g. This copies the lambda-free
+operand f g g. In the result leave the testing copy intact and
+consider the computational copy alone. Erasing both occurrences
+of g, just the second, or neither gives nested prunings. The
+intact test A_S J still returns I by the proof of the one-redex
+lemma. The computation supplies I for w, giving
+R(Ω,Ω), R(I,Ω), R(I,I) up to ℋ. This single contraction gains
+the first pair of changes while copying no lambda. The argument
+assumes a strict interval as input. It leaves open the possibility
+of a simultaneous witness at the specific threshold of everyJoin.
+
+**Next decisive test.** Use the first threshold gain on the diagonal
+of the persistent branch. Track the two differently pruned copies
+through the rest of that diagonal and the next vertical reduction.
+Can they stay separate from every lambda origin at which a cycle
+choice is made on those same projections? The example above does
+not provide a returning diagram. The missing argument must use
+compatibility across reductions, beyond the presence of a local
+gain or a loop in a graph.
+
 ## Replay
 
 Use Lean 4.33.1, commit `819816b2e0a3bf405af45ae5c7af2491d8f5bee6`.
@@ -1177,8 +1480,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. The replay matched 2,181 sets and 280 inputs.
+and with `--fresh`. The replay matched 2,259 sets and 297 inputs.
 The combined SHA-256 was
-`39ec33a00aabd5407acb4b62c709566976f421f3192475b0f03ab005a2a8ed90`.
-The 268 modules were also compiled separately. The supplement is isolated
+`60849849e23ec1647d67ce712a8f0ba65eb07a23e12c9a012085809ed080953c`.
+The 285 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.

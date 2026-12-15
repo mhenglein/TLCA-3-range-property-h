@@ -1,3 +1,7 @@
+import extension.TwoEventJoin
+import extension.TwoEventOpen
+import extension.TwoEventSupply
+import extension.TwoEventDirect
 import extension.TwoEventBands
 import extension.TwoEventOrder
 import extension.TwoEventShift
@@ -1522,4 +1526,307 @@ example (n : Nat) :
   obtain ⟨_,_,p,q,l⟩ := e.project.1.directed
   exact not_sol_bot ((l.sol (sol_ident.fwd p)).back q)
 end CheckRegister
+end
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.trace
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.pairAt
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Walk.snoc
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Walk.rev
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Walk.ordered
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.surround
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Record.map
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.route
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.lengths
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.displaced
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.ordered
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.richName
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Rich.red
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Limit.mono
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.finite
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.ratioClosed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.controlled
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.levels.high
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.climb
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.pairSize
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.mountains
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.bounds
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.peaks
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.fork
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.original
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.stairs
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Mountain.both
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.necessary
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.enlargeVisit
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.monotone
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Direct.rename
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Direct.supply
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Direct.reduce
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.measured
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.directRise
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.staysDirect
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.direct
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Start.visit
+#print axioms RangeH.Marks.Clock.TwoEvent.History.descent
+
+section
+open TwoEvent.History TwoEvent.History.Index
+
+example (a b z l r : Tm) (_ : Closed a) (_ : Closed b) (_ : Closed z)
+    (_ : Sol (ap D a)) (_ : Sol (ap D b)) (_ : Sol (ap D z))
+    (m : Turns 2 (ap D a) (ap D b)) (p : Red a l) (q : Red b r)
+    (i : Shape false l z) (j : Shape false z r) (bad : ¬ H (ap D a) (ap D z)) :
+    ∃ P Q x y K N, Trip P (name 0 (ap D a)) x ∧ Trip Q (name 0 (ap D a)) y ∧
+      x.raw = ap D r ∧ y.raw = ap D l ∧ 2 ≤ K ∧
+      (∀ w ∈ P, w.length < N) ∧ (∀ w ∈ Q, w.length < N) ∧
+      ∀ d, N ≤ d → ∀ k, Find .interval (Ratio K) P Q (Mountain P Q K d k)
+        (levels d K k) (name 0 (ap D a)) (ap D a) (ap D a) (ap D r) (ap D l) :=
+  TwoEvent.History.Index.original (forward := true) m p q i j bad
+
+example (x : TwoEvent.History.L) (v : Rich x) (y : Tm)
+    (l : Below x.raw y) (r : Below y x.raw) (d : ¬ H x.raw y) (k : Nat) :
+    ∃ m t rs, Visit m x t ∧ Sol t.raw ∧ Tape t rs ∧
+      ∃ i j h, j < rs.length ∧ h < rs.length ∧ Stairs rs true k i j ∧ Stairs rs false k h j :=
+  necessary ⟨_,l,r,d⟩ v k
+
+example (f : Tm) (s : Direct f) (h : Below (ap f ident) (ap f bot)) :
+    H (ap f ident) (ap f bot) := by
+  have k : Direct (ap f bot) := ⟨s,by simp [Direct,bot,delta,returns,headZero]⟩
+  apply Classical.byContradiction
+  exact fun d => direct k ⟨_,.app (.refl _) (Directed.below ⟨_,_,.refl _,.refl _,blank _⟩),h,fun e => d e.symm⟩
+
+namespace CheckDirect
+private def stack : Nat → Tm
+  | 0 => lam (lam (ap (v 0) (v 1)))
+  | n+1 => lam (ap (v 0) (stack n))
+
+private def gen :=
+  lam (lam (lam (ap (ap (v 0) (ap (v 1) (v 1)))
+    (ap (ap (v 2) (v 2)) (lam (ap (v 0) (v 2)))))))
+
+private def call (n) := ap (ap gen gen) (stack n)
+private def row (n) := ap (stack n) (stack n)
+private theorem closed (n) : Closed (stack n) := by
+  induction n with
+  | zero => simp [stack,Closed,Bdd]
+  | succ n i => exact ⟨Nat.zero_lt_succ _,Code.embed i 1⟩
+
+private theorem step (n) :
+    Turn (call n) (lam (ap (ap (v 0) (row n)) (call (n+1)))) := by
+  let body := lam (ap (ap (v 0) (ap (v 1) (v 1)))
+    (ap (ap gen gen) (lam (ap (v 0) (v 2)))))
+  have a : Turn (ap gen gen) (lam body) := .beta _ _
+  have b := Turn.beta body (stack n)
+  have e : wk (stack n) = stack n := (closed n).weak Nat.succ
+  change Turn _ (lam (ap (ap (v 0) (ap (wk (stack n)) (wk (stack n))))
+    (ap (ap gen gen) (lam (ap (v 0) (wk (wk (stack n)))))))) at b
+  rw [e,e] at b
+  exact .more a b
+
+private theorem peel (n t) : Turn (ap (stack (n+1)) t) (ap t (stack n)) := by
+  have h := Turn.beta (ap (v 0) (stack n)) t
+  change Turn _ (ap t (sub (push t Tm.v) (stack n))) at h
+  rw [(closed n).fixed] at h
+  exact h
+
+private theorem steps (n) :
+    Turns (2*n+1) (row n) (lam (ap (v 0) (stack 0))) := by
+  induction n with
+  | zero => exact .next (.beta _ _) (.nil _)
+  | succ n i =>
+    rw [show 2*(n+1)+1 = 2*n+1+1+1 by omega]
+    exact .next (peel n _) (.next (peel n _) i)
+
+example : Closed (call 0) ∧ (¬ Tied (call 0)) ∧
+    ∀ n, Inside (call 0) (row n) ∧ Sol (row n) ∧
+      Complete (2*n+1) (row n) (lam (ap (v 0) (stack 0))) := by
+  have t : Direct (call 0) := by simp [call,stack,gen,Direct,returns,headZero]
+  refine ⟨by simp [Closed,call,stack,gen,Bdd],direct t,fun n => ?_⟩
+  have r (k) : Inside (call 0) (call k) := by
+    induction k with
+    | zero => exact .refl _
+    | succ k i => exact (i.next (step k)).under.right
+  exact ⟨((r n).next (step n)).under.left.right,
+    Sol.back (.under (.app (.var _ _))) (steps n).red,steps n,by intro v h; cases h⟩
+end CheckDirect
+end
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.Simple.nodup
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.reverse
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.exit
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.Reach.widen
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.Exit.widen
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.Conflict.widen
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.conflict
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.necessary
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.mark.typed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.mark.raw
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.mark.same
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.Typed.rich
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.tagAppend
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.Typed.plugged
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.Typed.red
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.linkClosed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.linked
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.both
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.sublists
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.one
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.slots_mark
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.start
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.tallyLam
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.tallyApp
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.fireBound
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.serial
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.Thin.independent
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.Thin.right
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.interval
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.earlier
+
+section
+open TwoEvent.History TwoEvent.History.Index.Origin
+
+example (forward : Bool) (a b z l r : Tm) (_ : Closed a) (_ : Closed b) (_ : Closed z)
+    (_ : Sol (ap D a)) (_ : Sol (ap D b)) (_ : Sol (ap D z))
+    (h : if forward then Turns 2 (ap D a) (ap D b) else Turns 2 (ap D b) (ap D a))
+    (p : Red a l) (q : Red b r) (i : Shape false l z) (j : Shape false z r)
+    (bad : ¬ H (ap D a) (ap D z))
+    (ps : List Contraction) (v : if forward then Serial a ps l else Serial b ps r) :
+    ∃ d ∈ ps, 2 ≤ uses 0 d.body ∧ 0 < arity d.arg := by
+  apply Classical.byContradiction
+  intro e
+  have k : Cheap ps := by
+    intro d w
+    unfold TwoEvent.History.Index.Origin.Light
+    have t : ¬ (2 ≤ uses 0 d.body ∧ 0 < arity d.arg) := fun z => e ⟨_,w,z⟩
+    omega
+  apply bad
+  exact earlier (forward := forward) h p q i j (by cases forward <;> exact ⟨ps,v,k⟩)
+
+example (x a b : TwoEvent.History.L) (P Q : List Word) (l : Match Eq x x)
+    (v : Typed x) (p : Trip P x a) (q : Trip Q x b)
+    (z : Tm) (i : Shape false b.raw z) (j : Shape false z a.raw) (bad : ¬ H b.raw z)
+    (n : Nat) :
+    let E := graph (reserved ++ links b a)
+    ∃ h, n ≤ h.count 2 ∧ ∃ s ∈ P, ∃ t ∈ Q,
+      Exit (TwoEvent.History.Index.Origin.flip E) (tag h) (tag s) ∧ Exit E (tag h) (tag t) :=
+  both (c := .interval) l p q (approxTrans i j) v v (fun a => bad (a z i j)) n
+
+private def tree : Nat → Tm
+  | 0 => v 0
+  | n+1 => ap (tree n) (tree n)
+
+example (n : Nat) (t z : Tm)
+    (p : Red (lam (ap (lam (tree (n+1))) (tree n))) t)
+    (i : Shape false (lam (inst (tree (n+1)) (tree n))) z) (j : Shape false z t) :
+    H (lam (ap (lam (tree (n+1))) (tree n))) z := by
+  have h : arity (tree n) = 0 := by clear p i; induction n <;> simp_all [tree,arity]
+  have w : Thin (lam (ap (lam (tree (n+1))) (tree n))) (lam (inst (tree (n+1)) (tree n))) := by
+    refine ⟨_,.cons ⟨.abs .hole,_,_⟩ (.nil _),?_⟩
+    intro c u
+    obtain rfl := List.mem_singleton.mp u
+    exact .inr h
+  exact TwoEvent.History.Index.Origin.interval (Red.beta _ _).lam p i j (.inl w)
+end
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.Blanks.shift
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.unmarked
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.under
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.openArm
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.inputs
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.twoLists
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.independentRight
+section
+open TwoEvent.History.Index.Origin
+
+example (d a b l r : Tm) (ps : List Contraction) (lo : ¬ Sol a)
+    (p : Red (inst d b) l) (q : Serial d ps r) (j : Shape false l (inst r a))
+    (w : ∀ c ∈ ps, uses 0 c.body ≤ 1 ∨ arity c.arg = 0) : H (inst d a) (inst d b) :=
+  openArm lo p ⟨_,q,w⟩ j
+
+example (f l r : Tm) (c : Closed f) (ps qs : List Contraction)
+    (p : Serial (ap f ident) ps l) (q : Serial (ap f (v 0)) qs r)
+    (h : Shape false l r) (bad : ¬ H (ap f ident) (ap f bot)) :
+    (∃ d ∈ ps, 2 ≤ uses 0 d.body ∧ 0 < arity d.arg) ∧
+    (∃ d ∈ qs, 2 ≤ uses 0 d.body ∧ 0 < arity d.arg) :=
+  twoLists c p q h bad
+
+namespace CheckOpenArm
+def funBody (g : Tm) := ap (lam g) (ap (ap (v 0) (v 0)) bot)
+def after (g a : Tm) := ap (lam g) (ap (ap a a) bot)
+private theorem run {g} (c : Closed g) (a) :
+    inst (funBody g) a = after g a := by
+  unfold inst funBody after
+  simp only [sub,c.fixed,co.fixed]
+  rfl
+
+example (c : Option Bool) (n : Nat) :
+    let g := lam (ap (v 0) (Iteration.call c n))
+    let f := lam (funBody g)
+    let l := after g ident
+    let r := after g (v 0)
+    Red (ap f ident) l ∧ Red (ap f (v 0)) r ∧ Approx l r ∧ ¬ Twin l r ∧
+      H (ap f ident) (ap f bot) := by
+  intro g f l r
+  have k : Closed g := ⟨Nat.zero_lt_succ _,RangeH.Code.embed (Iteration.callClosed c n) _⟩
+  have p : Red (ap f ident) l := by unfold l; rw [← run k]; exact .beta _ _
+  have q : Serial (ap f (v 0)) [⟨.hole,funBody g,v 0⟩] r := by
+    unfold r
+    rw [← run k]
+    exact .cons ⟨.hole,funBody g,v 0⟩ (.nil _)
+  have dead : ¬ Sol (ap (ap ident ident) bot) := by
+    have h : Red (ap (ap ident ident) bot) bot :=
+      (Red.beta (v 0) ident).apL.trans (.beta _ _)
+    exact fun d => not_sol_bot (d.fwd h)
+  have i : Approx l r := .app (.refl _ _) (.erase dead (by simp))
+  have t : Thin (ap f (v 0)) r := by
+    refine ⟨_,q,?_⟩
+    intro d e
+    obtain rfl := List.mem_singleton.mp e
+    exact .inr rfl
+  refine ⟨p,q.red,i,?_,inputs (by
+    change Bdd 1 (funBody g)
+    exact ⟨RangeH.Code.embed k _,⟨⟨Nat.zero_lt_succ _,Nat.zero_lt_succ _⟩,RangeH.Code.embed co _⟩⟩)
+    ci p q.red i (.inr t)⟩
+  intro e
+  have live : Sol (ap (ap (v 0) (v 0)) bot) := .app (.app (.var _ _))
+  have x : Sol l := by
+    have u := Red.beta g (ap (ap ident ident) bot)
+    unfold inst at u
+    rw [k.fixed] at u
+    exact (show Sol g from .under (.app (.var _ _))).back u
+  unfold l r after at e
+  cases e with
+  | erase u => exact u x
+  | app _ x => exact dead ((Twin.flip x).sol live)
+end CheckOpenArm
+end
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.paired
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Index.Origin.everyJoin
+
+section
+open TwoEvent.History.Index.Origin TwoEvent.Absorb
+
+example (a b l r : Tm) (e : Shape false a b) (p : Red a l) (q : Red b r)
+    (i : Shape false r l) (ps : List Contraction)
+    (v : Serial a ps l ∨ Serial b ps r)
+    (d : ∀ c ∈ ps, uses 0 c.body ≤ 1 ∨ arity c.arg = 0) :
+    Sync a b ∧ Sync r l :=
+  TwoEvent.History.Index.Origin.paired e p q i (v.elim (fun s => .inl ⟨_,s,d⟩) (fun s => .inr ⟨_,s,d⟩))
+
+example (f l r : Tm) (c : Closed f) (p : Red (ap f ident) l)
+    (q : Red (ap f (v 0)) r) (i : Shape false l r) (d : ¬ H (ap f ident) (ap f bot)) :
+    let a := ap f bot
+    let b := ap f ident
+    ∃ n, Has a b TwoEvent.Absorb.supply n l ∧ (¬ Has a b TwoEvent.Absorb.supply (n+1) l) ∧
+      (∀ vs, Serial (ap f (v 0)) vs r → Ordered a b (n+1) vs) ∧
+      ∀ j ps qs, Serial l ps j → Serial (inst r ident) qs j →
+        (∃ x ∈ ps, 2 ≤ uses 0 x.body ∧ 0 < arity x.arg) ∧
+        (∃ x ∈ qs, 2 ≤ uses 0 x.body ∧ 0 < arity x.arg) ∧
+        ∃ y ∈ ps, (¬ Has a b Tm.v (n+1) y.start) ∧ Has a b Tm.v (n+1) y.finish ∧
+          2 ≤ uses 0 y.body ∧ Split (localAt y.ctx Tm.v) y.arg ∧
+          Split (localAt y.ctx Tm.v) (inst y.body y.arg) ∧ Split Tm.v y.finish := by
+  intro a b
+  obtain ⟨n,m,k,h,w⟩ := everyJoin c p q i d
+  refine ⟨_,m,k,h,?_⟩
+  intro j ps qs x y
+  obtain ⟨u,v,t,g,s⟩ := w j ps qs x y
+  obtain ⟨o,e,l,r,_⟩ := s.conflict
+  exact ⟨u,v,t,g,s.1,s.2,o,e,l,r⟩
+
 end

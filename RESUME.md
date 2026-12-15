@@ -1,13 +1,13 @@
-# Track opposite changes of class on one sequence of prunings
+# Use the verified supplement on main for the return test
 
 15 December 2026 · [Issue 1](https://github.com/mhenglein/TLCA-3-range-property-h/issues/1) · [Source](TwoEvent.md)
 
-Main reference [1234cf9](https://github.com/mhenglein/TLCA-3-range-property-h/commit/1234cf99eebaafcf5d0004d7bc5212c6ca2350f4) at `1234cf99eebaafcf5d0004d7bc5212c6ca2350f4`. This extends [the earlier draft](https://github.com/mhenglein/TLCA-3-range-property-h/commit/eb6564b707293f837047aa073bf32726dae0e57f) with research through `2448c7e3dda1c6f0b9d737873f3abfc9cce649da`.
+Main reference [33977d7](https://github.com/mhenglein/TLCA-3-range-property-h/commit/33977d775530ebe2fc81a2bfe0d222767fb44300) at `33977d775530ebe2fc81a2bfe0d222767fb44300`. This extends [the earlier draft](https://github.com/mhenglein/TLCA-3-range-property-h/commit/9c593c48ebc27a0014b939585c71e7f298874720) with research through `2114fa9d15387d54f9a98022d48c87807e78ddee`.
 
-The Lean draft tracks two opposite changes of class along one nested sequence of prunings. Both distinguished positions escape every bounded argument depth. The isolated replay passed 2,181 exact axiom comparisons and both kernel replays on 280 inputs. The general two-event implication remains open.
+The linked main revision supersedes this draft for the entire supplement through 2114fa9. Both kernel replays and 2,259 exact axiom checks passed on 297 inputs. In a strict comparison every join requires copying on both sides and a fixed threshold crossing on the lower side. The two-event equality question remains open.
 
 ## Next test
 
-Use the return comparison on the same sequence in Track.switches. A change in a pruning need not survive on the full term. Rebuild the prefix with python3 scripts/verify_orders.py before python3 checks/TwoEvent.py.
+Track the two pruned copies from the first threshold gain through the return. Must the same copies witness lambda duplication? Rebuild the prefix with python3 scripts/verify_orders.py before python3 checks/TwoEvent.py.
 
 Keep this resumption note off main and review further results separately.
