@@ -184,3 +184,26 @@ RangeH.Marks.Clock.TwoEvent.History.Dispensable.chain propext
 RangeH.Marks.Clock.TwoEvent.History.Dispensable.context Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.History.Dispensable.drop Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.History.early Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.subBound Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.chooseNat Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Minimum.chooseList Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Growth.Nonincreasing.dev Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Growth.Nonincreasing.path Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Growth.larger Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Growth.single Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Growth.Grows.count Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Growth.Potential.instance Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Growth.down Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Growth.nonincreasing Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Growth.restrictions Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Growth.trace Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Growth.supply Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Growth.feed Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Growth.identity Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Growth.unused Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Growth.crossing Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Growth.needs Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Growth.earlier Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Growth.exposed Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Growth.slices Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Growth.refineBoth Classical.choice Quot.sound propext

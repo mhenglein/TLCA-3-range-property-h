@@ -1,3 +1,4 @@
+import extension.TwoEventWeight
 import extension.TwoEventWaiver
 import extension.TwoEventRoute
 import extension.TwoEventCycles
@@ -616,3 +617,97 @@ end
 #print axioms RangeH.Marks.Clock.TwoEvent.History.Dispensable.context
 #print axioms RangeH.Marks.Clock.TwoEvent.History.Dispensable.drop
 #print axioms RangeH.Marks.Clock.TwoEvent.History.early
+
+section
+open TwoEvent.Growth TwoEvent.Minimum
+
+example {x y t u} {ps qs : List Contraction}
+    (l : Shape false x y) (p : Serial x ps t) (q : Serial y qs u)
+    (r : Shape false u t) (bad : ¬ (Sync x y ∧ Sync u t)) :
+    (∃ c ∈ ps, ∃ s d a, Red (sub (up s) c.body) d ∧ Red (sub s c.arg) a ∧ Sol (ap (lam d) a) ∧
+      mass 0 (ap (lam d) a) < mass 0 (inst d a)) ∧
+    (∃ c ∈ qs, ∃ s d a, Red (sub (up s) c.body) d ∧ Red (sub s c.arg) a ∧ Sol (ap (lam d) a) ∧
+      2 ≤ occurrences 0 d ∧ 2 ≤ mass 0 a ∧ 5 ≤ occurrences 0 d + mass 0 a) := by
+  obtain ⟨⟨_,e,_,_,⟨_,i,j⟩,k⟩,⟨_,w,h⟩⟩ := TwoEvent.Growth.trace l p q r bad
+  exact ⟨⟨_,e,_,_,_,i,j,k⟩,⟨_,w,h.instance⟩⟩
+
+example (forward : Bool) (a b z l r : Tm) (_ : Closed a) (_ : Closed b) (_ : Closed z)
+    (_ : Sol (ap D a)) (_ : Sol (ap D b)) (_ : Sol (ap D z))
+    (h : if forward then Turns 2 (ap D a) (ap D b) else Turns 2 (ap D b) (ap D a))
+    (p : Red a l) (q : Red b r) (i : Shape false l z) (j : Shape false z r)
+    (bad : ¬ H (ap D a) (ap D z)) :
+    ∃ a' b' d l' z' r', Red a a' ∧ Red b b' ∧
+      (if forward then a' = lam d ∧ inst d ident = ap D b'
+        else b' = lam d ∧ inst d ident = ap D a') ∧
+      Red a' l' ∧ Red z z' ∧ Red b' r' ∧ Shape false l' z' ∧ Shape false z' r' ∧
+      (¬ H (ap D a') (ap D z')) ∧
+      (∀ ps, Serial a' ps l' → ∃ c ∈ ps, Potential c.body c.arg) ∧
+      (∀ ps, Serial b' ps r' → ∃ c ∈ ps, Potential c.body c.arg) :=
+  refineBoth (forward := forward) h p q i j bad
+
+namespace CheckGrowth
+open Iteration RangeH.Marks.Thunk
+
+private theorem erase (t a : Tm) : limited.Path (wrap a t) t := by
+  have p := (show limited.Dev (wrap a t) (inst (wk t) a) from
+    .beta (unused a t) (.refl _ _) (.refl _ _)).path
+  rwa [inst_wk] at p
+
+private theorem padStep (c t) : limited.Path (pad c t) t := by
+  cases c with
+  | none => exact .nil _
+  | some b =>
+    cases b with
+    | true =>
+      have p := Context.path (Context.abs .hole) (erase (wk t) (v 0))
+      exact (p.app (.nil ident)).trans (erase t ident)
+    | false => exact ((erase (delay t) ident).app (.nil _)).trans (erase t ident)
+
+private theorem iterI (c n) : limited.Path (iter c n) ident := by
+  induction n with
+  | zero => exact .nil _
+  | succ n h =>
+    have k : limited.Path (wk (iter c n)) ident := by
+      unfold wk; rw [(iterClosed ..).weak _]; exact h
+    have j : limited.Path (ap ident (v 0)) (v 0) :=
+      .next (.beta (TwoEvent.Growth.identity _) (.refl _ _) (.refl _ _)) (.nil _)
+    exact Context.path (Context.abs .hole) ((padStep c _).trans ((k.app (.nil _)).trans j))
+
+-- The application can return its argument even when that argument is
+-- indispensable. This works at every row and in any enclosing context.
+example (C : Context) (c n) (a z t : Tm)
+    (p : Red (C.atTerm (ap (iter c n) a)) t)
+    (i : Shape false (C.atTerm a) z) (j : Shape false z t) :
+    H (C.atTerm a) z := by
+  have k : limited.Path (ap (iter c n) a) a :=
+    ((iterI ..).app (.nil _)).trans
+      (.next (.beta (TwoEvent.Growth.identity _) (.refl _ _) (.refl _ _)) (.nil _))
+  have d := C.path k
+  exact ((restrictions (.refl _ _) p d.red (approxTrans i j) (.inr d)).2.interval i j).eqH
+
+end CheckGrowth
+end
+
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.subBound
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.chooseNat
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.chooseList
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.Nonincreasing.dev
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.Nonincreasing.path
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.larger
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.single
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.Grows.count
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.Potential.instance
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.down
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.nonincreasing
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.restrictions
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.trace
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.supply
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.feed
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.identity
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.unused
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.crossing
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.needs
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.earlier
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.exposed
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.slices
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.refineBoth

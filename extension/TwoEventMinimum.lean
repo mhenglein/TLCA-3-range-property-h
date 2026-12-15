@@ -310,7 +310,7 @@ private theorem renBound (c) (t : Tm) (r) : mass c (ren r t) ≤ mass c t := by
     rw [massZero.mpr s]
     omega
 
-private theorem subBound {k n} {s : Env} (t : Tm)
+theorem subBound {k n} {s : Env} (t : Tm)
     (b : ∀ i, mass c (s i) ≤ if i = k then n else 1) :
     mass c (sub s t) ≤ mass c t + occurrences k t * (n-1) := by
   induction t generalizing k s with

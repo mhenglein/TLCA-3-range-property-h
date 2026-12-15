@@ -523,6 +523,79 @@ pruning is already on V. Use operand counts decreasing from V to U
 in the first case, increasing in the second. The zero counts on the
 chosen side give the inequalities. This concludes the proof.
 
+## Where growth must occur on both paths
+
+The fixed operator and the final supply of I can both be removed
+from the growth test. Each argument reduction in the exposed test
+must itself contain a contraction capable of increasing the number
+of live leaves. The condition on a contraction (λx.B) A is precise.
+
+* Substitute anything for the outside variables, keeping x bound.
+  Reduce the body and argument internally to B' and A'.
+* Allow structural prunings b ⊑₀ B' and a ⊑₀ A'. Require that
+  (λx.b) a be solvable and that b[x:=a] have strictly more live
+  variable leaves than this redex.
+
+This is a potential increase. A step need not itself increase size.
+The counts before pruning already satisfy
+
+    m ≥ 2,     w ≥ 2,     m + w ≥ 5,
+
+where m counts the live occurrences of x in B' and w counts all
+live leaves in A'. Indeed substitution adds at most m(w−1) leaves
+when w is positive. Growing requires more than w new leaves, and
+a dead argument cannot give growth. Both counts are monotone under
+structural enlargement.
+
+Here is the [one-arm theorem and its application](extension/TwoEventWeight.lean).
+In a diagram X ⊑₀ Y, X →* U, Y →* V, V ⊑₀ U, suppose one path
+never uses a potentially growing contraction. Then both pairs of
+structurally compared terms agree at common stages. For X →* U one
+may even omit the prunings in the test.
+
+To prove this, keep a restriction on either path that is stable
+under outside substitution and internal reduction. On the path out
+of Y also require stability under pruning to a solvable redex.
+The rules above have these properties. For example a reduction
+after pruning can be copied upwards, leaving the pruned result
+below a reduct of the original. Two successive outside substitutions
+compose. Hence the permitted redexes still do not increase the
+number of live leaves when actually contracted. The same holds in
+context and for parallel steps, by reducing the children first.
+
+Apply the [commutation and copying argument](extension/Slide.lean).
+A failure gives a span S ⊑₀ T, S →* Z ←* T where S and T fail
+agreement at every common stage. The two paths retain the respective
+restrictions. Copy the upper reduction down and commute the result
+with the other reduction. This gives another failed span with Z
+as its upper term. Minimize the leaf count of T, breaking ties by
+the spine cost vector. Then S has fewer leaves than T. Also Z must
+have strictly more leaves than T. Otherwise the spine cost lemma
+forces a two-sided match of T with Z. In that case S ⊑₀ T, S →* Z
+and the **empty** path T →* T already give agreement by the preceding
+one-arm theorem. Thus both paths of the selected span increase
+size overall. Either restriction gives a contradiction.
+
+For the two-event application first test the earlier argument's
+original path. If the earlier argument is already λu.M with
+M[u:=I] = D B (writing B for the later argument), the passage
+from D (λu.M) to D B uses two permitted steps. D uses its parameter
+only once, and I as an argument has one leaf. Hence the later
+argument's path also requires potential growth. In general expose
+the earlier argument and refine both comparison endpoints and the
+middle together by confluence and copying. The conclusion about both
+paths refers to this refined diagram. It also holds on both open
+slices in the forward case, as supplying I gives a common source
+and preserves permission.
+
+As a check, arbitrary mixtures of D as operator, I as operator
+or argument, and steps deleting a syntactically unused argument
+are permitted on a single side. In both growing families the
+iterator at every length reduces to I by permitted steps. Its
+application therefore reduces to any supplied payload by permitted
+steps as well. The checks use an arbitrary enclosing context and
+leave the competing reduction unrestricted.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -554,8 +627,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. With the one-arm result the replay matched 1,933 sets and 248 inputs.
+and with `--fresh`. With the growth test the replay matched 1,956 sets and 249 inputs.
 The combined SHA-256 was
-`9f9ae777d1c09aae10e137fc8c123cb7bae23e4120fda94d87da99cb2c8749c4`.
-The 236 modules were also compiled separately. The supplement is isolated
+`f176ffbe4261f09073f34987b6bcf293cf931ba38d171c683c6b2470176c521a`.
+The 237 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.

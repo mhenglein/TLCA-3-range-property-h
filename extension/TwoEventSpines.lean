@@ -175,7 +175,7 @@ theorem charges_red (p : Red t u) : charges u < charges t ∨ (Twin t u ∧ char
     · exact .inl (d.symm ▸ j)
     exact .inr ⟨e.trans f,d.trans w⟩
 
-private theorem chooseNat {α : Type} (cost : α → Nat) (P : α → Prop) {a} (k : P a) :
+theorem chooseNat {α : Type} (cost : α → Nat) (P : α → Prop) {a} (k : P a) :
     ∃ x, P x ∧ ∀ y, P y → cost x ≤ cost y := by
   generalize e : cost a = n
   induction n using Nat.strongRecOn generalizing a with
@@ -186,7 +186,7 @@ private theorem chooseNat {α : Type} (cost : α → Nat) (P : α → Prop) {a} 
     intro d
     exact g fun y h => Nat.le_of_not_lt fun l => d (ih _ (e ▸ l : cost y < n) h rfl)
 
-private theorem chooseList (n : Nat) (P : List Nat → Prop) {l} (k : P l)
+theorem chooseList (n : Nat) (P : List Nat → Prop) {l} (k : P l)
     (width : ∀ r, P r → r.length ≤ n) :
     ∃ r, P r ∧ ∀ s, P s → ¬ s < r := by
   induction n generalizing P l with
