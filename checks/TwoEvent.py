@@ -22,7 +22,8 @@ def check():
             and digest(base) == prior["standalone_sha256"],
             "Run python3 scripts/verify_orders.py first")
     files = ["extension/TwoEventBody.lean", "extension/TwoEventDemand.lean",
-             "extension/TwoEventMinimum.lean", "extension/TwoEventSwitch.lean",
+             "extension/TwoEventMinimum.lean", "extension/TwoEventSpines.lean",
+             "extension/TwoEventSwitch.lean",
              "extension/TwoEventTransfer.lean", "checks/TwoEvent.lean"]
     audit = "checks/TwoEvent.txt"
     hashes = dict(prior["sha256"])

@@ -1,6 +1,7 @@
 import extension.TwoEventBody
 import extension.TwoEventDemand
 import extension.TwoEventMinimum
+import extension.TwoEventSpines
 import extension.TwoEventSwitch
 import extension.TwoEventTransfer
 import extension.GrowingDemand
@@ -182,3 +183,50 @@ example (a m : Tm) (C : Tm → Tm) (b x : Tm) (s : Slot C)
 #print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Refined.redex
 #print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Refined.copies
 #print axioms RangeH.Marks.Clock.TwoEvent.Minimum.critical
+
+-- The vector descends only when reduction changes live syntax.
+example (t u : Tm) (r : Red t u) (h : ¬ Shape true t u) :
+    (charges t).length = mass 0 t ∧ charges u < charges t :=
+  ⟨charges_length _,(charges_red r).resolve_right (fun k => h k.1)⟩
+
+-- The lexicographic minimum still has the single-argument middle.
+example (forward : Bool) (failure : ¬ FixedOperator.Test forward) :
+    ∃ a C f x, Slot C ∧ Rigid x ∧ Bad a (C (ap f bot)) (C (ap f x)) ∧
+      (∀ y, Red (C (ap f x)) y → (¬ Shape true (C (ap f x)) y) →
+        mass 0 (C (ap f x)) < mass 0 y) ∧
+      ∀ G b v, Slot G → C (ap f x) = G (ap (lam b) v) →
+        ¬ Shape true (G bot) (G (ap (lam b) v)) →
+        2 ≤ occurrences 0 b ∧ 2 ≤ mass 0 v ∧ 5 ≤ occurrences 0 b + mass 0 v := by
+  obtain ⟨a,C,f,x,s,w,h,_,r,_⟩ := obstruction 0 forward failure
+  refine ⟨_,_,_,_,s,w,h,fun _ p d => Nat.lt_of_not_ge (fun e => d (r p e)),?_⟩
+  intro G b v p d live
+  rw [d] at r
+  have k : Present G (ap (lam b) v) := live
+  exact (r.localRise p k).leaves (Present.live (C := id) .hole (fun e => k (p.twin e)))
+
+-- Apply the test directly to the two exposed slices.
+example (a b z l r : Tm) (_ : Closed a) (_ : Closed b) (_ : Closed z)
+    (s : Sol (ap D a)) (_ : Sol (ap D b)) (_ : Sol (ap D z))
+    (m : Turns 2 (ap D a) (ap D b)) (p : Red a l) (d : Red b r)
+    (h : Shape false l z) (j : Shape false z r) (ne : ¬ H (ap D a) (ap D z)) :
+    ∃ x u y, Red a (lam x) ∧ Red z (lam u) ∧ Red b (lam y) ∧
+      Shape false x u ∧ Shape false u y ∧ 5 ≤ mass 0 x ∧ 6 ≤ mass 0 u ∧ 7 ≤ mass 0 y := by
+  obtain ⟨_,_,_,_,_,_,i,k,v,w,t,g,e⟩ := TwoEvent.slices s m p d h j
+  exact ⟨_,_,_,i.trans v.lam,w,k.trans t.lam,g,e,
+    exposedSize (forward := true) m (i.trans v.lam) (k.trans t.lam) w g e ne⟩
+
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.compareMass
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.raiseMiddle
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.supplyIdentity
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Present.cancel
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Rises.localRise
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Rises.redex
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Rises.leaves
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.charges_length
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.charges_red
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.chooseRising
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.representative
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.obstruction
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.fiveLeaves
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.Bad.seven
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.exposedSize

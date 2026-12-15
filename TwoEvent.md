@@ -216,6 +216,60 @@ of binders. For c = 1 the right hand side is three. These restrictions
 apply to a minimized interval. They need not hold for the displayed
 two-event calls or every subsequent reduct.
 
+## Strict growth and bounds in the original test
+
+[Spines](extension/TwoEventSpines.lean) strengthens the choice of
+minimum. On live syntax, follow bodies and operators to form spines.
+Start a separate spine at each live argument. List the head-evaluation
+costs of the spine roots, first the root of the whole term, then the
+arguments in left-to-right traversal order. There is exactly one entry
+per live variable leaf.
+
+The list decreases strictly in lexicographic order whenever a reduction
+changes live syntax. A contraction reached along body and operator edges
+saves two evaluator transitions, even after supplying outside arguments.
+For a step in another spine the earlier costs cannot increase, and the
+list strictly decreases at the latest on reaching that spine. A step
+inside a dead subtree can leave the whole list unchanged. This argument
+allows the length of the list to grow during reduction.
+
+Minimize weight, then minimize this list. At a given weight its length
+is bounded by the weight, so a minimum exists. This works for **any**
+nonempty family closed under reduction, including any individual ℋ-class
+and the family of tops of nonflat intervals. In the latter case raising
+the middle still works. In this choice of minimum, every reduct changing
+live syntax must have **strictly greater** weight. This improves the
+bound at every live redex to
+
+    (mₓ − 1) (w(Q) − 1) ≥ 2 + 2c.
+
+In particular, counting leaves, mₓ and w(Q) are at least two each and
+their sum is at least five. A term with at most four live leaves cannot
+have a distinct mutually comparable partner. Indeed, minimize within
+its ℋ-class. The bound excludes every live contraction in the minimum.
+Every reduct then matches up to two-sided erasure. The structural
+interval between any two such reducts is flat.
+
+Consequently **every** nonflat interval a ⊑₀ m ⊑₀ t with a =ℋ t
+requires at least 5, 6 and 7 live leaves respectively. The lower end
+has a distinct mutually comparable partner. Each proper enlargement
+adds at least one live leaf. Apply this to the exposed bodies X, U, Y
+in the test after supplying I. Their lower and upper instances agree
+in ℋ and a failure makes the middle different. Supplying I cannot
+increase the number of live leaves. Thus the same bounds hold on
+**X, U, Y themselves**. See the expanded [test](checks/TwoEvent.lean).
+
+The list alone gives no global termination proof. Lexicographic order
+on unbounded finite lists of natural numbers admits infinite descending
+chains. The local bound also allows a rigid argument with a live redex.
+For example, take Δ = λx.x x and Q = λy.y(y h) with h free. Then Δ Q
+has five live leaves and contracts to Q Q with six. It is rigid.
+Erasing either x makes the application unsolvable. Replacing the outer
+y or inner y respectively in Q by Ω gives B with B B unsolvable,
+immediately or via B (Ω h). Replacing h by Ω gives B B → B (B Ω)
+→ (B Ω)((B Ω) Ω), also unsolvable. Every proper pruning loses a
+leaf. This example is a hand check of the local condition only.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -238,8 +292,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. With the minimum argument the replay matched 1,799 sets and 239 inputs.
+and with `--fresh`. With the strict growth result the replay matched 1,814 sets and 240 inputs.
 The combined SHA-256 was
-`707729a0c61b3cbbd150b308ec169918d7ffd57d8887e1856900961628d23fe4`.
-The 227 modules were also compiled separately. The supplement is isolated
+`58bff522e24ff5fe69ce2cee501087c10cb459b0267cd2ffbae00ac95239bb4f`.
+The 228 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.
