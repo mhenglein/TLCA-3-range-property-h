@@ -1,3 +1,6 @@
+import extension.TwoEventWeight
+import extension.TwoEventWaiver
+import extension.TwoEventRoute
 import extension.TwoEventCycles
 import extension.TwoEventBody
 import extension.TwoEventDemand
@@ -349,3 +352,362 @@ end
 #print axioms RangeH.Marks.Clock.TwoEvent.Cycles.argument
 #print axioms RangeH.Marks.Clock.TwoEvent.Cycles.diagonalInterval
 #print axioms RangeH.Marks.Clock.TwoEvent.Cycles.obstruction
+
+section
+open TwoEvent.History
+
+example (forward : Bool) (a b z l r : Tm) (_ : Closed a) (_ : Closed b) (_ : Closed z)
+    (_ : Sol (ap D a)) (_ : Sol (ap D b)) (_ : Sol (ap D z))
+    (h : if forward then Turns 2 (ap D a) (ap D b) else Turns 2 (ap D b) (ap D a))
+    (p : Red a l) (q : Red b r) (i : Shape false l z) (j : Shape false z r)
+    (bad : ¬ H (ap D a) (ap D z)) :
+    let s := if forward then ap D a else ap D b
+    ∃ P Q u v, Trip P (name 0 s) u ∧ Trip Q (name 0 s) v ∧
+      u.raw = ap D r ∧ v.raw = ap D l ∧ Match (Forced v u) v u ∧
+      ∀ m, ∃ x y d t, Inside s x.raw ∧ Inside s y.raw ∧
+        Inside (ap D r) d.raw ∧ Inside (ap D l) t.raw ∧
+        Match Eq x y ∧ Trip P x d ∧ Trip Q y t ∧ Match (Forced v u) t d ∧
+        (¬ ∀ w, Shape false t.raw w → Shape false w d.raw → H t.raw w) ∧ Sol x.raw ∧
+        ∃ rs ps qs h, Tape x rs ∧ Tape y rs ∧ Tape t ps ∧ Tape d qs ∧
+          Pairs (Forced v u) ps qs ∧ Delete Q rs ps ∧ Delete P rs qs ∧
+          h ∈ rs ∧ (∃ p ∈ P, Path (Edge ps qs) p h) ∧
+          (∃ q ∈ Q, Path (Edge ps qs) h q) ∧ m ≤ h.count 2 ∧ m ≤ h.length := by
+  obtain ⟨P,Q,u,v,f,g,e,l,k,j⟩ := original (forward := forward) h p q i j bad
+  refine ⟨_,_,_,_,f,g,e,l,k,fun m => ?_⟩
+  obtain ⟨_,_,_,_,i₁,i₂,i₃,i₄,x,y,w,r,n,s,_,_,_,_,a,b,c,d,e,f,g,t,⟨j,l⟩,k⟩ := j m
+  exact ⟨_,_,_,_,i₁,i₂,i₃,i₄,x,y,w,r,n,s,_,_,_,_,a,b,c,d,e,f,g,t,j,l,k,Nat.le_trans k (Operand.size _)⟩
+
+example {x a b : TwoEvent.History.L} {P Q : List Word} (f g : Nat → Nat)
+    (pos : 1 ≤ f 2 + g 2) (p : Trip P x a) (q : Trip Q x b)
+    (k : Match (fun s t => (s.map f).sum ≤ (t.map f).sum ∧ (t.map g).sum ≤ (s.map g).sum) b a)
+    (l : Match Eq x x) (z : Tm) (u : Shape false b.raw z) (v : Shape false z a.raw) :
+    H b.raw z :=
+  charged pos l p q k .interval z u v
+end
+
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Pop.shadow
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Pop.turn
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Pop.unique
+#print axioms RangeH.Marks.Clock.TwoEvent.History.labelTurn
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Trip.raw
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Trip.mono
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Trip.label
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Trip.abs
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Trip.projectEvent
+#print axioms RangeH.Marks.Clock.TwoEvent.History.noTurn
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Trip.finish
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Trip.var
+#print axioms RangeH.Marks.Clock.TwoEvent.History.closedEq
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Match.raw
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Match.pop
+#print axioms RangeH.Marks.Clock.TwoEvent.History.tapeExists
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Tape.sublist
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Tape.matching
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Pairs.same
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Pairs.edges
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Path.tail
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Start.turns
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Start.path
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Start.matched
+#print axioms RangeH.Marks.Clock.TwoEvent.History.cuts
+#print axioms RangeH.Marks.Clock.TwoEvent.History.excursion
+#print axioms RangeH.Marks.Clock.TwoEvent.History.forcedClosed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.forcedMatch
+#print axioms RangeH.Marks.Clock.TwoEvent.History.name.raw
+#print axioms RangeH.Marks.Clock.TwoEvent.History.name.matching
+#print axioms RangeH.Marks.Clock.TwoEvent.History.interval
+#print axioms RangeH.Marks.Clock.TwoEvent.History.original
+#print axioms RangeH.Marks.Clock.TwoEvent.History.bounded
+#print axioms RangeH.Marks.Clock.TwoEvent.History.weightClosed
+#print axioms RangeH.Marks.Clock.TwoEvent.History.weighted
+#print axioms RangeH.Marks.Clock.TwoEvent.History.catAssoc
+#print axioms RangeH.Marks.Clock.TwoEvent.History.riseZero
+#print axioms RangeH.Marks.Clock.TwoEvent.History.riseRise
+#print axioms RangeH.Marks.Clock.TwoEvent.History.liftRise
+#print axioms RangeH.Marks.Clock.TwoEvent.History.liftId
+#print axioms RangeH.Marks.Clock.TwoEvent.History.liftLift
+#print axioms RangeH.Marks.Clock.TwoEvent.History.liftFire
+#print axioms RangeH.Marks.Clock.TwoEvent.History.fillFire
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Operand.safe
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Operand.path
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Operand.size
+#print axioms RangeH.Marks.Clock.TwoEvent.History.counted
+#print axioms RangeH.Marks.Clock.TwoEvent.History.charged
+
+namespace RangeH.Marks.Clock.TwoEvent.History.Examples
+open Frontier
+
+private def I (n : Nat) := L.lam (base [n]) (.v (base [2*n-3]) 0)
+private def s := L.ap (base [4]) (I 5) (.ap (base [6]) (I 9) (I 10))
+private def lo := L.ap ⟨[4,0,5,1,7,2,5,3,6],1,by decide⟩ (I 9) (I 10)
+private def hi := L.ap (base [4]) (I 5) (.lam ⟨[6,0,9,1,15,2,9,3,10],1,by decide⟩ (.v (base [17]) 0))
+
+-- On I (I I), reducing opposite redexes defeats every additive
+-- certificate already on the first match. The fork joins in one step.
+example :
+    s = name 0 (.ap ident (.ap ident ident)) ∧
+    Trip [[5]] s lo ∧ Trip [[9]] s hi ∧
+    (∃ t, Pop lo [9] t ∧ Pop hi [5] t) ∧ lo.raw = hi.raw ∧ (∀ f g, Match (Weights f g) lo hi → f 2 + g 2 = 0) := by
+  refine ⟨rfl,?_,?_,?_,rfl,?_⟩
+  · exact .step (.beta (by decide) (.var _ _)
+      (.app (.abs (.var _ _)) (.abs (.var _ _)))) (.refl _)
+  · exact .step (.app (.abs (.var _ _))
+      (.beta (by decide) (.var _ _) (.abs (.var _ _)))) (.refl _)
+  · exact ⟨_,.beta ..,.beta ..⟩
+  intro f g h
+  have live : Sol lo.raw := sol_ident.back (show Red (.ap ident ident) ident from .beta _ _)
+  unfold lo hi I at *
+  cases h with
+  | erase n => exact (n live).elim
+  | app e _ a =>
+    cases a with
+    | erase n => exact (n sol_ident).elim
+    | abs d _ =>
+      have t := e.1
+      have k := d.2
+      simp [cost,base] at t k
+      omega
+
+
+private def drop := L.ap (base [4])
+  (.lam (base [5]) (.ap (base [7]) (.lam (base [11]) (I 19)) (I 12))) (I 6)
+private def left := L.ap ⟨[4,0,5,1,7],1,by decide⟩ (.lam (base [11]) (I 19)) (I 12)
+private def right := L.ap (base [4])
+  (.lam (base [5]) (.lam ⟨[7,0,11,1,19],1,by decide⟩ (.v (base [35]) 0))) (I 6)
+
+-- On E (E I), E x = (λ_.x) I, both reductions add only result
+-- brackets. All-symbol positivity fails, operand positivity works.
+example :
+    drop = name 0 (.ap (.lam (.ap (.lam ident) ident)) ident) ∧
+    Trip [[5]] drop left ∧ Trip [[11]] drop right ∧
+    (∀ f g, Match (Weights f g) left right → f 0 + g 0 = 0) ∧
+    Match (Weights (fun i => if i = 2 then 1 else 0) (fun _ => 0)) left right := by
+  refine ⟨rfl,?_,?_,?_,?_⟩
+  · exact .step (.beta (by decide)
+      (.app (.abs (.abs (.var _ _))) (.abs (.var _ _))) (.abs (.var _ _))) (.refl _)
+  · exact .step (.app (.abs (.beta (by decide) (.abs (.var _ _))
+      (.abs (.var _ _)))) (.abs (.var _ _))) (.refl _)
+  · intro f g h
+    have live : Sol left.raw :=
+      sol_ident.back (show Red (.ap (.lam ident) ident) ident from .beta _ _)
+    unfold left right I at *
+    cases h with
+    | erase n => exact (n live).elim
+    | app e a _ =>
+      cases a with
+      | erase n => exact (n live.left).elim
+      | abs _ d =>
+        cases d with
+        | erase n => exact (n sol_ident).elim
+        | abs d _ =>
+          have t := e.1
+          have k := d.2
+          simp [cost,base] at t k
+          omega
+  · unfold left right I
+    exact .app (by constructor <;> decide)
+      (.abs (by constructor <;> decide) (.abs (by constructor <;> decide)
+        (.var _ (by constructor <;> decide))))
+      (.abs (by constructor <;> decide) (.var _ (by constructor <;> decide)))
+
+end RangeH.Marks.Clock.TwoEvent.History.Examples
+
+section
+open TwoEvent.History
+
+example (d e u w : Tm) (l : Shape false d e) (p : Red d u) (q : Red e w)
+    (r : Shape false w u) (c : Dispensable d u ∨ Dispensable e w) :
+    (∃ n, Shape true (passes n d) (passes n e)) ∧
+    (∃ n, Shape true (passes n w) (passes n u)) := oneArm l p q r c
+
+example (forward : Bool) (a b z l r : Tm) (_ : Closed a) (_ : Closed b) (_ : Closed z)
+    (_ : Sol (ap D a)) (_ : Sol (ap D b)) (_ : Sol (ap D z))
+    (h : if forward then Turns 2 (ap D a) (ap D b) else Turns 2 (ap D b) (ap D a))
+    (p : Red a l) (q : Red b r) (i : Shape false l z) (j : Shape false z r)
+    (bad : ¬ H (ap D a) (ap D z)) :
+    ¬ (if forward then Dispensable a l else Dispensable b r) := by
+  intro c
+  apply bad
+  apply early (forward := forward) h p q i j
+  cases forward <;> exact Dispensable.context c (.right D .hole)
+
+namespace CheckPadding
+open Iteration RangeH.Marks.Thunk
+
+private theorem both {f g a b} (h : Dispensable f g) (k : Dispensable a b) :
+    Dispensable (ap f a) (ap g b) :=
+  (h.context (.left .hole _)).chain (k.context (.right _ .hole))
+
+-- On the "uses" side take the outer step before erasing the argument.
+private theorem strip (b t) : Dispensable (pad (some b) t) t := by
+  cases b with
+  | false =>
+    exact ((Dispensable.drop ident (delay t)).context (.left .hole ident)).chain
+      (.drop _ _)
+  | true =>
+    let body := ap (delay (wk t)) (v 0)
+    have h (x : Tm) : inst body x = wrap x t := by
+      unfold body inst
+      rw [sub,subDelay,← inst,inst_wk]; rfl
+    have d := Paired.beta (pairRefl (.refl false (wk t))) (pairRefl (blank ident))
+    rw [inst_wk,inst_wk] at d
+    have p := Paired.beta (pairRefl (.refl false body)) (pairRefl (blank ident))
+    rw [h,h] at p
+    have g := Dispensable.atSlot .hole body ident (p.sync.mpr (d.sync.mpr (.refl _)))
+    rw [h] at g
+    exact g.chain (.drop _ _)
+
+private theorem seedStep (b) : Dispensable (seed (some b)) (seed none) :=
+  (strip b (ap (wk (v 1)) (v 0))).context
+    (.abs (.abs (.abs (.right _ (.right _ (.right _ (.abs .hole)))))))
+
+private theorem iterStep (b n) : Dispensable (iter (some b) n) (iter none n) := by
+  induction n with
+  | zero => exact .nil _
+  | succ n h =>
+    have k : Dispensable (wk (iter (some b) n)) (wk (iter none n)) := by
+      unfold wk; rw [(iterClosed ..).weak _,(iterClosed ..).weak _]; exact h
+    exact ((strip b _).chain (both k (.nil _))).context (.abs .hole)
+
+private theorem rowStep (b n) : Dispensable (row (some b) n) (row none n) :=
+  both (iterStep ..) (both
+    (both (both (iterStep ..) (seedStep _)) (seedStep _)) (iterStep ..))
+
+-- Arbitrary surrounding binders and a completely unrestricted second path.
+example {C} (s : Slot C) (b n) (t z : Tm) (p : Red (C (row (some b) n)) t)
+    (i : Shape false (C (row none n)) z) (j : Shape false z t) :
+    H (C (row (some b) n)) z :=
+  oneArmInterval p ((rowStep b n).context s).red i j (.inr ((rowStep b n).context s))
+
+end CheckPadding
+end
+#print axioms RangeH.Marks.Clock.TwoEvent.History.projectFill
+#print axioms RangeH.Marks.Clock.TwoEvent.History.rawFire
+#print axioms RangeH.Marks.Clock.TwoEvent.History.rawRise
+#print axioms RangeH.Marks.Clock.TwoEvent.History.rawLift
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Batch.refl
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Batch.mono
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Match.fired
+#print axioms RangeH.Marks.Clock.TwoEvent.History.chargeCap
+#print axioms RangeH.Marks.Clock.TwoEvent.History.develop.raw
+#print axioms RangeH.Marks.Clock.TwoEvent.History.repeatD.raw
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Trip.concat
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Trip.develops
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Match.develop
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Match.repeated
+#print axioms RangeH.Marks.Clock.TwoEvent.History.screen
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Light.raw
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Light.down
+#print axioms RangeH.Marks.Clock.TwoEvent.History.spared
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Light.raise
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Light.lift
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Light.subst
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Light.fired
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Clip.slot
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Clip.raw
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Clip.follow
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Clip.spares
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Dispensable.red
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Dispensable.atSlot
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Dispensable.track
+#print axioms RangeH.Marks.Clock.TwoEvent.History.name.spare
+#print axioms RangeH.Marks.Clock.TwoEvent.History.oneArm
+#print axioms RangeH.Marks.Clock.TwoEvent.History.oneArmInterval
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Dispensable.chain
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Dispensable.context
+#print axioms RangeH.Marks.Clock.TwoEvent.History.Dispensable.drop
+#print axioms RangeH.Marks.Clock.TwoEvent.History.early
+
+section
+open TwoEvent.Growth TwoEvent.Minimum
+
+example {x y t u} {ps qs : List Contraction}
+    (l : Shape false x y) (p : Serial x ps t) (q : Serial y qs u)
+    (r : Shape false u t) (bad : ¬ (Sync x y ∧ Sync u t)) :
+    (∃ c ∈ ps, ∃ s d a, Red (sub (up s) c.body) d ∧ Red (sub s c.arg) a ∧ Sol (ap (lam d) a) ∧
+      mass 0 (ap (lam d) a) < mass 0 (inst d a)) ∧
+    (∃ c ∈ qs, ∃ s d a, Red (sub (up s) c.body) d ∧ Red (sub s c.arg) a ∧ Sol (ap (lam d) a) ∧
+      2 ≤ occurrences 0 d ∧ 2 ≤ mass 0 a ∧ 5 ≤ occurrences 0 d + mass 0 a) := by
+  obtain ⟨⟨_,e,_,_,⟨_,i,j⟩,k⟩,⟨_,w,h⟩⟩ := TwoEvent.Growth.trace l p q r bad
+  exact ⟨⟨_,e,_,_,_,i,j,k⟩,⟨_,w,h.instance⟩⟩
+
+example (forward : Bool) (a b z l r : Tm) (_ : Closed a) (_ : Closed b) (_ : Closed z)
+    (_ : Sol (ap D a)) (_ : Sol (ap D b)) (_ : Sol (ap D z))
+    (h : if forward then Turns 2 (ap D a) (ap D b) else Turns 2 (ap D b) (ap D a))
+    (p : Red a l) (q : Red b r) (i : Shape false l z) (j : Shape false z r)
+    (bad : ¬ H (ap D a) (ap D z)) :
+    ∃ a' b' d l' z' r', Red a a' ∧ Red b b' ∧
+      (if forward then a' = lam d ∧ inst d ident = ap D b'
+        else b' = lam d ∧ inst d ident = ap D a') ∧
+      Red a' l' ∧ Red z z' ∧ Red b' r' ∧ Shape false l' z' ∧ Shape false z' r' ∧
+      (¬ H (ap D a') (ap D z')) ∧
+      (∀ ps, Serial a' ps l' → ∃ c ∈ ps, Potential c.body c.arg) ∧
+      (∀ ps, Serial b' ps r' → ∃ c ∈ ps, Potential c.body c.arg) :=
+  refineBoth (forward := forward) h p q i j bad
+
+namespace CheckGrowth
+open Iteration RangeH.Marks.Thunk
+
+private theorem erase (t a : Tm) : limited.Path (wrap a t) t := by
+  have p := (show limited.Dev (wrap a t) (inst (wk t) a) from
+    .beta (unused a t) (.refl _ _) (.refl _ _)).path
+  rwa [inst_wk] at p
+
+private theorem padStep (c t) : limited.Path (pad c t) t := by
+  cases c with
+  | none => exact .nil _
+  | some b =>
+    cases b with
+    | true =>
+      have p := Context.path (Context.abs .hole) (erase (wk t) (v 0))
+      exact (p.app (.nil ident)).trans (erase t ident)
+    | false => exact ((erase (delay t) ident).app (.nil _)).trans (erase t ident)
+
+private theorem iterI (c n) : limited.Path (iter c n) ident := by
+  induction n with
+  | zero => exact .nil _
+  | succ n h =>
+    have k : limited.Path (wk (iter c n)) ident := by
+      unfold wk; rw [(iterClosed ..).weak _]; exact h
+    have j : limited.Path (ap ident (v 0)) (v 0) :=
+      .next (.beta (TwoEvent.Growth.identity _) (.refl _ _) (.refl _ _)) (.nil _)
+    exact Context.path (Context.abs .hole) ((padStep c _).trans ((k.app (.nil _)).trans j))
+
+-- The application can return its argument even when that argument is
+-- indispensable. This works at every row and in any enclosing context.
+example (C : Context) (c n) (a z t : Tm)
+    (p : Red (C.atTerm (ap (iter c n) a)) t)
+    (i : Shape false (C.atTerm a) z) (j : Shape false z t) :
+    H (C.atTerm a) z := by
+  have k : limited.Path (ap (iter c n) a) a :=
+    ((iterI ..).app (.nil _)).trans
+      (.next (.beta (TwoEvent.Growth.identity _) (.refl _ _) (.refl _ _)) (.nil _))
+  have d := C.path k
+  exact ((restrictions (.refl _ _) p d.red (approxTrans i j) (.inr d)).2.interval i j).eqH
+
+end CheckGrowth
+end
+
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.subBound
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.chooseNat
+#print axioms RangeH.Marks.Clock.TwoEvent.Minimum.chooseList
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.Nonincreasing.dev
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.Nonincreasing.path
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.larger
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.single
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.Grows.count
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.Potential.instance
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.down
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.nonincreasing
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.restrictions
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.trace
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.supply
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.feed
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.identity
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.unused
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.crossing
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.needs
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.earlier
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.exposed
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.slices
+#print axioms RangeH.Marks.Clock.TwoEvent.Growth.refineBoth

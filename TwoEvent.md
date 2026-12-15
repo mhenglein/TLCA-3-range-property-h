@@ -395,6 +395,207 @@ on the lower path. The original hypothesis gives the upper reduction
 in the opposite direction. Reversing an arbitrary β step in a walk
 would invalidate the result already at I x → x.
 
+## Histories on one pair of runs
+
+A failed original test forces the following obstruction in either time
+direction. Start at the earlier of D A and D B. There are two ordinary
+reductions, to D R and D L respectively. Give every constructor of the
+source a singleton word with its own address. In the contraction
+
+    app^p (λ^r x. b) a
+
+prefix the inserted argument at each occurrence by the word 2 r 3,
+retaining the variable's old word before this prefix. Prefix the root
+of the result by p 0 r 1. These are ordered lists, with 0 through 3
+reserved for brackets. Log the *operator's* word r for each firing.
+Let P, Q contain the fired words for the two reductions respectively.
+At D L and D R relate the words at matching live constructors from
+left to right. Close under concatenation, the empty pair and matching
+brackets of either kind. Equivalently use the intersection of all
+such relations permitting this final structural match.
+
+For every m there must be a smaller fork inside these four corners,
+still failing flatness, with complete root runs on all four terms.
+The two initial runs have one and the same list of operator words rs.
+The runs ps on the lower result and qs on the upper result are obtained
+from rs by deletions allowed by Q and P respectively. They have equal
+length and every pair at corresponding positions satisfies the closed
+relation. Draw the directed edges ps[i] → qs[i]. Some word in rs with
+at least m occurrences of 2 lies on a walk from P to Q using only
+these edges. Thus the word must grow through operand substitutions.
+This last restriction matters. An arbitrary chain of substitutions
+in a finite dictionary need not occur on *any* actual pair of runs.
+
+Here is the proof in [History](extension/TwoEventHistory.lean),
+[Projection](extension/TwoEventProjection.lean) and
+[Route](extension/TwoEventRoute.lean). Substitution commutes with the
+two word prefixes. A projected root firing therefore either disappears
+at an allowed word, or survives with the same operator word and the
+outer application intact along the reduction. Mark the words unable
+to reach Q. All survive into ps. The marks are preserved along edges,
+so by counting, they also all survive into qs with exactly the same
+mask. Repeat in reverse for the words unreachable from P. Cut before
+the first mark of either kind, or at the end. The two initial cuts
+agree, as do the two final cuts. Both reductions now split into children
+if the source is an application. If every word on the required
+walks has fewer than m operand openings, all events crossed before
+these cuts have the same bound. Failure passes to a child, since
+structural intermediates follow matched turns.
+
+The [termination proof](extension/TwoEventOperand.lean) strengthens
+the argument of [RankPath](extension/RankPath.lean) based on
+[Peng, Appendix A](Sources.md#L86). Take the number of operand openings
+as rank. Any steps exposing a binder have rank at most the final
+firing rank. Call a term safe if descent through constructors and
+head steps below the bound terminates. Call a term ready if it stays
+safe under renaming, added prefixes and any stack of safe arguments.
+Substitution of ready terms into a safe term preserves safety by
+induction on the latter. A head step either comes from the original
+term or uses a ready head. To prove readiness after adding a prefix,
+induct on the deficit from the bound, then the number of pending
+arguments, then the safety proof. When a lambda consumes an argument,
+the prefix 2 r 3 on that argument strictly lowers the deficit, so the
+argument becomes ready and substitution gives a safe body. The prefix
+on the result retains the old rank, and there is one fewer pending
+argument. This second induction removes the need for a rank increase
+on the result. All terms are now safe by structural induction.
+
+This gives a finite sufficient certificate for equality. Assign each
+symbol two nonnegative integer weights. Require positive sum only
+for the symbol 2. On the
+final live matches require the first word total to increase weakly
+and the second to decrease weakly. These inequalities persist under
+the history operations. At any point on such a walk the first total
+is bounded by its final value on Q and the second by its starting
+value on P. Their sum bounds operand openings. This test also forces agreement
+at a common development stage on each structural side, even with two
+different structurally ordered sources. No existence of these weights
+for every fork is assumed or proved.
+
+The [checks](checks/TwoEvent.lean) distinguish two short forks. At
+E (E I), for E T = (λx.T) I with x fresh, contract the outer redex on
+the lower path and the inner one on the upper path. The root and
+inner body force both weights of 0 to vanish. Weight one just on 2
+in the increasing direction works. At I (I I) the corresponding
+fork forces both weights of 2 itself to vanish. Nevertheless both
+labelled results agree after one more root event on each side.
+Thus even the stronger certificate can fail before synchronization.
+
+## Testing just one reduction in its actual contexts
+
+For X ⊑₀ Y, X →* U, Y →* V, V ⊑₀ U, take **either** reduction.
+At each contraction C[(λx.B) A] compare that whole term with
+C[(λx.B) Ω], where C may bind variables in the redex. Suppose they
+agree after some common number of complete developments. The number
+may depend on the step. If such a path exists on the chosen side,
+both X,Y and V,U agree at common stages. The other path is unrestricted.
+This is [oneArm](extension/TwoEventWaiver.lean).
+
+In particular, in the original test it suffices to check the
+reduction of the earlier argument to its comparison endpoint.
+One may even do every check under the surrounding D. The other
+path begins with the two root events and needs no test. Thus every
+path for the earlier argument in a strict instance must use at least
+one operand which still matters in its whole current context.
+
+First, in the [label comparison](extension/TwoEventScreen.lean) it
+suffices to match the positions seen by a pruning of V agreeing with V
+at a common stage. Give that pruning the words of V and develop it,
+V and U to this stage. The two comparisons persist, with identical
+words on the lower pair. Two-sided erasure there gives the required
+full match between the new endpoints. Use a bound valid for arbitrary
+finite lists of deletions, since the extensions add steps. Agreement
+after extension gives agreement before it by adding the stages.
+
+Next, maintain a pruning agreeing with the chosen term at a common
+stage, whose live positions use no operand brackets. Start with the
+whole term. Before a contraction intersect this pruning with the
+one replacing A by Ω. The [common pruning lemma](extension/Support.lean)
+preserves agreement. Perform the same step on the pruning wherever
+the redex is present. At its live root, neither the application nor
+the binder carries operand brackets, so the prefix on the result
+still has none. All inserted arguments in the pruning are unsolvable,
+hence their new brackets are invisible. The paired step preserves
+agreement and proves the invariant, including under binders.
+
+If this gives a pruning of U, intersect it with V. Otherwise the
+pruning is already on V. Use operand counts decreasing from V to U
+in the first case, increasing in the second. The zero counts on the
+chosen side give the inequalities. This concludes the proof.
+
+## Where growth must occur on both paths
+
+The fixed operator and the final supply of I can both be removed
+from the growth test. Each argument reduction in the exposed test
+must itself contain a contraction capable of increasing the number
+of live leaves. The condition on a contraction (λx.B) A is precise.
+
+* Substitute anything for the outside variables, keeping x bound.
+  Reduce the body and argument internally to B' and A'.
+* Allow structural prunings b ⊑₀ B' and a ⊑₀ A'. Require that
+  (λx.b) a be solvable and that b[x:=a] have strictly more live
+  variable leaves than this redex.
+
+This is a potential increase. A step need not itself increase size.
+The counts before pruning already satisfy
+
+    m ≥ 2,     w ≥ 2,     m + w ≥ 5,
+
+where m counts the live occurrences of x in B' and w counts all
+live leaves in A'. Indeed substitution adds at most m(w−1) leaves
+when w is positive. Growing requires more than w new leaves, and
+a dead argument cannot give growth. Both counts are monotone under
+structural enlargement.
+
+Here is the [one-arm theorem and its application](extension/TwoEventWeight.lean).
+In a diagram X ⊑₀ Y, X →* U, Y →* V, V ⊑₀ U, suppose one path
+never uses a potentially growing contraction. Then both pairs of
+structurally compared terms agree at common stages. For X →* U one
+may even omit the prunings in the test.
+
+To prove this, keep a restriction on either path that is stable
+under outside substitution and internal reduction. On the path out
+of Y also require stability under pruning to a solvable redex.
+The rules above have these properties. For example a reduction
+after pruning can be copied upwards, leaving the pruned result
+below a reduct of the original. Two successive outside substitutions
+compose. Hence the permitted redexes still do not increase the
+number of live leaves when actually contracted. The same holds in
+context and for parallel steps, by reducing the children first.
+
+Apply the [commutation and copying argument](extension/Slide.lean).
+A failure gives a span S ⊑₀ T, S →* Z ←* T where S and T fail
+agreement at every common stage. The two paths retain the respective
+restrictions. Copy the upper reduction down and commute the result
+with the other reduction. This gives another failed span with Z
+as its upper term. Minimize the leaf count of T, breaking ties by
+the spine cost vector. Then S has fewer leaves than T. Also Z must
+have strictly more leaves than T. Otherwise the spine cost lemma
+forces a two-sided match of T with Z. In that case S ⊑₀ T, S →* Z
+and the **empty** path T →* T already give agreement by the preceding
+one-arm theorem. Thus both paths of the selected span increase
+size overall. Either restriction gives a contradiction.
+
+For the two-event application first test the earlier argument's
+original path. If the earlier argument is already λu.M with
+M[u:=I] = D B (writing B for the later argument), the passage
+from D (λu.M) to D B uses two permitted steps. D uses its parameter
+only once, and I as an argument has one leaf. Hence the later
+argument's path also requires potential growth. In general expose
+the earlier argument and refine both comparison endpoints and the
+middle together by confluence and copying. The conclusion about both
+paths refers to this refined diagram. It also holds on both open
+slices in the forward case, as supplying I gives a common source
+and preserves permission.
+
+As a check, arbitrary mixtures of D as operator, I as operator
+or argument, and steps deleting a syntactically unused argument
+are permitted on a single side. In both growing families the
+iterator at every length reduces to I by permitted steps. Its
+application therefore reduces to any supplied payload by permitted
+steps as well. The checks use an arbitrary enclosing context and
+leave the competing reduction unrestricted.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -404,6 +605,15 @@ with payloads from the original growing rows, the eta and padded calls
 at zero, and `RepackedRows.stream`. The last example admits unbounded
 selections inside every reduct. The exclusions use proved absence of a
 distinct mutually comparable partner. No search cutoff is involved.
+
+There is a direct application of the one-arm theorem too. For each
+Boolean choice and every n the path from the padded row n to its
+unpadded version (keeping n unchanged) passes the test in arbitrary
+contexts. For the padding that uses its argument, the checks take
+the outer step first. The next step drops the inserted argument,
+which is why the first step still qualifies. Thus the result covers
+these reductions even inside a larger program where absence of a
+distinct partner for the entire program has not been established.
 
 ## Replay
 
@@ -417,8 +627,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. Including the cycle result the replay matched 1,849 sets and 242 inputs.
+and with `--fresh`. With the growth test the replay matched 1,956 sets and 249 inputs.
 The combined SHA-256 was
-`d728ace8a6d17530e37116e811c10643a081d80867d73267e0efc6e443a2af14`.
-The 230 modules were also compiled separately. The supplement is isolated
+`f176ffbe4261f09073f34987b6bcf293cf931ba38d171c683c6b2470176c521a`.
+The 237 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.
