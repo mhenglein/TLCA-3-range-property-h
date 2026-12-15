@@ -1,3 +1,4 @@
+import extension.TwoEventCycles
 import extension.TwoEventBody
 import extension.TwoEventDemand
 import extension.TwoEventMinimum
@@ -296,3 +297,55 @@ end
 #print axioms RangeH.Marks.Clock.TwoEvent.Words.Trace.deleted
 #print axioms RangeH.Marks.Clock.TwoEvent.Words.letterTest
 #print axioms RangeH.Marks.Clock.TwoEvent.Words.fork
+
+section
+open RangeH.Marks.Clock.TwoEvent.Cycles
+
+-- Any recursive expansion F x →* F (F (F x)) forces divergence.
+-- Even fitting below the expansion suffices. F may be open.
+example (f l : Tm) (p : Red (ap f (v 0)) l)
+    (q : Shape false l (ap f (ap f (ap f (v 0))))) :
+    ¬ Sol (ap f (v 0)) := by
+  intro h
+  cases argument h p q
+
+-- The shapes between the diagonal body and a refilling of
+-- any earlier term on its reduction are all two-sided.
+example (w t x u y c d : Tm) (_ : Red (inst w (v 0)) t) (q : Red t x)
+    (i : Shape false x u) (j : Shape false u y)
+    (e : Red y c) (k : Shape false c d) (f : Instance 0 t d) :
+    Shape true t x ∧ Shape true x u ∧ Shape true u y :=
+  interval q i j ((Walk.beta e).trans ((Walk.fill k).trans (.general f)))
+
+-- Test failure, including its original hypotheses, excludes a
+-- generalized route back on every one of the exposed intervals.
+example (a b z l r : Tm) (_ : Closed a) (_ : Closed b) (_ : Closed z)
+    (s : Sol (ap D a)) (_ : Sol (ap D b)) (_ : Sol (ap D z))
+    (m : Turns 2 (ap D a) (ap D b)) (p : Red a l) (d : Red b r)
+    (h : Shape false l z) (j : Shape false z r) (bad : ¬ H (ap D a) (ap D z)) :
+    ∃ q w x y u, (q = ident ∨ q = v 0) ∧
+      Red a (lam (inst w q)) ∧ Red b (lam (TwoEvent.right w)) ∧
+      Red (inst w q) x ∧ Red z (lam u) ∧ Red (TwoEvent.right w) y ∧
+      Shape false x u ∧ Shape false u y ∧ ¬ Walk y x ∧
+      ¬ Walk (inst y ident) (inst x ident) ∧
+      (q = v 0 → ¬ Walk y (TwoEvent.right w)) := by
+  obtain ⟨q,w,x,y,u,k,t,bb,v,g,f,i,r⟩ := TwoEvent.slices s m p d h j
+  have e := obstruction (t.trans v.lam) g i r bad
+  refine ⟨_,_,_,_,_,k,t,bb,v,g,f,i,r,e.1,e.2,?_⟩
+  rintro rfl b
+  have l := (diagonalInterval v i r b).2.1
+  exact bad ((t.trans v.lam).apR.eqH.trans
+    ((H.app (.refl _) (.abs l.eqH)).trans g.apR.eqH.symm))
+
+end
+
+#print axioms RangeH.Marks.Clock.TwoEvent.Cycles.Instance.refl
+#print axioms RangeH.Marks.Clock.TwoEvent.Cycles.Instance.supply
+#print axioms RangeH.Marks.Clock.TwoEvent.Cycles.Walk.sol
+#print axioms RangeH.Marks.Clock.TwoEvent.Cycles.Walk.falls
+#print axioms RangeH.Marks.Clock.TwoEvent.Cycles.rigid
+#print axioms RangeH.Marks.Clock.TwoEvent.Cycles.interval
+#print axioms RangeH.Marks.Clock.TwoEvent.Cycles.self
+#print axioms RangeH.Marks.Clock.TwoEvent.Cycles.argument
+#print axioms RangeH.Marks.Clock.TwoEvent.Cycles.diagonalInterval
+#print axioms RangeH.Marks.Clock.TwoEvent.Cycles.obstruction

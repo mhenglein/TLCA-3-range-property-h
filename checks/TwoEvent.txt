@@ -90,3 +90,13 @@ RangeH.Marks.Clock.TwoEvent.Words.Trace.eqH Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.Words.Trace.deleted Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.Words.letterTest Classical.choice Quot.sound propext
 RangeH.Marks.Clock.TwoEvent.Words.fork Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Cycles.Instance.refl
+RangeH.Marks.Clock.TwoEvent.Cycles.Instance.supply Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Cycles.Walk.sol Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Cycles.Walk.falls Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Cycles.rigid Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Cycles.interval Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Cycles.self Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Cycles.argument Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Cycles.diagonalInterval Classical.choice Quot.sound propext
+RangeH.Marks.Clock.TwoEvent.Cycles.obstruction Classical.choice Quot.sound propext

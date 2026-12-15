@@ -24,7 +24,8 @@ def check():
     files = ["extension/TwoEventBody.lean", "extension/TwoEventDemand.lean",
              "extension/TwoEventMinimum.lean", "extension/TwoEventSpines.lean",
              "extension/TwoEventSwitch.lean", "extension/TwoEventTransfer.lean",
-             "extension/TwoEventWords.lean", "checks/TwoEvent.lean"]
+             "extension/TwoEventWords.lean", "extension/TwoEventCycles.lean",
+             "checks/TwoEvent.lean"]
     audit = "checks/TwoEvent.txt"
     hashes = dict(prior["sha256"])
     for path in files + [audit, "checks/TwoEvent.py", "output/orders.json"]:

@@ -343,6 +343,58 @@ repetitions in a strict sandwich or realize them in a strict example.
 Neither the number of leaves nor the number of copies has a uniform
 upper bound in the argument.
 
+## Returning to a template
+
+[Cycles](extension/TwoEventCycles.lean) allows three moves on open terms.
+
+1. Reduce by β.
+2. Enlarge structurally.
+3. Generalize selected subterms to free variables. The same name may
+   replace unrelated terms. A removed subterm may use the binders
+   around it. Each inserted variable must be free in the whole term.
+
+In a finite cycle **every edge of the first two kinds is a two-sided
+structural match**. The third move makes no assertion about ≼.
+
+Solvability propagates in the direction of all three moves. For the
+third, run the successful head evaluation on the template. If a
+replaced occurrence is reached, the new free variable succeeds with
+any stack. Otherwise the same transitions apply. The template's
+root events also run on any instance, including through substitutions
+for local binders. Thus the length of the complete root run cannot
+increase in any of the three moves, starting from a solvable term.
+
+Consider one ordinary edge and a walk back. If the start is unsolvable,
+so is the end. Otherwise all lengths on this cycle agree. A reduction
+from an application therefore splits between operator and operand.
+An enlargement preserves the constructor. Generalization may return
+a variable, but a variable can never leave the variables by any of the
+three moves. Hence a cycle from an application splits into cycles on
+its children, and likewise at a lambda. Apply induction there. At a
+variable an ordinary edge preserves the exact index.
+
+For example suppose F x →* L ⊑₀ F T with x a variable. Even if x occurs
+elsewhere in F we can generalize the last argument alone and return
+to F x. Solvability of F x forces T to be literally x. In particular
+a recursive expansion F x →* F (F (F x)) always starts unsolvable.
+This rules out that whole approach to adapting the
+[Selinger example](Sources.md#L78)
+to ℋ.
+
+On the diagonal W(I,u) generalizes to W(u,u). If the upper reduction
+ends at Y and any walk leads from Y back to W(I,u), then
+
+    W(u,u) →* X ⊑₀ U ⊑₀ Y
+
+consists entirely of two-sided matches. This includes the case where
+the right slice can be used unchanged. More generally, either choice
+of q in a failed test precludes a walk from Y to X, both before and
+after supply. For example no reduct of Y can lie structurally below
+any independent refilling of the free occurrences in an ancestor of X
+on the lower path. The original hypothesis gives the upper reduction
+in the opposite direction. Reversing an arbitrary β step in a walk
+would invalidate the result already at I x → x.
+
 ## Growing examples
 
 The [checks](checks/TwoEvent.lean) use `Iteration.sparse` to exclude
@@ -365,8 +417,8 @@ From the repository root with this toolchain on PATH, run sequentially
 The second command in Python uses the first command's verified standalone
 prefix, checks the input hashes, the expanded statements and exact
 [axiom sets](checks/TwoEvent.txt), and runs leanchecker both ordinarily
-and with `--fresh`. With the leaf traces the replay matched 1,839 sets and 241 inputs.
+and with `--fresh`. Including the cycle result the replay matched 1,849 sets and 242 inputs.
 The combined SHA-256 was
-`3bf51c74c7c82f366782e96e3503ffe998a8ab988c0fb7dce7c70709c2fe580c`.
-The 229 modules were also compiled separately. The supplement is isolated
+`d728ace8a6d17530e37116e811c10643a081d80867d73267e0efc6e443a2af14`.
+The 230 modules were also compiled separately. The supplement is isolated
 from the publication scripts and receipts.
